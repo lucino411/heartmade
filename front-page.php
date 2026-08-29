@@ -1,0 +1,726 @@
+<?php
+/**
+ * The template for displaying the home page.
+ *
+ * @package _wt
+ */
+
+get_header(); ?>
+
+<main class="flex-1 flex flex-col w-full pb-20">
+    <!-- Hero Section -->
+    <?php
+    $hero_slides_query = new WP_Query(array(
+        'post_type' => 'hero_slide',
+        'posts_per_page' => -1,
+        'orderby' => 'menu_order',
+        'order' => 'ASC',
+        'post_status' => 'publish',
+    ));
+    $has_slides = $hero_slides_query->have_posts();
+    $default_bg = 'https://lh3.googleusercontent.com/aida-public/AB6AXuDmFRoY_URyZf9cwl8GmCWs1o8qOqjRAmyxFjVa1BIa949Ycgy_tOQ5tE_lp3m3VnPhf39wrQvbuvwf8MWxj0jqUMBwMSE2qTeIyv26dTsLPbKQuOB0oyyc-5UYnYdaBE3AYxWhpybFY14npH6ZEzwZcO2sGsvb0tp5W3yFy7JWH2uNVml_FPzLvXXIYsksiSR1LxqaV3fWvdHqaQt4HldrfENevO5sMZH-anT9feHxHmWxRsKun9GP1JaepTFvhLHzLYU1B9-6pfo';
+    ?>
+    <section class="relative h-[500px] md:h-[700px] w-full overflow-hidden hero-slider-section">
+
+        <!-- Swiper container -->
+        <div class="swiper hero-swiper h-full w-full">
+            <div class="swiper-wrapper">
+                <?php if ($has_slides):
+                    while ($hero_slides_query->have_posts()):
+                        $hero_slides_query->the_post();
+                        $slide_bg = get_field('hero_slide_background') ?: $default_bg;
+                        $slide_video = get_field('hero_slide_video');
+                        $slide_title = get_field('hero_slide_title');
+                        $slide_subtitle = get_field('hero_slide_subtitle');
+                        $cta_label = get_field('hero_slide_cta_label');
+                        $cta_url = get_field('hero_slide_cta_url');
+                        $slide_link = get_field('hero_slide_link');
+                        $slide_link_target = get_field('hero_slide_link_target') ? '_blank' : '_self';
+                        $text_color = get_field('hero_slide_text_color') ?: '#ffffff';
+                        $btn_bg_color = get_field('hero_slide_btn_bg_color') ?: '';
+                        $btn_text_color = get_field('hero_slide_btn_text_color') ?: '#ffffff';
+                        $has_content = $slide_title || $slide_subtitle || $cta_label;
+                        ?>
+                        <div class="swiper-slide relative<?php echo $slide_link ? ' hero-slide-linked cursor-pointer' : ''; ?>"
+                            <?php if ($slide_link): ?> data-link="<?php echo esc_url($slide_link); ?>"
+                                data-target="<?php echo esc_attr($slide_link_target); ?>" <?php endif; ?>>
+                            <?php if ($slide_video): ?>
+                                <video class="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none" autoplay loop muted playsinline>
+                                    <source src="<?php echo esc_url($slide_video); ?>" type="video/mp4">
+                                </video>
+                            <?php else: ?>
+                                <div class="absolute inset-0 bg-cover bg-center z-0 pointer-events-none"
+                                    style='background-image: url("<?php echo esc_url($slide_bg); ?>");'>
+                                </div>
+                            <?php endif; ?>
+                            <?php
+                            $slide_alignment = get_field('hero_slide_alignment') ?: 'center';
+                            $align_classes = 'items-center text-center px-6 md:px-8';
+                            if ($slide_alignment === 'left') {
+                                $align_classes = 'items-start text-left px-6 md:px-24';
+                            } elseif ($slide_alignment === 'right') {
+                                $align_classes = 'items-end text-right px-6 md:px-24';
+                            }
+                            ?>
+                            <div class="relative h-full flex flex-col <?php echo esc_attr($align_classes); ?> justify-center py-6 md:py-8">
+                                <?php if ($slide_title): ?>
+                                    <h1
+                                        class="text-white text-4xl font-black leading-tight tracking-[-0.033em] md:text-7xl max-w-4xl mb-6 hero-slide-title"
+                                        style="color: <?php echo esc_attr($text_color); ?>;">
+                                        <?php echo esc_html($slide_title); ?>
+                                    </h1>
+                                <?php endif; ?>
+                                <?php if ($slide_subtitle): ?>
+                                    <p class="text-white/90 text-base md:text-xl font-normal leading-relaxed max-w-2xl mb-10"
+                                        style="color: <?php echo esc_attr($text_color); ?>; opacity: 0.9;">
+                                        <?php echo esc_html($slide_subtitle); ?>
+                                    </p>
+                                <?php endif; ?>
+                                <?php if ($cta_label && $cta_url): ?>
+                                    <div class="flex flex-col sm:flex-row gap-4">
+                                        <a href="<?php echo esc_url($cta_url); ?>"
+                                            class="hero-cta-btn flex min-w-[180px] cursor-pointer items-center justify-center rounded-lg h-12 md:h-14 px-8 bg-primary text-white text-base font-semibold tracking-[0.015em] hover:brightness-110 transition-all"
+                                            style="<?php echo $btn_bg_color ? 'background-color: ' . esc_attr($btn_bg_color) . ';' : ''; ?> color: <?php echo esc_attr($btn_text_color); ?>;">
+                                            <?php echo esc_html($cta_label); ?>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                    <?php endwhile;
+                    wp_reset_postdata();
+                else: // Fallback: no slides created yet ?>
+                    <div class="swiper-slide relative">
+                        <div class="absolute inset-0 bg-cover bg-center"
+                            style='background-image: url("<?php echo esc_url($default_bg); ?>");'>
+                        </div>
+                        <div class="relative h-full flex flex-col items-center justify-center text-center p-6 md:p-8">
+                            <h1
+                                class="text-white text-4xl font-black leading-tight tracking-[-0.033em] md:text-7xl max-w-4xl mb-6">
+                                <?php esc_html_e('Timeless Modernism', '_wt'); ?>
+                            </h1>
+                            <p class="text-white/90 text-base md:text-xl font-normal leading-relaxed max-w-2xl mb-10">
+                                <?php esc_html_e('Transform your space with our curated collection of artisanal furniture and interior essentials. Pure forms, natural materials.', '_wt'); ?>
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>"
+                                    class="flex min-w-[180px] cursor-pointer items-center justify-center rounded-lg h-12 md:h-14 px-8 bg-primary text-white text-base font-semibold tracking-[0.015em] hover:brightness-110 transition-all">
+                                    <?php esc_html_e('Shop Now', '_wt'); ?>
+                                </a>
+                                <a href="#"
+                                    class="flex min-w-[180px] cursor-pointer items-center justify-center rounded-lg h-12 md:h-14 px-8 bg-white/10 backdrop-blur-md text-white border border-white/30 text-base font-semibold tracking-[0.015em] hover:bg-white/20 transition-all">
+                                    <?php esc_html_e('View Lookbook', '_wt'); ?>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div><!-- /.swiper-wrapper -->
+
+            <?php if ($hero_slides_query->post_count > 1): ?>
+                <!-- Swiper Pagination (dots) -->
+                <div class="swiper-pagination hero-pagination"></div>
+            <?php endif; ?>
+        </div><!-- /.swiper -->
+
+        <?php if ($hero_slides_query->post_count > 1): ?>
+            <!-- Swiper Navigation Arrows -->
+            <button id="hero-prev"
+                class="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-all opacity-0 hover:opacity-100 focus:opacity-100 hero-nav-btn">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <button id="hero-next"
+                class="absolute right-4 md:right-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-all opacity-0 hover:opacity-100 focus:opacity-100 hero-nav-btn">
+                <span class="material-symbols-outlined">chevron_right</span>
+            </button>
+        <?php endif; ?>
+
+        <?php /* Estilos movidos a assets/css/styles.css */ ?>
+
+        <?php /* Hero Slider movido a assets/js/front-page.js */ ?>
+        <!--
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                new Swiper('.hero-swiper', {
+                    loop: true,
+                    speed: 700,
+                    autoplay: {
+                        delay: 5000,
+                        disableOnInteraction: false,
+                        pauseOnMouseEnter: true,
+                    },
+                    effect: 'fade',
+                    fadeEffect: { crossFade: true },
+                    pagination: {
+                        el: '.hero-pagination',
+                        clickable: true,
+                    },
+                    navigation: {
+                        nextEl: '#hero-next',
+                        prevEl: '#hero-prev',
+                    },
+                    a11y: {
+                        prevSlideMessage: '<?php esc_html_e('Previous slide', '_wt'); ?>',
+                        nextSlideMessage: '<?php esc_html_e('Next slide', '_wt'); ?>',
+                    },
+                    on: {
+                        click: function (swiper, event) {
+                            // Ignore clicks that originate from the CTA button
+                            if (event.target.closest('.hero-cta-btn')) return;
+
+                            const activeSlide = swiper.slides[swiper.activeIndex];
+                            const link = activeSlide ? activeSlide.dataset.link : null;
+                            const target = activeSlide ? activeSlide.dataset.target : '_self';
+
+                            if (link) {
+                                window.open(link, target);
+                            }
+                        },
+                    },
+                });
+            });
+        </script>
+        -->
+    </section>
+
+    <div class="max-w-[1400px] mx-auto w-full">
+        <!-- Featured Products -->
+        <?php
+        $featured_ids = wc_get_featured_product_ids();
+        if (empty($featured_ids)) {
+            $featured_ids = get_posts(array(
+                'post_type' => 'product',
+                'post_status' => 'publish',
+                'meta_key' => '_featured',
+                'meta_value' => 'yes',
+                'fields' => 'ids',
+                'posts_per_page' => -1,
+            ));
+        }
+
+        if (!empty($featured_ids)):
+            $featured_query = new WP_Query(array(
+                'post_type' => 'product',
+                'posts_per_page' => 4,
+                'post_status' => 'publish',
+                'post__in' => $featured_ids,
+                'orderby' => 'post__in',
+            ));
+            
+            $loop = $featured_query;
+            if ($loop->have_posts()):
+        ?>
+        <div class="px-6 md:px-10 pt-12 md:pt-20 pb-2">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 gap-4">
+                <div>
+                    <h2
+                        class="text-slate-900 dark:text-white text-2xl md:text-3xl font-semibold leading-tight tracking-[-0.015em]">
+                        <?php esc_html_e('Featured Products', '_wt'); ?>
+                    </h2>
+                    <p class="text-[#4c739a] text-sm md:text-base mt-1">
+                        <?php esc_html_e('Hand-picked pieces for the modern home', '_wt'); ?>
+                    </p>
+                </div>
+                <a class="text-primary font-semibold flex items-center gap-1 hover:underline"
+                    href="<?php echo esc_url(add_query_arg('f_featured', '1', get_permalink(wc_get_page_id('shop')))); ?>">
+                    <?php esc_html_e('View All', '_wt'); ?> <span
+                        class="material-symbols-outlined text-sm">arrow_forward</span>
+                </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+                <?php
+                    while ($loop->have_posts()):
+                        $loop->the_post();
+                        global $product;
+                        $thumbnail_bg_color = get_post_meta($product->get_id(), 'thumbnail_bg_color', true);
+                        $bg_color_style = $thumbnail_bg_color ? 'background-color: ' . esc_attr($thumbnail_bg_color) . ';' : 'background-color: #eff0ef;';
+                        ?>
+                        <div class="flex flex-col gap-3 group">
+                            <div class="relative w-full bg-center bg-no-repeat aspect-square bg-contain rounded-xl overflow-hidden shadow-sm dark:bg-slate-800"
+                                style='<?php echo $bg_color_style; ?> background-image: url("<?php echo get_the_post_thumbnail_url(get_the_ID(), 'large'); ?>");'>
+                                <a href="<?php the_permalink(); ?>" class="absolute inset-0 z-10"></a>
+                                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
+                                </div>
+                                <a href="<?php echo esc_url($product->add_to_cart_url()); ?>"
+                                    class="absolute bottom-4 left-4 right-4 bg-white/90 dark:bg-slate-900/90 py-3 rounded-lg text-slate-900 dark:text-white text-center font-semibold opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 z-20">
+                                    <?php esc_html_e('Quick Add', '_wt'); ?>
+                                </a>
+                            </div>
+                            <div class="mt-2">
+                                <a href="<?php the_permalink(); ?>">
+                                    <p
+                                        class="text-slate-900 dark:text-white text-lg font-semibold leading-normal hover:text-primary transition-colors">
+                                        <?php the_title(); ?>
+                                    </p>
+                                </a>
+                                <?php if ($subtitle = wt_get_product_card_subtitle($product)): ?>
+                                    <p class="font-label-md text-label-md text-secondary/80 mb-1 leading-normal"><?php echo esc_html($subtitle); ?></p>
+                                <?php endif; ?>
+                                <p class="font-label-md text-label-md text-secondary wc-price-wrapper">
+                                    <?php echo $product->get_price_html(); ?>
+                                </p>
+                            </div>
+                        </div>
+                        <?php
+                    endwhile;
+                ?>
+            </div>
+        </div>
+        <?php
+                wp_reset_postdata();
+            endif;
+        endif;
+        ?>
+
+        <!-- New Products -->
+        <div class="px-6 md:px-10 py-12 md:py-20">
+            <h2
+                class="text-slate-900 dark:text-white text-2xl md:text-3xl font-semibold leading-tight tracking-[-0.015em] mb-8">
+                <?php esc_html_e('New Products', '_wt'); ?>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <?php
+                $args_new = array(
+                    'post_type' => 'product',
+                    'posts_per_page' => 4,
+                    'orderby' => 'date',
+                    'order' => 'DESC',
+                );
+                $loop_new = new WP_Query($args_new);
+                if ($loop_new->have_posts()):
+                    while ($loop_new->have_posts()):
+                        $loop_new->the_post();
+                        global $product;
+                        ?>
+                        <?php
+                        $poster_image = get_field('poster_image', get_the_ID());
+                        $display_image = $poster_image ?: get_the_post_thumbnail_url(get_the_ID(), 'large');
+                        $thumbnail_bg_color = get_post_meta($product->get_id(), 'thumbnail_bg_color', true);
+                        $bg_color_style = $thumbnail_bg_color ? 'background-color: ' . esc_attr($thumbnail_bg_color) . ';' : 'background-color: #eff0ef;';
+                        ?>
+                        <div class="flex flex-col gap-3 group">
+                            <div class="relative w-full bg-center bg-no-repeat aspect-square bg-contain rounded-xl overflow-hidden shadow-sm dark:bg-slate-800"
+                                style='<?php echo $bg_color_style; ?> background-image: url("<?php echo esc_url($display_image); ?>");'>
+                                <a href="<?php the_permalink(); ?>" class="absolute inset-0 z-10"></a>
+                                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
+                                </div>
+                                <a href="<?php echo esc_url($product->add_to_cart_url()); ?>"
+                                    class="absolute bottom-4 left-4 right-4 bg-white/90 dark:bg-slate-900/90 py-3 rounded-lg text-slate-900 dark:text-white text-center font-semibold opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 z-20">
+                                    <?php esc_html_e('Quick Add', '_wt'); ?>
+                                </a>
+                            </div>
+                            <div class="mt-2">
+                                <a href="<?php the_permalink(); ?>">
+                                    <p
+                                        class="text-slate-900 dark:text-white text-lg font-semibold leading-normal hover:text-primary transition-colors">
+                                        <?php the_title(); ?>
+                                    </p>
+                                </a>
+                                <?php if ($subtitle = wt_get_product_card_subtitle($product)): ?>
+                                    <p class="font-label-md text-label-md text-secondary/80 mb-1 leading-normal"><?php echo esc_html($subtitle); ?></p>
+                                <?php endif; ?>
+                                <p class="font-label-md text-label-md text-secondary wc-price-wrapper">
+                                    <?php echo $product->get_price_html(); ?>
+                                </p>
+                            </div>
+                        </div>
+                        <?php
+                    endwhile;
+                    wp_reset_postdata();
+                endif;
+                ?>
+            </div>
+        </div>
+
+        <!-- Recomendados para ti -->
+        <?php
+        $recommended_products = array();
+
+        // Check for viewed products in cookies
+        $viewed_products = isset($_COOKIE['wt_viewed_products']) ? explode(',', $_COOKIE['wt_viewed_products']) : array();
+        $viewed_products = array_filter(array_map('intval', $viewed_products));
+
+        $viewed_count = count($viewed_products);
+
+        if ($viewed_count > 0) {
+            // Get viewed products (most recent first)
+            $viewed_products = array_reverse($viewed_products);
+            
+            // Get as many viewed products as available (max 4)
+            $viewed_to_show = array_slice($viewed_products, 0, 4);
+            
+            $recommended_products = wc_get_products(array(
+                'limit' => 4,
+                'status' => 'publish',
+                'include' => $viewed_to_show,
+            ));
+
+            // Use all viewed IDs (including ones that may not exist anymore) to avoid duplicates
+            $viewed_product_ids = $viewed_to_show;
+            $current_count = count($recommended_products);
+            
+            if ($current_count < 4) {
+                $bestsellers_query = new WP_Query(array(
+                    'post_type' => 'product',
+                    'posts_per_page' => 8,
+                    'post_status' => 'publish',
+                    'post__not_in' => $viewed_product_ids,
+                    'meta_key' => 'total_sales',
+                    'orderby' => 'meta_value_num',
+                    'order' => 'DESC',
+                    'no_found_rows' => true,
+                    'fields' => 'ids',
+                ));
+                
+                // Add best sellers that are not already in viewed products
+                foreach ($bestsellers_query->posts as $bestseller_id) {
+                    if ($current_count >= 4) break;
+                    $bestseller_product = wc_get_product($bestseller_id);
+                    if ($bestseller_product) {
+                        $recommended_products[] = $bestseller_product;
+                        $current_count++;
+                    }
+                }
+            }
+        } else {
+            // If no viewed products, get best selling products for new users
+            $bestsellers_query = new WP_Query(array(
+                'post_type' => 'product',
+                'posts_per_page' => 4,
+                'post_status' => 'publish',
+                'meta_key' => 'total_sales',
+                'orderby' => 'meta_value_num',
+                'order' => 'DESC',
+                'no_found_rows' => true,
+            ));
+            
+            $recommended_products = array();
+            foreach ($bestsellers_query->posts as $bestseller_id) {
+                $bestseller_product = wc_get_product($bestseller_id);
+                if ($bestseller_product) {
+                    $recommended_products[] = $bestseller_product;
+                }
+            }
+        }
+
+        if (!empty($recommended_products)) :
+        ?>
+        <div class="px-6 md:px-10 py-12 md:py-20">
+            <h2 class="text-slate-900 dark:text-white text-2xl md:text-3xl font-semibold leading-tight tracking-[-0.015em] mb-8">
+                <?php esc_html_e('Recomendados para ti', '_wt'); ?>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <?php foreach ($recommended_products as $product) : 
+                    $poster_image = get_field('poster_image', $product->get_id());
+                    $display_image = $poster_image ?: wp_get_attachment_url($product->get_image_id(), 'large');
+                    $thumbnail_bg_color = get_post_meta($product->get_id(), 'thumbnail_bg_color', true);
+                    $bg_color_style = $thumbnail_bg_color ? 'background-color: ' . esc_attr($thumbnail_bg_color) . ';' : 'background-color: #eff0ef;';
+                ?>
+                <div class="flex flex-col gap-3 group">
+                    <div class="relative w-full bg-center bg-no-repeat aspect-square bg-contain rounded-xl overflow-hidden shadow-sm dark:bg-slate-800"
+                        style='<?php echo $bg_color_style; ?> background-image: url("<?php echo esc_url($display_image); ?>");'>
+                        <a href="<?php echo esc_url(get_permalink($product->get_id())); ?>" class="absolute inset-0 z-10"></a>
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
+                        </div>
+                        <a href="<?php echo esc_url($product->add_to_cart_url()); ?>"
+                            class="absolute bottom-4 left-4 right-4 bg-white/90 dark:bg-slate-900/90 py-3 rounded-lg text-slate-900 dark:text-white text-center font-semibold opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 z-20">
+                            <?php esc_html_e('Quick Add', '_wt'); ?>
+                        </a>
+                    </div>
+                    <div class="mt-2">
+                        <a href="<?php echo esc_url(get_permalink($product->get_id())); ?>">
+                            <p class="text-slate-900 dark:text-white text-lg font-semibold leading-normal hover:text-primary transition-colors">
+                                <?php echo esc_html($product->get_name()); ?>
+                            </p>
+                        </a>
+                        <?php if ($subtitle = wt_get_product_card_subtitle($product)): ?>
+                            <p class="font-label-md text-label-md text-secondary/80 mb-1 leading-normal"><?php echo esc_html($subtitle); ?></p>
+                        <?php endif; ?>
+                        <p class="font-label-md text-label-md text-secondary wc-price-wrapper">
+                            <?php echo $product->get_price_html(); ?>
+                        </p>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+        <!-- Temporada de Eventos -->
+        <?php
+        $promo_enabled = get_field('home_promo_enabled');
+        if ($promo_enabled === null || $promo_enabled): // Show by default if not set
+            $promo_title = get_field('home_promo_title') ?: 'Temporada de Eventos';
+            $promo_desc = get_field('home_promo_description') ?: 'Reserva tu torta con anticipación y obtén un <strong class="text-primary font-bold">15% de descuento</strong> en pedidos mayores a $200.';
+            $promo_img = get_field('home_promo_image') ?: 'https://images.unsplash.com/photo-1535141192574-5d4897c12636?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';
+            $promo_btn_text = get_field('home_promo_btn_text') ?: 'Reservar ahora';
+            $promo_btn_url = get_field('home_promo_btn_url') ?: get_permalink(wc_get_page_id('shop'));
+        ?>
+        <div class="px-6 md:px-10 py-12 md:py-20">
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                <!-- Text Content -->
+                <div class="flex-1 flex flex-col justify-center items-start gap-6 lg:pr-8 order-2 lg:order-1">
+                    <h2 class="text-on-surface text-3xl md:text-4xl lg:text-5xl font-headline-lg font-bold leading-tight tracking-tight">
+                        <?php echo esc_html($promo_title); ?>
+                    </h2>
+                    <div class="text-secondary text-lg md:text-xl font-body-lg leading-relaxed">
+                        <?php echo wp_kses_post($promo_desc); ?>
+                    </div>
+                    <?php if ($promo_btn_text && $promo_btn_url): ?>
+                    <div class="mt-4">
+                        <a href="<?php echo esc_url($promo_btn_url); ?>" class="inline-flex items-center justify-center rounded-full h-14 px-10 bg-primary text-white text-base font-semibold tracking-wide hover:brightness-110 transition-all shadow-sm hover:shadow-md">
+                            <?php echo esc_html($promo_btn_text); ?>
+                        </a>
+                    </div>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Single Image -->
+                <div class="flex-1 order-1 lg:order-2 w-full">
+                    <div class="rounded-3xl overflow-hidden shadow-sm relative group aspect-[4/3]">
+                        <img src="<?php echo esc_url($promo_img); ?>" alt="<?php echo esc_attr(strip_tags($promo_title)); ?>" class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <!-- Novedades -->
+        <?php
+        $novedades_query = new WP_Query(array(
+            'post_type' => 'product',
+            'posts_per_page' => 1,
+            'meta_query' => array(
+                array(
+                    'key' => 'novedades_poster',
+                    'value' => '',
+                    'compare' => '!=',
+                ),
+            ),
+        ));
+        if ($novedades_query->have_posts()):
+            $novedades_query->the_post();
+            $poster_vertical = get_field('novedades_poster');
+            $video_vertical = get_field('novedades_video_vertical');
+            $poster_horizontal = get_field('novedades_poster_horizontal') ?: $poster_vertical;
+            $promo_title = get_field('novedades_promo_title') ?: 'Promoción Irresistible';
+            $promo_desc = get_field('novedades_promo_desc') ?: get_the_excerpt();
+            $promo_btn_text = get_field('novedades_promo_btn_text') ?: 'Pedir la tuya ahora';
+            $product_link = get_permalink();
+            $product_title = get_the_title();
+            
+            // Optional fallback description
+            if (empty($promo_desc)) {
+                $promo_desc = 'Descubre nuestra nueva creación. Hecha con amor para acompañar tus mejores momentos.';
+            }
+            ?>
+            <section class="py-12 mt-12">
+                <div class="px-6 md:px-10">
+                    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-12 text-center">
+                        <?php esc_html_e('Novedades', '_wt'); ?>
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Left Promo Card (Vertical) -->
+                        <a href="<?php echo esc_url($product_link); ?>" class="relative overflow-hidden rounded-xl bg-white shadow-sm group block">
+                            <div class="aspect-[3/4] relative">
+                                <?php if ($video_vertical): ?>
+                                    <video class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" autoplay loop muted playsinline>
+                                        <source src="<?php echo esc_url($video_vertical); ?>" type="video/mp4">
+                                    </video>
+                                <?php else: ?>
+                                    <img src="<?php echo esc_url($poster_vertical); ?>" alt="<?php echo esc_attr($product_title); ?>" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                <?php endif; ?>
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6">
+                                    <h3 class="text-white font-headline-md text-headline-md mb-2"><?php echo esc_html($product_title); ?></h3>
+                                    <button class="self-start px-6 py-2 bg-primary text-white font-label-md rounded-full hover:bg-surface-tint transition-colors mt-4">Descubrir</button>
+                                </div>
+                            </div>
+                        </a>
+                        
+                        <!-- Right Promo Card (Horizontal) -->
+                        <div class="relative overflow-hidden rounded-xl bg-white shadow-sm group md:col-span-2">
+                            <div class="aspect-[3/4] md:aspect-auto md:h-full relative flex flex-col md:flex-row">
+                                <div class="flex-1 p-8 md:p-12 flex flex-col justify-center bg-primary-container text-on-primary-container z-10">
+                                    <h3 class="font-headline-lg text-headline-lg mb-4"><?php echo esc_html($promo_title); ?></h3>
+                                    <div class="font-body-lg text-body-lg mb-8 opacity-90"><?php echo wp_kses_post($promo_desc); ?></div>
+                                    <a href="<?php echo esc_url($product_link); ?>" class="self-start inline-flex items-center justify-center px-8 py-3 bg-white text-primary font-label-md rounded hover:bg-surface transition-colors shadow-sm">
+                                        <?php echo esc_html($promo_btn_text); ?>
+                                    </a>
+                                </div>
+                                <div class="flex-1 relative h-64 md:h-auto overflow-hidden">
+                                    <img src="<?php echo esc_url($poster_horizontal); ?>" alt="<?php echo esc_attr($product_title); ?>" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <?php 
+            wp_reset_postdata();
+        endif; ?>
+
+        <!-- Categories -->
+
+        <?php if (false): // Temporarily hidden ?>
+
+    
+
+        <div class="px-6 md:px-10 py-12 md:py-20">
+            <h2
+                class="text-slate-900 dark:text-white text-[18px] md:text-[22px] font-semibold leading-tight tracking-[0.2em] mb-12 text-center uppercase">
+                <?php esc_html_e('Shop By Category', '_wt'); ?>
+            </h2>
+            <div class="flex flex-wrap justify-center gap-6 md:gap-12">
+                <?php
+                $selected_cats = get_field('homepage_categories');
+
+                if (!empty($selected_cats)) {
+                    $categories = array_slice((array) $selected_cats, 0, 6);
+                } else {
+                    $uncategorized_id = get_term_by('slug', 'uncategorized', 'product_cat');
+                    $categories = get_terms(array(
+                        'taxonomy' => 'product_cat',
+                        'hide_empty' => true,
+                        'number' => 6,
+                        'exclude' => $uncategorized_id ? array($uncategorized_id->term_id) : array(),
+                    ));
+                }
+
+                foreach ($categories as $category):
+                    if ($category->slug === 'uncategorized')
+                        continue;
+                    $thumbnail_id = get_term_meta($category->term_id, 'thumbnail_id', true);
+                    $image = wp_get_attachment_url($thumbnail_id) ?: 'https://via.placeholder.com/150';
+                    ?>
+                    <a href="<?php echo esc_url(add_query_arg('f_cat', $category->slug, get_permalink(wc_get_page_id('shop')))); ?>"
+                        class="flex flex-col items-center gap-4 cursor-pointer group">
+                        <div class="size-24 md:size-32 rounded-full bg-center bg-cover border-2 border-transparent group-hover:border-primary transition-all p-1"
+                            style='background-image: url("<?php echo esc_url($image); ?>");'></div>
+                        <p
+                            class="font-semibold text-sm md:text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors">
+                            <?php echo esc_html($category->name); ?>
+                        </p>
+                    </a>
+                <?php endforeach; ?>
+
+            </div>
+        </div>
+
+
+    
+
+        <!-- Brands / Partners -->
+        <div class="px-6 md:px-10 py-12 md:py-20 border-t border-slate-100 dark:border-slate-800">
+            <h2
+                class="text-slate-900 dark:text-white text-[18px] md:text-[22px] font-semibold leading-tight tracking-[0.2em] mb-12 text-center uppercase">
+                <?php esc_html_e('Shop by Brand', '_wt'); ?>
+            </h2>
+            <div class="relative group/carousel w-full max-w-[1200px] mx-auto overflow-visible">
+                <button id="brand-prev"
+                    class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-0 md:-translate-x-12 z-20 w-10 md:h-12 md:w-12 h-10 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-slate-100 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center hover:bg-primary hover:text-white transition-all cursor-pointer">
+                    <span class="material-symbols-outlined">chevron_left</span>
+                </button>
+                <button id="brand-next"
+                    class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-0 md:translate-x-12 z-20 w-10 md:h-12 md:w-12 h-10 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-slate-100 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center hover:bg-primary hover:text-white transition-all cursor-pointer">
+                    <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+                <div class="swiper brand-swiper overflow-hidden">
+                    <div class="swiper-wrapper">
+                        <?php
+                        $partners_query = new WP_Query(array(
+                            'post_type' => 'partner',
+                            'posts_per_page' => -1,
+                            'orderby' => 'menu_order',
+                            'order' => 'ASC',
+                        ));
+
+                        if ($partners_query->have_posts()):
+                            while ($partners_query->have_posts()):
+                                $partners_query->the_post();
+                                $logo_url = get_the_post_thumbnail_url(get_the_ID(), 'full');
+                                $bg_color = get_field('background_color');
+                                $brand_obj = get_field('brand_link');
+                                $container_style = $bg_color ? 'background-color: ' . esc_attr($bg_color) . ';' : '';
+                                $brand_url = $brand_obj ? add_query_arg('f_brand', $brand_obj->slug, get_permalink(wc_get_page_id('shop'))) : '#';
+
+                                if ($logo_url):
+                                    ?>
+                                    <div class="swiper-slide flex flex-col items-center gap-4 group">
+                                        <a href="<?php echo esc_url($brand_url); ?>"
+                                            class="size-28 md:size-36 rounded-full bg-white dark:bg-slate-800 border-2 border-transparent group-hover:border-primary transition-all p-2 md:p-3 shadow-sm flex items-center justify-center overflow-hidden"
+                                            style="<?php echo $container_style; ?>">
+                                            <div class="w-full h-full bg-center bg-no-repeat bg-contain"
+                                                style='background-image: url("<?php echo esc_url($logo_url); ?>");'></div>
+                                        </a>
+                                        <p
+                                            class="font-semibold text-slate-900 dark:text-white group-hover:text-primary transition-colors text-[10px] md:text-sm uppercase tracking-widest text-center">
+                                            <?php the_title(); ?>
+                                        </p>
+                                    </div>
+                                    <?php
+                                endif;
+                            endwhile;
+                            wp_reset_postdata();
+                        else: ?>
+                            <!-- Placeholders if no partners -->
+                            <?php for ($i = 1; $i <= 6; $i++): ?>
+                                <div class="swiper-slide flex flex-col items-center gap-4 group">
+                                    <div
+                                        class="size-28 md:size-36 rounded-full bg-white dark:bg-slate-800 border-2 border-transparent group-hover:border-primary transition-all p-2 md:p-3 shadow-sm flex items-center justify-center overflow-hidden">
+                                        <div class="w-full h-full bg-[#eff0ef] dark:bg-slate-700 rounded-full"></div>
+                                    </div>
+                                    <p
+                                        class="font-semibold text-slate-900 dark:text-white group-hover:text-primary transition-colors text-[10px] md:text-sm uppercase tracking-widest text-center">
+                                        <?php esc_html_e('Brand Name', '_wt'); ?>
+                                    </p>
+                                </div>
+                            <?php endfor; ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+
+
+            <?php endif; ?>
+
+
+            <?php /* Brand Slider movido a assets/js/front-page.js */ ?>
+            <!--
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const swiper = new Swiper('.brand-swiper', {
+                        slidesPerView: 2,
+                        spaceBetween: 16,
+                        loop: true,
+                        autoplay: {
+                            delay: 3000,
+                            disableOnInteraction: false,
+                        },
+                        navigation: {
+                            nextEl: '#brand-next',
+                            prevEl: '#brand-prev',
+                        },
+                        breakpoints: {
+                            640: {
+                                slidesPerView: 3,
+                                spaceBetween: 24,
+                            },
+                            768: {
+                                slidesPerView: 4,
+                                spaceBetween: 32,
+                            },
+                            1024: {
+                                slidesPerView: 5,
+                                spaceBetween: 40,
+                            },
+                        }
+                    });
+                });
+            </script>
+            -->
+        </div>
+    </div>
+</main>
+
+<?php get_footer(); ?>

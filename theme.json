@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"color": {
+			"palette": [
+				{
+					"slug": "background-light",
+					"color": "#f6f7f8",
+					"name": "Background Light"
+				},
+				{
+					"slug": "background-dark",
+					"color": "#101922",
+					"name": "Background Dark"
+				},
+				{
+					"slug": "primary",
+					"color": "#ec5b12",
+					"name": "Primary color"
+				}
+			]
+		},
+		"layout": {
+			"contentSize": "40rem",
+			"wideSize": "60rem"
+		}
+	}
+}

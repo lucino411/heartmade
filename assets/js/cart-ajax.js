@@ -1,0 +1,372 @@
+(function ($) {
+    'use strict';
+    console.log('HEARTMADE: Cart AJAX script initialized');
+
+    $(document).ready(function () {
+        const $body = $(document.body);
+
+        // Hide/show minus button based on quantity
+        function toggleMinusButton($input) {
+            const $container = $input.closest('.quantity');
+            const qty = parseInt($input.val()) || 1;
+            const $minusBtn = $container.find('.minus');
+            
+            if (qty <= 1) {
+                $minusBtn.css('visibility', 'hidden');
+            } else {
+                $minusBtn.css('visibility', 'visible');
+            }
+        }
+
+        // Initial check for all quantity inputs
+        $('.woocommerce-cart-form .qty').each(function() {
+            toggleMinusButton($(this));
+        });
+
+        // When quantity changes, toggle minus button
+        $(document).on('input change', '.woocommerce-cart-form .qty', function() {
+            toggleMinusButton($(this));
+        });
+
+        // AJAX quantity update for main cart page (without clicking Update cart button)
+        $(document).on('change', '.woocommerce-cart-form .qty', function() {
+            const $form = $('.woocommerce-cart-form');
+            const nonce = $form.find('input[name="woocommerce-cart-nonce"]').val();
+            
+            // Show loading state
+            $('body').addClass('wc-cart-processing');
+            
+            $.ajax({
+                type: 'POST',
+                url: wt_cart_params.ajax_url,
+                data: {
+                    action: 'wt_update_cart_page',
+                    cart: $form.serialize(),
+                    nonce: nonce
+                },
+                success: function(response) {
+                    if (response.success && response.data.fragments) {
+                        $.each(response.data.fragments, function(key, html) {
+                            $(key).replaceWith(html);
+                        });
+                        
+                        // Re-check minus buttons after fragments are replaced
+                        setTimeout(function() {
+                            $('.woocommerce-cart-form .qty').each(function() {
+                                toggleMinusButton($(this));
+                            });
+                        }, 100);
+                    }
+                    
+                    $body.trigger('updated_cart_totals');
+                    $body.trigger('updated_wc_div');
+                },
+                complete: function() {
+                    $body.removeClass('wc-cart-processing');
+                }
+            });
+        });
+
+        // Update minus button visibility on plus/minus click
+        $(document).on('click', '.woocommerce-cart-form .quantity .minus, .woocommerce-cart-form .quantity .plus', function() {
+            const $input = $(this).siblings('.qty');
+            setTimeout(function() {
+                toggleMinusButton($input);
+            }, 10);
+        });
+
+        const updateLayout = () => {
+            const $status = $('#side-cart-status');
+            const $cart = $('#persistent-cart');
+            const $main = $('main');
+
+            if ($status.length && $main.length) {
+                const count = parseInt($status.attr('data-items-count') || '0');
+                const isEmpty = count === 0;
+
+                // Detect which page we're on based on main element's classes or ID
+                const isSingleProduct = $main.attr('id') === 'single-product-main' || $main.hasClass('single-product-main');
+                const isShopPage = $main.closest('#shop-content-wrapper').length > 0;
+
+                if (isSingleProduct) {
+                    // Single product page - match shop page proportions
+                    if (isEmpty) {
+                        $cart.addClass('hidden');
+                        $main.removeClass('max-w-[1500px]').addClass('max-w-[1200px]');
+                    } else {
+                        $cart.removeClass('hidden');
+                        $main.removeClass('max-w-[1200px]').addClass('max-w-[1500px]');
+                    }
+                } else {
+                    // Shop/archive page - use these classes
+                    if (isEmpty) {
+                        $cart.addClass('hidden');
+                        $main.removeClass('max-w-[1736px]').addClass('max-w-[1440px]');
+                    } else {
+                        $cart.removeClass('hidden');
+                        $main.removeClass('max-w-[1440px]').addClass('max-w-[1736px]');
+                    }
+                }
+            }
+        };
+
+        // Standard WooCommerce fragment refresh events
+        $body.on('removed_from_cart updated_cart_totals added_to_cart updated_wc_div', function () {
+            updateLayout();
+        });
+
+        // Show success notification on add to cart
+        $body.on('added_to_cart', function () {
+            console.log('WooCommerce added_to_cart event triggered');
+            if (typeof toastr !== 'undefined' && typeof wt_cart_params !== 'undefined' && wt_cart_params.i18n_added_to_cart) {
+                toastr.options = {
+                    "positionClass": "toast-top-right",
+                    "progressBar": true,
+                    "timeOut": "3000"
+                };
+                toastr.success(wt_cart_params.i18n_added_to_cart);
+            } else {
+                console.log('Toastr or params missing:', {
+                    toastr: typeof toastr,
+                    params: typeof wt_cart_params,
+                    msg: wt_cart_params ? wt_cart_params.i18n_added_to_cart : 'N/A'
+                });
+            }
+        });
+
+        // Event for standard AJAX Add to Cart button from WooCommerce
+        $body.on('wc_fragments_refreshed wc_fragments_loaded', function () {
+            updateLayout();
+        });
+
+        $body.on('click', '.cart-qty-btn', function (e) {
+            e.preventDefault();
+            const $btn = $(this);
+            const $container = $btn.closest('[data-cart-key]');
+            const cartKey = $container.data('cart-key');
+            const $value = $container.find('.cart-qty-value');
+            let qty = parseInt($value.text());
+            const isAdding = $btn.hasClass('plus');
+
+            if (isAdding) {
+                qty++;
+            } else {
+                qty--;
+            }
+
+            // Show loading state
+            $container.css('opacity', '0.5').css('pointer-events', 'none');
+
+            $.ajax({
+                type: 'POST',
+                url: wt_cart_params.ajax_url,
+                data: {
+                    action: 'wt_update_cart_qty',
+                    cart_key: cartKey,
+                    new_qty: qty,
+                    nonce: wt_cart_params.nonce
+                },
+                success: function (response) {
+                    if (response.success && response.data.fragments) {
+                        // Standard WooCommerce fragment replacement logic
+                        $.each(response.data.fragments, function (key, value) {
+                            $(key).replaceWith(value);
+                        });
+
+                        // Show appropriate toast message
+                        if (typeof toastr !== 'undefined' && typeof wt_cart_params !== 'undefined') {
+                            toastr.options = {
+                                "positionClass": "toast-top-right",
+                                "progressBar": true,
+                                "timeOut": "3000"
+                            };
+                            if (isAdding) {
+                                toastr.success(wt_cart_params.i18n_added_to_cart);
+                            } else {
+                                toastr.info(wt_cart_params.i18n_qty_updated || 'Cantidad actualizada');
+                            }
+                        }
+
+                        // Trigger standard events to notify other components
+                        $body.trigger('added_to_cart', [response.data.fragments, response.data.cart_hash]);
+                        $body.trigger('updated_wc_div');
+                    } else {
+                        console.error('Cart update failed');
+                        location.reload();
+                    }
+                },
+                error: function () {
+                    console.error('AJAX error');
+                    location.reload();
+                }
+            });
+        });
+
+        // Listen for standard Single Product add to cart form submission
+        $body.on('submit', 'form.cart', function (e) {
+            console.log('Form submit intercepted');
+            e.preventDefault();
+
+            const $form = $(this);
+            const $btn = $form.find('button[type="submit"]');
+
+            // Show loading state
+            $btn.css('opacity', '0.7').css('pointer-events', 'none');
+
+            // Gather all form data
+            let productId = '';
+            const formData = $form.serializeArray().filter(item => {
+                if (item.name === 'add-to-cart') {
+                    productId = item.value;
+                    return false;
+                }
+                return true;
+            });
+
+            // Append standard AJAX action, nonce and product_id if we moved it
+            if (productId) {
+                formData.push({ name: 'product_id', value: productId });
+            }
+            formData.push({ name: 'action', value: 'wt_ajax_add_to_cart' });
+            formData.push({ name: 'nonce', value: wt_cart_params.nonce });
+
+            $.ajax({
+                type: 'POST',
+                url: wt_cart_params.ajax_url,
+                data: $.param(formData),
+                success: function (response) {
+                    console.log('AJAX response received:', response);
+                    if (response.error && response.product_url) {
+                        return window.location = response.product_url;
+                    }
+
+                    if (response.fragments) {
+                        console.log('Fragments found, triggering added_to_cart');
+                        // Standard WooCommerce fragment replacement logic
+                        $.each(response.fragments, function (key, value) {
+                            $(key).replaceWith(value);
+                        });
+
+                        // Trigger standard events to notify other components
+                        $body.trigger('added_to_cart', [response.fragments, response.cart_hash]);
+                        $body.trigger('updated_wc_div');
+                    } else {
+                        console.log('No fragments in response');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('AJAX add to cart failed:', status, error);
+                },
+                complete: function () {
+                    $btn.css('opacity', '').css('pointer-events', '');
+                }
+            });
+        });
+
+        // Initial check
+        updateLayout();
+
+        // Convert WooCommerce notices to Toastr
+        if (typeof toastr !== 'undefined') {
+            toastr.options = {
+                "positionClass": "toast-top-right",
+                "progressBar": true,
+                "timeOut": "4000"
+            };
+
+            function convertNoticesToToastr() {
+                var $notices = $('.woocommerce-message, .woocommerce-success, .woocommerce-info, .woocommerce-error');
+                
+                $notices.each(function() {
+                    var $this = $(this);
+                    
+                    // If it's a list (like checkout errors), show a toast for each item
+                    if ($this.is('ul')) {
+                        $this.find('li').each(function() {
+                            var message = $(this).text().trim();
+                            if (message) {
+                                var lowerMsg = message.toLowerCase();
+                                if (lowerMsg.indexOf('correo') !== -1 || lowerMsg.indexOf('email') !== -1 || lowerMsg.indexOf('confirm') !== -1) {
+                                    // Ignorar avisos de confirmación de email (propios de WooCommerce)
+                                    return;
+                                }
+                                if ($this.hasClass('woocommerce-success') || $this.hasClass('woocommerce-message')) {
+                                    toastr.success(message);
+                                } else if ($this.hasClass('woocommerce-info')) {
+                                    toastr.info(message);
+                                } else if ($this.hasClass('woocommerce-error')) {
+                                    toastr.error(message);
+                                }
+                            }
+                        });
+                        $this.hide();
+                    } else {
+                        var message = $this.text().trim();
+                        if (message) {
+                            var lowerMsg = message.toLowerCase();
+                            if (lowerMsg.indexOf('correo') !== -1 || lowerMsg.indexOf('email') !== -1 || lowerMsg.indexOf('confirm') !== -1) {
+                                // Ignorar avisos de confirmación de email (propios de WooCommerce)
+                                $this.hide();
+                                return;
+                            }
+                            if ($this.hasClass('woocommerce-success') || $this.hasClass('woocommerce-message')) {
+                                toastr.success(message);
+                            } else if ($this.hasClass('woocommerce-info')) {
+                                toastr.info(message);
+                            } else if ($this.hasClass('woocommerce-error')) {
+                                toastr.error(message);
+                            }
+                        }
+                        $this.hide();
+                    }
+                });
+            }
+                
+                // Also hide the wrapper groups so they don't leave empty spaces or raw text if unformatted
+                $('.woocommerce-NoticeGroup').hide();
+            }
+
+            // Check on page load
+            convertNoticesToToastr();
+
+            // Check for success messages on events (added checkout_error)
+            $(document.body).on('wc_fragment_refreshed updated_checkout checkout_error', function(e) {
+                // Add a small delay to ensure WooCommerce has finished injecting the DOM elements
+                setTimeout(function() {
+                    convertNoticesToToastr();
+                }, 50);
+            });
+
+            // Handle My Account address save - check on page load with delay
+            if ($('.woocommerce-MyAccount-content').length) {
+                // Wait for page to fully load and check for address success message
+                setTimeout(function() {
+                    convertNoticesToToastr();
+                    
+                    // Check if this looks like an address form page
+                    if ($('button[name="save_address"]').length) {
+                        // Check for address changed message
+                        var addressMessage = $('.woocommerce-MyAccount-content').text();
+                        if (addressMessage.indexOf('Address') !== -1 && addressMessage.indexOf('changed') !== -1) {
+                            convertNoticesToToastr();
+                        }
+                    }
+                }, 500);
+            }
+
+            // Use MutationObserver to detect new notices on My Account pages
+            if ($('.woocommerce-MyAccount-content').length && typeof MutationObserver !== 'undefined') {
+                var observer = new MutationObserver(function(mutations) {
+                    convertNoticesToToastr();
+                });
+                
+                observer.observe(document.body, {
+                    childList: true,
+                    subtree: true,
+                    characterData: true
+                });
+            }
+        }
+    });
+
+})(jQuery);
