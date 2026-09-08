@@ -60,9 +60,7 @@ $col = 1;
             class="bg-white dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800 p-4 md:p-6 flex flex-col h-full shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2 text-primary">
-                    <span class="material-symbols-outlined">
-                        <?php echo esc_attr($icon); ?>
-                    </span>
+                    <?php echo wt_get_icon($icon); ?>
                     <h3 class="text-lg font-bold text-slate-900 dark:text-white">
                         <?php echo esc_html($address_title); ?>
                     </h3>

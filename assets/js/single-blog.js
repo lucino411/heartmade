@@ -72,7 +72,7 @@ function showCopiedFeedback(btn, type = 'share') {
     const originalClasses = Array.from(btn.classList);
     
     // Set to success state
-    btn.innerHTML = '<span class="material-symbols-outlined text-sm">check</span><span>' + (type === 'instagram' ? 'Enlace copiado' : '') + '</span>';
+    btn.innerHTML = '<svg class="text-sm" xmlns="http://www.w3.org/2000/svg" height="1em" viewBox="0 -960 960 960" width="1em"><path fill="currentColor" d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg><span>' + (type === 'instagram' ? 'Enlace copiado' : '') + '</span>';
     btn.className = 'share-btn px-4 py-2 flex items-center justify-center gap-2 rounded-lg bg-green-500 text-white font-bold text-xs uppercase tracking-tighter';
 
     setTimeout(() => {

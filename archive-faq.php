@@ -59,7 +59,7 @@ $faq_settings_id = $faq_settings_page ? $faq_settings_page->ID : 0;
                 ?>
                     <a href="#<?php echo esc_attr($category->slug); ?>" 
                        class="flex items-center gap-3 px-4 py-3 rounded-lg <?php echo $is_first ? 'bg-surface-container-high text-primary font-bold' : 'text-secondary font-semibold hover:bg-surface-container'; ?> transition-all">
-                        <span class="material-symbols-outlined <?php echo $is_first ? '' : 'text-inherit'; ?>" <?php echo $is_first ? 'data-weight="fill"' : ''; ?>><?php echo esc_html($icon); ?></span>
+                        <?php echo wt_get_icon($icon, ($is_first ? '' : 'text-inherit ') . ($is_first ? 'font-fill' : '')); ?>
                         <?php echo esc_html($category->name); ?>
                     </a>
                 <?php endforeach; ?>
@@ -97,7 +97,7 @@ $faq_settings_id = $faq_settings_page ? $faq_settings_page->ID : 0;
                                     <details class="group bg-surface-container-low rounded-xl overflow-hidden">
                                         <summary class="flex items-center justify-between p-6 cursor-pointer list-none">
                                             <span class="font-bold text-lg text-on-surface"><?php the_title(); ?></span>
-                                            <span class="material-symbols-outlined text-primary transition-transform group-open:rotate-180">expand_more</span>
+                                            <?php echo wt_get_icon('expand_more', 'text-primary transition-transform group-open:rotate-180'); ?>
                                         </summary>
                                         <div class="px-6 pb-6 text-on-surface-variant font-medium leading-relaxed">
                                             <?php the_content(); ?>

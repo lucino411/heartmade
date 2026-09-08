@@ -25,8 +25,8 @@ while (have_posts()):
         <div class="w-16 h-1.5 bg-primary mt-6"></div>
     </section>
 
-    <section class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 mb-20">
-        <div class="md:col-span-4 space-y-10">
+    <section class="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-14 mb-20">
+        <div class="md:col-span-4 bg-white rounded-2xl p-7 sm:p-8 border border-gray-100 shadow-[0_4px_20px_-2px_rgba(26,34,50,0.05),0_2px_6px_-1px_rgba(26,34,50,0.03)] space-y-8">
             <?php if (get_field('contact_address')): ?>
             <div>
                 <h3 class="text-[10px] font-black tracking-[0.2em] uppercase text-slate-400 mb-4">
@@ -94,8 +94,13 @@ while (have_posts()):
             <?php endif; ?>
         </div>
 
-        <div class="md:col-span-8 contact-form-wrapper p-8 md:p-12 rounded-xl">
+        <div class="md:col-span-8 contact-form-wrapper bg-white rounded-2xl p-6 sm:p-10 border border-gray-100 shadow-[0_4px_20px_-2px_rgba(26,34,50,0.05),0_2px_6px_-1px_rgba(26,34,50,0.03)]">
             <?php the_content(); ?>
+            <p style="font-size: 11px; color: #9ca3af; margin-top: 20px; text-align: center;">
+                Este sitio está protegido por reCAPTCHA y se aplican la 
+                <a href="https://policies.google.com/privacy" style="color: #6b7280; text-decoration: underline;" target="_blank">Política de Privacidad</a> y los 
+                <a href="https://policies.google.com/terms" style="color: #6b7280; text-decoration: underline;" target="_blank">Términos de Servicio</a> de Google.
+            </p>
         </div>
     </section>
 
@@ -113,7 +118,7 @@ while (have_posts()):
         <?php else: ?>
         <div class="absolute inset-0 flex items-center justify-center">
             <div class="text-center">
-                <span class="material-symbols-outlined text-5xl text-slate-400 mb-4">map</span>
+                <?php echo wt_get_icon('map', 'text-5xl text-slate-400 mb-4'); ?>
                 <p class="text-slate-500 font-semibold"><?php esc_html_e('Mapa de Google', '_wt'); ?></p>
                 <p class="text-slate-400 text-sm mt-1"><?php esc_html_e('Añadir embed de Google Maps en los campos ACF', '_wt'); ?></p>
             </div>

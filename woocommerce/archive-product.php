@@ -19,7 +19,7 @@ get_header('shop');
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 mb-8">
         <?php woocommerce_breadcrumb(array(
-            'delimiter' => '<span class="material-symbols-outlined text-slate-400 text-xs">chevron_right</span>',
+            'delimiter' => wt_get_icon('chevron_right', 'text-slate-400 text-xs'),
             'wrap_before' => '',
             'wrap_after' => '',
             'before' => '<span class="text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-primary transition-colors">',
@@ -41,25 +41,24 @@ get_header('shop');
                     class="mb-10 bg-slate-50 dark:bg-slate-900/50 p-8 rounded-2xl border border-slate-100 dark:border-slate-800 relative overflow-hidden group">
                     <div
                         class="absolute right-0 top-0 opacity-10 -mr-10 -mt-10 group-hover:scale-110 transition-transform duration-700">
-                        <span class="material-symbols-outlined text-[150px]">star</span>
+                        <?php echo wt_get_icon('star', 'text-[150px]'); ?>
                     </div>
                     <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <div>
                             <span class="text-primary text-xs font-black uppercase tracking-[0.2em] mb-2 block">
-                                <?php esc_html_e('Curated Selection', '_wt'); ?>
+                                <?php esc_html_e('Selección Dulce', '_wt'); ?>
                             </span>
                             <h1
-                                class="text-3xl md:text-5xl font-black text-slate-900 dark:text-white uppercase italic leading-none letter-spacing-[-0.05em]">
-                                <?php esc_html_e('Featured Products', '_wt'); ?>
+                                class="text-3xl md:text-5xl font-black text-slate-900 dark:text-white uppercase leading-none letter-spacing-[-0.05em]">
+                                <?php esc_html_e('Productos Destacados', '_wt'); ?>
                             </h1>
                             <p class="text-[#4c739a] dark:text-slate-400 mt-4 max-w-lg text-sm md:text-base">
-                                <?php esc_html_e('A hand-picked collection of our most exceptional pieces, selected for their design, quality, and timeless appeal.', '_wt'); ?>
+                                <?php esc_html_e('Nuestras recetas más aclamadas, horneadas con amor y el máximo detalle para acompañar cada una de tus celebraciones.', '_wt'); ?>
                             </p>
                         </div>
                         <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>"
                             class="flex items-center gap-2 px-6 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all text-sm font-bold group/btn">
-                            <span
-                                class="material-symbols-outlined text-sm group-hover/btn:rotate-90 transition-transform">close</span>
+                            <?php echo wt_get_icon('close', 'text-sm group-hover/btn:rotate-90 transition-transform'); ?>
                             <?php esc_html_e('Clear Filter', '_wt'); ?>
                         </a>
                     </div>
@@ -69,13 +68,12 @@ get_header('shop');
                     class="mb-10 bg-rose-50/50 dark:bg-rose-950/10 p-8 rounded-2xl border border-rose-100 dark:border-rose-900/30 relative overflow-hidden group">
                     <div
                         class="absolute right-0 top-0 opacity-5 -mr-10 -mt-10 group-hover:scale-110 transition-transform duration-700 text-rose-500">
-                        <span class="material-symbols-outlined text-[150px]"
-                            style="font-variation-settings: 'FILL' 1;">favorite</span>
+                        <?php echo wt_get_icon('favorite', 'text-[150px]'); ?>
                     </div>
                     <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <div>
                             <span class="text-rose-500 text-xs font-black uppercase tracking-[0.2em] mb-2 block">
-                                <?php esc_html_e('Selección Dulce', '_wt'); ?>
+                                <?php esc_html_e('Los Favoritos', '_wt'); ?>
                             </span>
                             <h1
                                 class="text-3xl md:text-5xl font-black text-slate-900 dark:text-white uppercase leading-none letter-spacing-[-0.05em]">
@@ -87,8 +85,7 @@ get_header('shop');
                         </div>
                         <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>"
                             class="flex items-center gap-2 px-6 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all text-sm font-bold group/btn">
-                            <span
-                                class="material-symbols-outlined text-sm group-hover/btn:rotate-90 transition-transform">close</span>
+                            <?php echo wt_get_icon('close', 'text-sm group-hover/btn:rotate-90 transition-transform'); ?>
                             <?php esc_html_e('Back to Shop', '_wt'); ?>
                         </a>
                     </div>
@@ -175,8 +172,8 @@ get_header('shop');
                         'add_args' => false,
                         'current' => max(1, get_query_var('paged')),
                         'total' => $GLOBALS['wp_query']->max_num_pages,
-                        'prev_text' => '<span class="material-symbols-outlined">chevron_left</span>',
-                        'next_text' => '<span class="material-symbols-outlined">chevron_right</span>',
+                        'prev_text' => wt_get_icon('chevron_left', ''),
+                        'next_text' => wt_get_icon('chevron_right', ''),
                         'type' => 'array',
                         'end_size' => 1,
                         'mid_size' => 2,

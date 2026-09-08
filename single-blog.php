@@ -30,7 +30,7 @@ while (have_posts()):
             <?php the_post_thumbnail('full', array('class' => 'w-full h-full object-cover object-position-top', 'alt' => get_the_title())); ?>
         <?php else: ?>
             <div class="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center">
-                <span class="material-symbols-outlined text-9xl text-slate-300 dark:text-slate-700">article</span>
+                <?php echo wt_get_icon('article', 'text-9xl text-slate-300 dark:text-slate-700'); ?>
             </div>
         <?php endif; ?>
         <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
@@ -42,7 +42,7 @@ while (have_posts()):
         <article class="lg:col-span-8 space-y-10">
             <!-- Back to Blog Link -->
             <a href="<?php echo esc_url(get_post_type_archive_link('blog')); ?>" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-primary transition-colors dark:text-slate-400 dark:hover:text-primary -mb-4">
-                <span class="material-symbols-outlined text-sm">arrow_back</span>
+                <?php echo wt_get_icon('arrow_back', 'text-sm'); ?>
                 <?php esc_html_e('Volver al blog', '_wt'); ?>
             </a>
 
@@ -79,19 +79,19 @@ while (have_posts()):
                 <span class="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400"><?php esc_html_e('Compartir esta historia', '_wt'); ?></span>
                 <div class="flex gap-3">
                     <button class="share-btn w-10 h-10 flex md:hidden items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary hover:text-white transition-all" data-platform="share" aria-label="<?php esc_attr_e('Compartir', '_wt'); ?>">
-                        <span class="material-symbols-outlined text-sm">share</span>
+                        <?php echo wt_get_icon('share', 'text-sm'); ?>
                     </button>
                     <button class="share-btn px-4 py-2 flex items-center gap-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-black dark:hover:bg-white dark:hover:text-black hover:text-white transition-colors text-xs font-bold uppercase tracking-tighter" data-platform="x" aria-label="<?php esc_attr_e('X', '_wt'); ?>">
                         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
                         <span>Post</span>
                     </button>
                     <button class="share-btn px-4 py-2 flex items-center gap-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-[#1877f2] hover:text-white transition-colors text-xs font-bold uppercase tracking-tighter" data-platform="facebook" aria-label="<?php esc_attr_e('Facebook', '_wt'); ?>">
-                        <span class="material-symbols-outlined text-base">thumb_up</span>
+                        <?php echo wt_get_icon('thumb_up', 'text-base'); ?>
                         <span>Facebook</span>
                     </button>
                     <?php $contact_instagram = get_field('contact_instagram', 256); ?>
                     <button class="share-btn px-4 py-2 flex items-center gap-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:text-white transition-all text-xs font-bold uppercase tracking-tighter" data-platform="instagram" data-url="<?php echo esc_url($contact_instagram ? $contact_instagram : 'https://instagram.com'); ?>" aria-label="<?php esc_attr_e('Instagram', '_wt'); ?>">
-                        <span class="material-symbols-outlined text-base">photo_camera</span>
+                        <?php echo wt_get_icon('photo_camera', 'text-base'); ?>
                         <span>Instagram</span>
                     </button>
                 </div>
@@ -197,7 +197,7 @@ while (have_posts()):
                                 <?php echo get_the_post_thumbnail($related_post->ID, 'medium', array('class' => 'w-full h-full object-cover object-position-top transition-transform duration-500 group-hover:scale-110')); ?>
                             <?php else: ?>
                                 <div class="w-full h-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-4xl text-slate-400">article</span>
+                                    <?php echo wt_get_icon('article', 'text-4xl text-slate-400'); ?>
                                 </div>
                             <?php endif; ?>
                         </div>

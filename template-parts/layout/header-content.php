@@ -13,12 +13,12 @@ if (class_exists('WooCommerce')) {
 	id="mobile-menu-drawer">
 	<div class="flex items-center justify-between p-6">
 		<div class="flex items-center gap-2">
-			<span class="material-symbols-outlined text-primary">deployed_code</span>
+			<?php echo wt_get_icon('deployed_code', 'text-primary'); ?>
 			<span
 				class="text-xl font-black tracking-[-0.015em] dark:text-white uppercase"><?php bloginfo('name'); ?></span>
 		</div>
 		<label class="cursor-pointer text-slate-900 dark:text-white transition-colors" for="mobile-drawer-toggle">
-			<span class="material-symbols-outlined text-3xl">close</span>
+			<?php echo wt_get_icon('close', 'text-3xl'); ?>
 		</label>
 	</div>
 	<div class="flex-1 overflow-y-auto flex flex-col">
@@ -27,7 +27,7 @@ if (class_exists('WooCommerce')) {
 			<form role="search" method="get" class="w-full" action="<?php echo esc_url(home_url('/')); ?>">
 				<div class="relative w-full group">
 					<div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-secondary group-focus-within:text-primary transition-colors duration-200">
-						<span class="material-symbols-outlined text-xl">search</span>
+						<?php echo wt_get_icon('search', 'text-xl'); ?>
 					</div>
 					<input class="w-full bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 rounded-full py-2.5 pl-11 pr-4 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none text-sm transition-all" placeholder="<?php echo esc_attr_x('Buscar productos...', 'placeholder', '_wt'); ?>" type="search" value="<?php echo get_search_query(); ?>" name="s"/>
 					<?php if (class_exists('WooCommerce')): ?>
@@ -55,17 +55,17 @@ if (class_exists('WooCommerce')) {
 			<div class="flex flex-col gap-6">
 				<a class="flex items-center gap-4 text-slate-900 dark:text-white hover:text-primary transition-colors"
 					href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>">
-					<span class="material-symbols-outlined text-2xl">person</span>
+					<?php echo wt_get_icon('person', 'text-2xl'); ?>
 					<span class="text-lg font-semibold"><?php esc_html_e('My Account', '_wt'); ?></span>
 				</a>
 				<a class="flex items-center gap-4 text-slate-600 dark:text-slate-300 hover:text-primary transition-colors"
 					href="<?php echo esc_url(wc_get_endpoint_url('orders', '', wc_get_page_permalink('myaccount'))); ?>">
-					<span class="material-symbols-outlined text-2xl">package</span>
+					<?php echo wt_get_icon('package', 'text-2xl'); ?>
 					<span class="text-base font-medium"><?php esc_html_e('Orders', '_wt'); ?></span>
 				</a>
 				<a class="flex items-center gap-4 text-slate-600 dark:text-slate-300 hover:text-primary transition-colors relative"
 					href="<?php echo esc_url(add_query_arg('view', 'wishlist', get_permalink(wc_get_page_id('shop')))); ?>">
-					<span class="material-symbols-outlined text-2xl">favorite</span>
+					<?php echo wt_get_icon('favorite', 'text-2xl'); ?>
 					<span class="text-base font-medium"><?php esc_html_e('Favorites', '_wt'); ?></span>
 					<?php if ($wishlist_count > 0): ?>
 						<span
@@ -77,7 +77,7 @@ if (class_exists('WooCommerce')) {
 				<?php if (is_user_logged_in()): ?>
 					<a class="flex items-center gap-4 text-slate-600 dark:text-slate-300 hover:text-red-500 transition-colors"
 						href="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>">
-						<span class="material-symbols-outlined text-2xl">logout</span>
+						<?php echo wt_get_icon('logout', 'text-2xl'); ?>
 						<span class="text-base font-medium"><?php esc_html_e('Logout', '_wt'); ?></span>
 					</a>
 				<?php endif; ?>
@@ -105,7 +105,7 @@ if (class_exists('WooCommerce')) {
 			<!-- Brand Logo -->
 			<div class="flex flex-[2] lg:flex-none justify-center lg:justify-start items-center">
 				<?php if (has_custom_logo()): ?>
-					<div class="custom-logo-wrapper max-w-[210px] sm:max-w-[240px] lg:max-w-[300px] w-full flex justify-center lg:justify-start">
+					<div class="custom-logo-wrapper max-w-[210px] sm:max-w-[240px] lg:max-w-[300px] w-full min-h-[40px] md:min-h-[50px] flex justify-center lg:justify-start">
 						<?php the_custom_logo(); ?>
 					</div>
 				<?php else: ?>

@@ -64,7 +64,7 @@ $categories = get_terms(array('taxonomy' => 'blog_category', 'hide_empty' => tru
                      alt="<?php echo esc_attr($featured_post->post_title); ?>">
                 <?php else: ?>
                 <div class="absolute inset-0 w-full h-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">
-                    <span class="material-symbols-outlined text-6xl text-slate-400">image</span>
+                    <?php echo wt_get_icon('image', 'text-6xl text-slate-400'); ?>
                 </div>
                 <?php endif; ?>
             </div>
@@ -144,14 +144,14 @@ $categories = get_terms(array('taxonomy' => 'blog_category', 'hide_empty' => tru
                         data-total="<?php echo $total_pages; ?>"
                         data-url="<?php echo admin_url('admin-ajax.php'); ?>">
                     <span><?php esc_html_e('Cargar más artículos', '_wt'); ?></span>
-                    <span class="material-symbols-outlined text-sm animate-spin hidden" id="blog-loader">sync</span>
+                    <?php echo wt_get_icon('sync', 'text-sm animate-spin hidden'); ?>
                 </button>
             </div>
             <?php endif; ?>
 
             <?php else: ?>
             <div class="text-center py-20" id="blog-empty">
-                <span class="material-symbols-outlined text-6xl text-slate-300 mb-4">article</span>
+                <?php echo wt_get_icon('article', 'text-6xl text-slate-300 mb-4'); ?>
                 <p class="text-lg text-slate-500"><?php esc_html_e('No hay entradas publicadas aún.', '_wt'); ?></p>
             </div>
             <?php endif; ?>

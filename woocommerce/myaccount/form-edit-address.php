@@ -26,7 +26,7 @@ do_action('woocommerce_before_edit_account_address_form');
             <h2 class="text-2xl font-bold text-slate-900 dark:text-white"><?php echo apply_filters('woocommerce_my_account_edit_address_title', $page_title, $load_address); ?></h2>
             <?php if (isset($_GET['from_checkout']) && $_GET['from_checkout'] == '1'): ?>
                 <a href="<?php echo esc_url(wc_get_checkout_url()); ?>" class="text-sm font-bold text-primary hover:opacity-80 transition-opacity flex items-center gap-1">
-                    <span class="material-symbols-outlined text-base">arrow_back</span>
+                    <?php echo wt_get_icon('arrow_back', 'text-base'); ?>
                     <?php esc_html_e('Volver a Finalizar Compra', '_wt'); ?>
                 </a>
             <?php endif; ?>

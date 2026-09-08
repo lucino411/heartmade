@@ -122,7 +122,8 @@
                 toastr.options = {
                     "positionClass": "toast-top-right",
                     "progressBar": true,
-                    "timeOut": "3000"
+                    "timeOut": "3000",
+                    "preventDuplicates": true
                 };
                 toastr.success(wt_cart_params.i18n_added_to_cart);
             } else {
@@ -178,7 +179,8 @@
                             toastr.options = {
                                 "positionClass": "toast-top-right",
                                 "progressBar": true,
-                                "timeOut": "3000"
+                                "timeOut": "3000",
+                                "preventDuplicates": true
                             };
                             if (isAdding) {
                                 toastr.success(wt_cart_params.i18n_added_to_cart);
@@ -236,8 +238,17 @@
                 data: $.param(formData),
                 success: function (response) {
                     console.log('AJAX response received:', response);
-                    if (response.error && response.product_url) {
-                        return window.location = response.product_url;
+                    if (response.error) {
+                        if (response.fragments) {
+                            $.each(response.fragments, function (key, value) {
+                                $(key).replaceWith(value);
+                            });
+                            // Trigger fragment refresh so Toastr catches the error
+                            $body.trigger('wc_fragment_refreshed');
+                        } else if (response.product_url) {
+                            return window.location = response.product_url;
+                        }
+                        return;
                     }
 
                     if (response.fragments) {
@@ -271,7 +282,8 @@
             toastr.options = {
                 "positionClass": "toast-top-right",
                 "progressBar": true,
-                "timeOut": "4000"
+                "timeOut": "4000",
+                "preventDuplicates": true
             };
 
             function convertNoticesToToastr() {
@@ -320,7 +332,6 @@
                         $this.hide();
                     }
                 });
-            }
                 
                 // Also hide the wrapper groups so they don't leave empty spaces or raw text if unformatted
                 $('.woocommerce-NoticeGroup').hide();

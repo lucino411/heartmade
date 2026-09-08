@@ -200,7 +200,7 @@ do_action('woocommerce_before_cart'); ?>
                                             echo apply_filters( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                                                 'woocommerce_cart_item_remove_link',
                                                 sprintf(
-                                                    '<a href="%s" class="text-[#4c739a] hover:text-red-500 transition-colors" aria-label="%s" data-product_id="%s" data-product_sku="%s"><span class="material-symbols-outlined">delete</span></a>',
+                                                    '<a href="%s" class="text-[#4c739a] hover:text-red-500 transition-colors" aria-label="%s" data-product_id="%s" data-product_sku="%s">' . wt_get_icon('delete', '') . '</a>',
                                                     esc_url(wc_get_cart_remove_url($cart_item_key)),
                                                     /* translators: %s is the product name */
                                                     esc_attr(sprintf(__('Remove %s from cart', 'woocommerce'), wp_strip_all_tags($product_name))),
@@ -237,7 +237,7 @@ do_action('woocommerce_before_cart'); ?>
                 <div class="mt-8">
                     <a class="inline-flex items-center gap-2 text-primary font-medium hover:underline"
                         href="<?php echo esc_url(apply_filters('woocommerce_return_to_shop_redirect', wc_get_page_permalink('shop'))); ?>">
-                        <span class="material-symbols-outlined text-sm">arrow_back</span>
+                        <?php echo wt_get_icon('arrow_back', 'text-sm'); ?>
                         <?php esc_html_e('Continue Shopping', '_wt'); ?>
                     </a>
                 </div>

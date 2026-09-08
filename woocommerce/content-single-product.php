@@ -132,16 +132,18 @@ if (post_password_required()) {
                 <?php
                 // Get product categories for collection badge
                 $categories = wp_get_post_terms($product->get_id(), 'product_cat');
-                $collection_text = 'Collection';
-                if (!empty($categories)) {
-                    $collection_text = $product->is_featured() ? esc_html__('Featured Collection', '_wt') : esc_html($categories[0]->name);
-                } else {
-                    $collection_text = $product->is_featured() ? esc_html__('Featured Collection', '_wt') : esc_html__('New Collection', '_wt');
+                $collection_text = '';
+                if ($product->is_featured()) {
+                    $collection_text = esc_html__('Lista para llevar', '_wt');
+                } elseif (!empty($categories) && !is_wp_error($categories)) {
+                    $collection_text = esc_html($categories[0]->name);
                 }
                 ?>
+                <?php if (!empty($collection_text)): ?>
                 <p class="text-primary text-sm font-bold uppercase tracking-wider mb-2">
                     <?php echo $collection_text; ?>
                 </p>
+                <?php endif; ?>
 
                 <h1 class="text-slate-900 dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] mb-3">
                     <?php the_title(); ?>
@@ -168,11 +170,11 @@ if (post_password_required()) {
                     <div class="flex">
                         <?php for ($i = 1; $i <= 5; $i++): ?>
                             <?php if ($i <= floor($average)): ?>
-                                <span class="material-symbols-outlined text-sm" style="color: #ec5b12; font-variation-settings: 'FILL' 1;">star</span>
+                                <?php echo wt_get_icon('star_filled', 'text-sm text-primary'); ?>
                             <?php elseif ($i - 0.5 <= $average): ?>
-                                <span class="material-symbols-outlined text-sm" style="color: #ec5b12; font-variation-settings: 'FILL' 1;">star_half</span>
+                                <?php echo wt_get_icon('star_half', 'text-sm text-primary'); ?>
                             <?php else: ?>
-                                <span class="material-symbols-outlined text-sm" style="color: #cbd5e1;">star</span>
+                                <?php echo wt_get_icon('star', 'text-sm text-slate-300'); ?>
                             <?php endif; ?>
                         <?php endfor; ?>
                     </div>
@@ -761,7 +763,7 @@ if (post_password_required()) {
                                 <button type="button"
                                     class="px-3 md:px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-minus"
                                     onclick="return false;">
-                                    <span class="material-symbols-outlined">remove</span>
+                                    <?php echo wt_get_icon('remove', ''); ?>
                                 </button>
                                 <input type="number"
                                     class="w-10 md:w-12 p-0 md:px-2 text-center border-none focus:ring-0 bg-transparent text-slate-900 dark:text-white font-bold qty-input"
@@ -771,13 +773,13 @@ if (post_password_required()) {
                                 <button type="button"
                                     class="px-3 md:px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-plus"
                                     onclick="return false;">
-                                    <span class="material-symbols-outlined">add</span>
+                                    <?php echo wt_get_icon('add', ''); ?>
                                 </button>
                             </div>
 
                             <button type="submit"
                                 class="flex-1 flex items-center justify-center gap-1.5 md:gap-2 bg-primary text-white px-4 md:px-8 py-3 rounded-lg font-bold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 single_add_to_cart_button button alt">
-                                <span class="material-symbols-outlined text-lg md:text-xl">shopping_bag</span>
+                                <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl'); ?>
                                 <span>
                                     <?php 
                                     $btn_text = $product->single_add_to_cart_text();
@@ -799,7 +801,7 @@ if (post_password_required()) {
                             <button type="button"
                                 class="flex items-center justify-center w-14 h-14 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn"
                                 data-product-id="<?php echo esc_attr($product->get_id()); ?>">
-                                <span class="material-symbols-outlined">favorite</span>
+                                <?php echo wt_get_icon('favorite', ''); ?>
                             </button>
                         </div>
                     </div>
@@ -814,7 +816,7 @@ if (post_password_required()) {
                             class="flex items-center border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-slate-900 flex-shrink-0">
                             <button type="button"
                                 class="px-3 md:px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-minus">
-                                <span class="material-symbols-outlined">remove</span>
+                                <?php echo wt_get_icon('remove', ''); ?>
                             </button>
                             <input type="number"
                                 class="w-10 md:w-12 p-0 md:px-2 text-center border-none focus:ring-0 bg-transparent text-slate-900 dark:text-white font-bold qty-input"
@@ -823,13 +825,13 @@ if (post_password_required()) {
                                 max="<?php echo esc_attr($product->get_max_purchase_quantity() > 0 ? $product->get_max_purchase_quantity() : ''); ?>" />
                             <button type="button"
                                 class="px-3 md:px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-plus">
-                                <span class="material-symbols-outlined">add</span>
+                                <?php echo wt_get_icon('add', ''); ?>
                             </button>
                         </div>
 
                         <button type="submit"
                             class="flex-1 single_add_to_cart_button button alt bg-primary text-white px-4 md:px-8 py-3 rounded-lg text-sm font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 md:gap-2">
-                            <span class="material-symbols-outlined text-lg md:text-xl">shopping_bag</span>
+                            <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl'); ?>
                             <span>
                                 <?php 
                                 $btn_text = $product->single_add_to_cart_text();
@@ -850,7 +852,7 @@ if (post_password_required()) {
                         <button type="button"
                             class="flex items-center justify-center w-14 h-14 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn"
                             data-product-id="<?php echo esc_attr($product->get_id()); ?>">
-                            <span class="material-symbols-outlined">favorite</span>
+                            <?php echo wt_get_icon('favorite', ''); ?>
                         </button>
                     </div>
                 </form>
@@ -858,14 +860,14 @@ if (post_password_required()) {
 
             <div class="grid grid-cols-2 gap-4 pt-6 border-t border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-3">
-                    <span class="material-symbols-outlined text-slate-400">local_shipping</span>
+                    <?php echo wt_get_icon('local_shipping', 'text-slate-400'); ?>
                     <span class="text-xs text-slate-600 dark:text-slate-400 font-medium">
                         <?php esc_html_e('Envío gratis', '_wt'); ?>
                     </span>
                 </div>
                 <!-- 
                 <div class="flex items-center gap-3">
-                    <span class="material-symbols-outlined text-slate-400">verified</span>
+                    <?php echo wt_get_icon('verified', 'text-slate-400'); ?>
                     <span class="text-xs text-slate-600 dark:text-slate-400 font-medium">
                         <?php esc_html_e('2 Year Warranty', '_wt'); ?>
                     </span>
@@ -889,10 +891,6 @@ if (post_password_required()) {
                         data-tab="<?php echo esc_attr($key); ?>" role="tab" aria-controls="tab-<?php echo esc_attr($key); ?>">
                         <?php
                         $tab_title = wp_kses_post(apply_filters('woocommerce_product_' . $key . '_tab_title', $product_tab['title'], $key));
-                        // Add review count if it's the reviews tab
-                        if ($key === 'reviews' && $product->get_review_count() > 0) {
-                            $tab_title .= ' (' . $product->get_review_count() . ')';
-                        }
                         echo $tab_title;
                         ?>
                     </button>
@@ -914,7 +912,7 @@ if (post_password_required()) {
                             </div>
                             <div class="bg-slate-100 dark:bg-slate-900 p-8 rounded-xl flex flex-col gap-4 self-start">
                                 <h4 class="font-bold text-slate-900 dark:text-white uppercase text-xs tracking-widest">
-                                    <?php esc_html_e('Características Principales', '_wt'); ?>
+                                    <?php esc_html_e('Detalles Destacados', '_wt'); ?>
                                 </h4>
                                 <?php
                                 $short_desc = $product->get_short_description();
@@ -936,7 +934,7 @@ if (post_password_required()) {
                                     <ul class="space-y-4">
                                         <?php foreach ($feature_items as $item): ?>
                                             <li class="flex items-start gap-3">
-                                                <span class="material-symbols-outlined text-primary text-sm mt-1">check_circle</span>
+                                                <?php echo wt_get_icon('check_circle', 'text-primary text-sm mt-1'); ?>
                                                 <span class="text-sm text-slate-600 dark:text-slate-400">
                                                     <?php echo wp_kses_post($item); ?>
                                                 </span>
@@ -974,15 +972,15 @@ if (post_password_required()) {
             <div class="flex justify-between items-end mb-8">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-900 dark:text-white">
-                        <?php esc_html_e('Complete the look', '_wt'); ?>
+                        <?php esc_html_e('También te podría gustar', '_wt'); ?>
                     </h2>
                     <p class="text-slate-500 text-sm mt-1">
-                        <?php esc_html_e('Pairs perfectly with these selected items', '_wt'); ?>
+                        <?php esc_html_e('Acompaña tu pedido con estas opciones recomendadas', '_wt'); ?>
                     </p>
                 </div>
                 <a class="text-primary font-bold text-sm hover:underline"
                     href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>">
-                    <?php esc_html_e('View All Collection', '_wt'); ?>
+                    <?php esc_html_e('Ver todo el menú', '_wt'); ?>
                 </a>
             </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-6">

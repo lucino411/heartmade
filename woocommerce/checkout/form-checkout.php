@@ -139,7 +139,7 @@ if (!$checkout->is_registration_enabled() && $checkout->is_registration_required
         <div class="flex items-center gap-2 text-sm text-slate-500 mb-8">
             <a class="hover:text-primary transition-colors uppercase tracking-widest text-[11px] font-bold"
                 href="<?php echo esc_url(wc_get_cart_url()); ?>"><?php esc_html_e('Carrito', '_wt'); ?></a>
-            <span class="material-symbols-outlined text-sm opacity-30">chevron_right</span>
+            <?php echo wt_get_icon('chevron_right', 'text-sm opacity-30'); ?>
             <span
                 class="font-bold text-slate-900 dark:text-white uppercase tracking-widest text-[11px]"><?php esc_html_e('Finalizar compra', '_wt'); ?></span>
         </div>
@@ -196,17 +196,17 @@ if (!$checkout->is_registration_enabled() && $checkout->is_registration_required
                     <div class="flex justify-center items-center gap-6 py-4">
                         <div class="flex flex-col items-center gap-1 opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default"
                             title="Pago Seguro">
-                            <span class="material-symbols-outlined text-2xl">verified_user</span>
+                            <?php echo wt_get_icon('verified_user', 'text-2xl'); ?>
                             <span class="text-[9px] font-bold uppercase">Seguro</span>
                         </div>
                         <div class="flex flex-col items-center gap-1 opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default"
                             title="Envío Rápido">
-                            <span class="material-symbols-outlined text-2xl">local_shipping</span>
+                            <?php echo wt_get_icon('local_shipping', 'text-2xl'); ?>
                             <span class="text-[9px] font-bold uppercase">Rápido</span>
                         </div>
                         <div class="flex flex-col items-center gap-1 opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-default"
                             title="Eco Sostenible">
-                            <span class="material-symbols-outlined text-2xl">eco</span>
+                            <?php echo wt_get_icon('eco', 'text-2xl'); ?>
                             <span class="text-[9px] font-bold uppercase">Sostenible</span>
                         </div>
                     </div>

@@ -76,19 +76,6 @@ if (function_exists('acf_add_local_field_group')):
                 'type' => 'text',
                 'default_value' => 'Pedir la tuya ahora',
             ),
-            array(
-                'key' => 'field_thumbnail_bg_color',
-                'label' => __('Color de fondo de miniatura', '_wt'),
-                'name' => 'thumbnail_bg_color',
-                'type' => 'color_picker',
-                'instructions' => __('Selecciona el color de fondo para la miniatura del producto. Dejar en blanco para usar el color por defecto (#eff0ef).', '_wt'),
-                'required' => 0,
-                'conditional_logic' => 0,
-                'wrapper' => array('width' => '', 'class' => '', 'id' => ''),
-                'default_value' => '#eff0ef',
-                'enable_opacity' => 0,
-                'return_format' => 'value',
-            ),
         ),
         'location' => array(
             array(

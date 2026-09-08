@@ -23,7 +23,7 @@
 					</div>
 				<?php else: ?>
 					<div class="size-6 bg-primary rounded flex items-center justify-center text-white">
-						<span class="material-symbols-outlined text-base">diamond</span>
+						<?php echo wt_get_icon('diamond', 'text-base'); ?>
 					</div>
 					<h2 class="text-lg font-bold tracking-tight"><?php esc_html_e('Heartmade', '_wt'); ?></h2>
 				<?php endif; ?>
@@ -157,6 +157,20 @@ if ( ! empty( $whatsapp_number ) ):
 
 <?php wp_footer(); ?>
 
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var currentUrl = window.location.href.split('#')[0].split('?')[0].replace(/\/$/, "");
+    var links = document.querySelectorAll('#primary-menu-container a');
+    links.forEach(function(link) {
+        var linkUrl = link.href.split('#')[0].split('?')[0].replace(/\/$/, "");
+        if (linkUrl === currentUrl && currentUrl !== "") {
+            link.classList.remove('border-b-transparent', 'text-[#4c739a]', 'dark:text-slate-400');
+            link.classList.add('border-b-primary', 'text-primary');
+            link.style.color = '#ec5b12';
+            link.style.borderBottomColor = '#ec5b12';
+        }
+    });
+});
+</script>
 </body>
-
 </html>

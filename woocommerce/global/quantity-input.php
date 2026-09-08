@@ -40,7 +40,7 @@ $label = !empty($args['product_name']) ? sprintf(esc_html__('%s quantity', 'wooc
 
     <button type="button"
         class="minus px-3 py-1 hover:text-primary transition-colors flex items-center justify-center h-full">
-        <span class="material-symbols-outlined text-sm">remove</span>
+        <?php echo wt_get_icon('remove', 'text-sm'); ?>
     </button>
 
     <label class="screen-reader-text" for="<?php echo esc_attr($input_id); ?>">
@@ -57,7 +57,7 @@ $label = !empty($args['product_name']) ? sprintf(esc_html__('%s quantity', 'wooc
 
     <button type="button"
         class="plus px-3 py-1 hover:text-primary transition-colors flex items-center justify-center h-full">
-        <span class="material-symbols-outlined text-sm">add</span>
+        <?php echo wt_get_icon('add', 'text-sm'); ?>
     </button>
 
     <?php

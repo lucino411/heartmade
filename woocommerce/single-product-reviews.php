@@ -71,11 +71,11 @@ for ($i = 1; $i <= 5; $i++) {
                 <div class="flex text-primary mb-0.5">
                     <?php for ($i = 1; $i <= 5; $i++): ?>
                         <?php if ($i <= floor($average)): ?>
-                            <span class="material-symbols-outlined font-fill text-xl">star</span>
+                            <?php echo wt_get_icon('star', 'font-fill text-xl'); ?>
                         <?php elseif ($i - 0.5 <= $average): ?>
-                            <span class="material-symbols-outlined text-xl" style="color: #fbbf24;">star_half</span>
+                            <?php echo wt_get_icon('star_half', 'text-xl'); ?>
                         <?php else: ?>
-                            <span class="material-symbols-outlined text-xl" style="color: #cbd5e1;">star</span>
+                            <?php echo wt_get_icon('star', 'text-xl'); ?>
                         <?php endif; ?>
                     <?php endfor; ?>
                 </div>
@@ -106,9 +106,55 @@ for ($i = 1; $i <= 5; $i++) {
             <?php endfor; ?>
         </div>
 
-        <button class="mt-6 w-full py-3 border-2 border-primary text-primary font-bold rounded-lg hover:bg-primary/5 transition-colors review-form-toggle">
-            <?php esc_html_e('Escribir una valoración', '_wt'); ?>
-        </button>
+        <?php
+        $user_id = get_current_user_id();
+        $user_email = $user_id ? wp_get_current_user()->user_email : '';
+        $can_review = false;
+        $review_error = '';
+
+        if ($user_id || $user_email) {
+            if (wc_customer_bought_product($user_email, $user_id, $product->get_id())) {
+                global $wpdb;
+                $existing_review = $wpdb->get_var($wpdb->prepare(
+                    "SELECT comment_ID FROM $wpdb->comments WHERE comment_post_ID = %d AND ( comment_author_email = %s OR ( user_id > 0 AND user_id = %d ) ) AND comment_type IN ('review', '') AND comment_approved != 'trash' LIMIT 1",
+                    $product->get_id(),
+                    $user_email,
+                    $user_id
+                ));
+                
+                if ($existing_review) {
+                    $review_error = esc_html__('Ya valoraste este producto.', '_wt');
+                } else {
+                    $can_review = true;
+                }
+            } else {
+                $review_error = esc_html__('Solo los compradores verificados pueden valorar este producto.', '_wt');
+            }
+        } else {
+            $review_error = esc_html__('Debes iniciar sesión para valorar este producto.', '_wt');
+        }
+        ?>
+
+        <?php if (!is_user_logged_in()): ?>
+            <div class="mt-6 p-6 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-800">
+                <h4 class="font-bold text-slate-900 dark:text-white mb-4"><?php esc_html_e('Inicia sesión para valorar', '_wt'); ?></h4>
+                <?php
+                woocommerce_login_form(array(
+                    'message'  => '',
+                    'redirect' => get_permalink() . '#reviews',
+                    'hidden'   => false,
+                ));
+                ?>
+            </div>
+        <?php elseif ($can_review): ?>
+            <button class="mt-6 w-full py-3 border-2 border-primary text-primary font-bold rounded-lg hover:bg-primary/5 transition-colors review-form-toggle">
+                <?php esc_html_e('Escribir una valoración', '_wt'); ?>
+            </button>
+        <?php else: ?>
+            <div class="mt-6 w-full py-3 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-sm font-medium rounded-lg text-center">
+                <?php echo $review_error; ?>
+            </div>
+        <?php endif; ?>
     </div>
 
     <!-- Reviews List -->
@@ -133,9 +179,9 @@ for ($i = 1; $i <= 5; $i++) {
                             <div class="flex text-primary">
                                 <?php for ($i = 1; $i <= 5; $i++): ?>
                                     <?php if ($i <= intval($rating)): ?>
-                                        <span class="material-symbols-outlined text-sm font-fill">star</span>
+                                        <?php echo wt_get_icon('star', 'text-sm font-fill'); ?>
                                     <?php else: ?>
-                                        <span class="material-symbols-outlined text-sm" style="color: #cbd5e1;">star</span>
+                                        <?php echo wt_get_icon('star', 'text-sm'); ?>
                                     <?php endif; ?>
                                 <?php endfor; ?>
                             </div>
@@ -181,7 +227,7 @@ for ($i = 1; $i <= 5; $i++) {
                             <div class="mt-6 ml-4 pl-6 border-l-2 border-[#FF6B00] flex flex-col gap-3">
                                 <div class="flex items-center gap-3">
                                     <div class="size-10 bg-slate-200 dark:bg-slate-800 rounded-full flex items-center justify-center overflow-hidden">
-                                        <span class="material-symbols-outlined text-slate-400 text-2xl">person</span>
+                                        <?php echo wt_get_icon('person', 'text-slate-400 text-2xl'); ?>
                                     </div>
                                     <div class="flex flex-col">
                                         <div class="flex items-center gap-2">
@@ -217,8 +263,8 @@ for ($i = 1; $i <= 5; $i++) {
                         'format'    => '?paged=%#%',
                         'current'   => $current_page,
                         'total'     => $total_pages,
-                        'prev_text' => '<span class="material-symbols-outlined">chevron_left</span>',
-                        'next_text' => '<span class="material-symbols-outlined">chevron_right</span>',
+                        'prev_text' => wt_get_icon('chevron_left'),
+                        'next_text' => wt_get_icon('chevron_right'),
                         'mid_size'  => 1,
                     );
                     echo paginate_links($paginate_args);
@@ -227,6 +273,7 @@ for ($i = 1; $i <= 5; $i++) {
             <?php endif; ?>
         <?php endif; ?>
 
+        <?php if ($can_review): ?>
         <!-- Review Form (Hidden by default) -->
         <div id="review_form_wrapper" class="review-form-wrapper hidden mt-8 p-6 bg-slate-50 dark:bg-slate-800 rounded-xl">
             <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-6">
@@ -234,16 +281,19 @@ for ($i = 1; $i <= 5; $i++) {
             </h3>
             
             <?php 
-            $rating_stars = '<div class="mb-4"><p class="comment-form-rating"><label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">' . esc_html__('Tu puntuación', '_wt') . '</label></p><p class="stars">';
+            $rating_stars = '<div class="mb-4 custom-star-rating-wrapper"><p class="comment-form-rating"><label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">' . esc_html__('Tu puntuación', '_wt') . '</label></p><div class="custom-stars flex gap-1 cursor-pointer">';
             for ($i = 1; $i <= 5; $i++) {
-                $rating_stars .= '<a href="#" class="star-' . $i . '" data-value="' . $i . '"><span class="material-symbols-outlined text-xl">star</span></a>';
+                $rating_stars .= '<a href="#" class="custom-star-' . $i . ' inline-block px-1 text-slate-300 transition-colors" data-value="' . $i . '">';
+                $rating_stars .= '<span class="icon-empty block">' . wt_get_icon('star', 'text-3xl') . '</span>';
+                $rating_stars .= '<span class="icon-filled hidden">' . wt_get_icon('star_filled', 'text-3xl') . '</span>';
+                $rating_stars .= '</a>';
             }
-            $rating_stars .= '</p><input type="hidden" name="rating" id="rating" value="" /></div>';
+            $rating_stars .= '</div><input type="hidden" name="rating" id="custom_rating" value="" /></div>';
             
             $comment_form = array(
                 'title_reply'         => '',
                 'submit_button'       => '<button type="submit" class="mt-6 w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-colors">' . esc_html__('Enviar valoración', '_wt') . '</button>',
-                'comment_field'       => '<div class="mb-4"><label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">' . esc_html__('Tu valoración', '_wt') . '</label><textarea class="w-full p-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-1 focus:ring-primary focus:border-primary" rows="5" name="comment" placeholder="' . esc_attr__('Escribe tu opinión sobre el producto...', '_wt') . '" required></textarea></div>',
+                'comment_field'       => $rating_stars . '<div class="mb-4"><label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">' . esc_html__('Tu valoración', '_wt') . '</label><textarea class="w-full p-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-1 focus:ring-primary focus:border-primary" rows="5" name="comment" placeholder="' . esc_attr__('Escribe tu opinión sobre el producto...', '_wt') . '" required></textarea></div>',
                 'fields'              => array(
                     'author' => '<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4"><div><label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">' . esc_html__('Nombre', '_wt') . '</label><input type="text" class="w-full p-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-1 focus:ring-primary focus:border-primary" name="author" required></div>',
                     'email'  => '<div><label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">' . esc_html__('Email', '_wt') . '</label><input type="email" class="w-full p-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-1 focus:ring-primary focus:border-primary" name="email" required></div></div>',
@@ -254,12 +304,10 @@ for ($i = 1; $i <= 5; $i++) {
             
             $comment_form = apply_filters('woocommerce_product_review_comment_form_args', $comment_form);
             
-            // Output rating stars before the form fields
-            echo $rating_stars;
-            
             comment_form($comment_form, $product->get_id());
             ?>
         </div>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -278,48 +326,71 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Star rating hover and click functionality
-    const starLinks = document.querySelectorAll('#tab-reviews .comment-form-rating p.stars a');
-    const ratingInput = document.querySelector('#tab-reviews input[name="rating"]');
+    // Usamos .custom-stars en lugar de .stars para evitar el conflicto con el JS nativo de WooCommerce
+    const starLinks = document.querySelectorAll('.custom-stars a');
+    const ratingInput = document.getElementById('custom_rating');
     
-    starLinks.forEach(function(star, index) {
-        star.addEventListener('mouseenter', function() {
-            starLinks.forEach(function(s, i) {
-                const icon = s.querySelector('.material-symbols-outlined');
-                if (i <= index) {
-                    icon.style.color = '#fbbf24';
-                } else {
-                    icon.style.color = '#cbd5e1';
-                }
+    if (starLinks.length > 0) {
+        starLinks.forEach(function(star, index) {
+            star.addEventListener('mouseenter', function() {
+                starLinks.forEach(function(s, i) {
+                    const iconEmpty = s.querySelector('.icon-empty');
+                    const iconFilled = s.querySelector('.icon-filled');
+                    if (iconEmpty && iconFilled) {
+                        s.style.color = i <= index ? '#ec5b12' : '#cbd5e1';
+                        if (i <= index) {
+                            iconEmpty.classList.replace('block', 'hidden');
+                            iconFilled.classList.replace('hidden', 'block');
+                        } else {
+                            iconEmpty.classList.replace('hidden', 'block');
+                            iconFilled.classList.replace('block', 'hidden');
+                        }
+                    }
+                });
             });
-        });
 
-        star.addEventListener('mouseleave', function() {
-            const currentRating = ratingInput ? ratingInput.value : 0;
-            starLinks.forEach(function(s, i) {
-                const icon = s.querySelector('.material-symbols-outlined');
-                if (currentRating && i < currentRating) {
-                    icon.style.color = '#fbbf24';
-                } else {
-                    icon.style.color = '#cbd5e1';
-                }
+            star.addEventListener('mouseleave', function() {
+                const currentRating = ratingInput && ratingInput.value ? parseInt(ratingInput.value, 10) : 0;
+                starLinks.forEach(function(s, i) {
+                    const iconEmpty = s.querySelector('.icon-empty');
+                    const iconFilled = s.querySelector('.icon-filled');
+                    if (iconEmpty && iconFilled) {
+                        if (currentRating > 0 && i < currentRating) {
+                            s.style.color = '#ec5b12';
+                            iconEmpty.classList.replace('block', 'hidden');
+                            iconFilled.classList.replace('hidden', 'block');
+                        } else {
+                            s.style.color = '#cbd5e1';
+                            iconEmpty.classList.replace('hidden', 'block');
+                            iconFilled.classList.replace('block', 'hidden');
+                        }
+                    }
+                });
             });
-        });
 
-        star.addEventListener('click', function(e) {
-            e.preventDefault();
-            const value = parseInt(star.getAttribute('data-value'), 10);
-            if (ratingInput) {
-                ratingInput.value = value;
-            }
-            starLinks.forEach(function(s, i) {
-                const icon = s.querySelector('.material-symbols-outlined');
-                if (i < value) {
-                    icon.style.color = '#fbbf24';
-                } else {
-                    icon.style.color = '#cbd5e1';
+            star.addEventListener('click', function(e) {
+                e.preventDefault();
+                const value = parseInt(star.getAttribute('data-value'), 10);
+                if (ratingInput) {
+                    ratingInput.value = value;
                 }
+                starLinks.forEach(function(s, i) {
+                    const iconEmpty = s.querySelector('.icon-empty');
+                    const iconFilled = s.querySelector('.icon-filled');
+                    if (iconEmpty && iconFilled) {
+                        if (i < value) {
+                            s.style.color = '#ec5b12';
+                            iconEmpty.classList.replace('block', 'hidden');
+                            iconFilled.classList.replace('hidden', 'block');
+                        } else {
+                            s.style.color = '#cbd5e1';
+                            iconEmpty.classList.replace('hidden', 'block');
+                            iconFilled.classList.replace('block', 'hidden');
+                        }
+                    }
+                });
             });
         });
-    });
+    }
 });
 </script>

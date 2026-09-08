@@ -26,7 +26,7 @@ $order = !empty($order) ? $order : false;
         <!-- Success Message -->
         <div class="text-center mb-12">
             <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 text-primary mb-6">
-                <span class="material-symbols-outlined !text-5xl">check_circle</span>
+                <?php echo wt_get_icon('check_circle', '!text-5xl'); ?>
             </div>
             <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
                 <?php esc_html_e('Gracias. Tu pedido ha sido recibido.', 'woocommerce'); ?>
@@ -35,6 +35,21 @@ $order = !empty($order) ? $order : false;
                 <?php esc_html_e('Te hemos enviado un correo electrónico con los detalles de tu compra.', 'woocommerce'); ?>
             </p>
         </div>
+
+        <!-- Payment Instructions (BACS, etc.) -->
+        <?php 
+        if ($order->get_payment_method()) {
+            ob_start();
+            do_action('woocommerce_thankyou_' . $order->get_payment_method(), $order_id);
+            $payment_instructions = ob_get_clean();
+            
+            if (trim($payment_instructions)) {
+                echo '<div class="mb-12 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-8 prose prose-slate max-w-none">';
+                echo $payment_instructions;
+                echo '</div>';
+            }
+        }
+        ?>
 
         <!-- Order Quick Info Grid -->
         <div class="grid grid-cols-2 md:grid-cols-3 gap-6 mb-12 border-y border-slate-200 dark:border-slate-800 py-8">
@@ -95,11 +110,12 @@ $order = !empty($order) ? $order : false;
                             <tr>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-4">
-                                        <div
-                                            class="w-12 h-12 bg-slate-100 dark:bg-slate-800 rounded overflow-hidden flex-shrink-0">
+                                        <div class="w-12 h-12 bg-slate-100 dark:bg-slate-800 rounded overflow-hidden flex-shrink-0 flex items-center justify-center">
                                             <?php
-                                            if ($product && $product->get_image()) {
-                                                echo $product->get_image('medium', array('class' => 'w-full h-full object-cover'));
+                                            if ($product && $product->get_image_id()) {
+                                                echo wp_get_attachment_image($product->get_image_id(), 'thumbnail', false, array('class' => 'w-full h-full object-cover object-center !m-0 !p-0'));
+                                            } elseif ($product) {
+                                                echo wc_placeholder_img('thumbnail', array('class' => 'w-full h-full object-cover object-center !m-0 !p-0'));
                                             }
                                             ?>
                                         </div>
@@ -169,7 +185,7 @@ $order = !empty($order) ? $order : false;
         <div class="grid md:grid-cols-2 gap-8 mb-12">
             <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
                 <h4 class="text-lg font-bold mb-4 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary">receipt</span>
+                    <?php echo wt_get_icon('receipt', 'text-primary'); ?>
                     <?php esc_html_e('Dirección de Facturación', 'woocommerce'); ?>
                 </h4>
                 <div class="space-y-1 text-slate-600 dark:text-slate-400">
@@ -193,19 +209,19 @@ $order = !empty($order) ? $order : false;
                     </p>
                     <?php if ($order->get_billing_phone()): ?>
                         <p class="pt-2 flex items-center gap-2">
-                            <span class="material-symbols-outlined text-sm">phone</span>
+                            <?php echo wt_get_icon('phone', 'text-sm'); ?>
                             <?php echo $order->get_billing_phone(); ?>
                         </p>
                     <?php endif; ?>
                     <p class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-sm">mail</span>
+                        <?php echo wt_get_icon('mail', 'text-sm'); ?>
                         <?php echo $order->get_billing_email(); ?>
                     </p>
                 </div>
             </div>
             <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
                 <h4 class="text-lg font-bold mb-4 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary">local_shipping</span>
+                    <?php echo wt_get_icon('local_shipping', 'text-primary'); ?>
                     <?php esc_html_e('Dirección de Envío', 'woocommerce'); ?>
                 </h4>
                 <div class="space-y-1 text-slate-600 dark:text-slate-400">
@@ -246,7 +262,7 @@ $order = !empty($order) ? $order : false;
         <!-- Success Message (without order) -->
         <div class="text-center mb-12">
             <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 text-primary mb-6">
-                <span class="material-symbols-outlined !text-5xl">check_circle</span>
+                <?php echo wt_get_icon('check_circle', '!text-5xl'); ?>
             </div>
             <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
                 <?php esc_html_e('Gracias. Tu pedido ha sido recibido.', 'woocommerce'); ?>

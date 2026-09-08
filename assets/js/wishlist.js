@@ -42,7 +42,8 @@
             toastr.options = {
                 "positionClass": "toast-top-right",
                 "progressBar": true,
-                "timeOut": "3000"
+                "timeOut": "3000",
+                "preventDuplicates": true
             };
             if (index > -1) {
                 // Was removed

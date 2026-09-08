@@ -77,7 +77,7 @@ do_action('woocommerce_before_edit_account_form'); ?>
         <!-- Password Change Section -->
         <div class="pt-6 md:pt-8 border-t border-slate-100 dark:border-slate-800">
             <h3 class="text-xl font-bold mb-4 md:mb-6 flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary">lock</span>
+                <?php echo wt_get_icon('lock', 'text-primary'); ?>
                 <?php esc_html_e('Password change', 'woocommerce'); ?>
             </h3>
             <div class="space-y-4 md:space-y-6">

@@ -37,3 +37,8 @@ Thumbs.db
 
 # WordPress specific
 wp-config.php
+
+# Media temporal / archivos pesados
+temporal/*.mp4
+*.mp4
+

@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
         
         <!-- Icon -->
         <div class="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-primary-container/20 mb-6">
-            <span class="material-symbols-outlined text-4xl text-primary">mark_email_read</span>
+            <?php echo wt_get_icon('mark_email_read', 'text-4xl text-primary'); ?>
         </div>
         
         <!-- Title -->

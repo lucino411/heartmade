@@ -3,9 +3,11 @@
  */
 document.addEventListener('DOMContentLoaded', function () {
     // Hero Swiper
-    if (document.querySelector('.hero-swiper')) {
+    const heroSwiperEl = document.querySelector('.hero-swiper');
+    if (heroSwiperEl) {
+        const slidesCount = heroSwiperEl.querySelectorAll('.swiper-slide:not(.swiper-slide-duplicate)').length;
         new Swiper('.hero-swiper', {
-            loop: true,
+            loop: slidesCount > 1,
             speed: 700,
             autoplay: {
                 delay: 5000,
@@ -43,11 +45,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Brand Swiper
-    if (document.querySelector('.brand-swiper')) {
+    const brandSwiperEl = document.querySelector('.brand-swiper');
+    if (brandSwiperEl) {
+        const brandSlidesCount = brandSwiperEl.querySelectorAll('.swiper-slide:not(.swiper-slide-duplicate)').length;
         new Swiper('.brand-swiper', {
             slidesPerView: 2,
             spaceBetween: 16,
-            loop: true,
+            loop: brandSlidesCount > 5,
             autoplay: {
                 delay: 3000,
                 disableOnInteraction: false,

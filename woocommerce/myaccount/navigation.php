@@ -44,9 +44,7 @@ do_action('woocommerce_before_account_navigation');
             ?>
             <a class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all <?php echo esc_attr($active_classes); ?>"
                 href="<?php echo esc_url(wc_get_account_endpoint_url($endpoint)); ?>">
-                <span class="material-symbols-outlined <?php echo esc_attr($icon_active_class); ?>">
-                    <?php echo esc_html($icon); ?>
-                </span>
+                <?php echo wt_get_icon($icon, esc_attr($icon_active_class)); ?>
                 <span>
                     <?php echo esc_html($label); ?>
                 </span>
@@ -57,7 +55,7 @@ do_action('woocommerce_before_account_navigation');
             <div class="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800">
                 <a class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-all font-medium"
                     href="<?php echo esc_url(wc_get_account_endpoint_url('customer-logout')); ?>">
-                    <span class="material-symbols-outlined">logout</span>
+                    <?php echo wt_get_icon('logout', ''); ?>
                     <span>
                         <?php echo esc_html($items['customer-logout']); ?>
                     </span>

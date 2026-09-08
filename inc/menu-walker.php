@@ -8,7 +8,44 @@ class Minimal_Menu_Walker extends Walker_Nav_Menu
     {
         $classes = empty($item->classes) ? array() : (array) $item->classes;
 
-        $is_active = in_array('current-menu-item', $classes);
+        $active_classes = array('current-menu-item', 'current-menu-parent', 'current-menu-ancestor', 'current_page_item', 'current_page_parent', 'current_page_ancestor', 'current-product-ancestor', 'current-product_cat-ancestor');
+        $is_active = !empty(array_intersect($active_classes, $classes));
+        
+        // Custom active state logic for WooCommerce categories and products
+        if (!$is_active) {
+            $current_url = home_url($_SERVER['REQUEST_URI']);
+            if (!empty($item->url) && untrailingslashit($current_url) === untrailingslashit($item->url)) {
+                $is_active = true;
+            } elseif (function_exists('is_product') && is_product()) {
+                $current_product_id = get_queried_object_id();
+                // If the menu item is the exact product being viewed
+                if (!empty($item->object_id) && $item->object === 'product' && $current_product_id == $item->object_id) {
+                    $is_active = true;
+                }
+                // If the menu item is a category, check if product belongs to it
+                elseif (!empty($item->url)) {
+                    $product_cats = wp_get_post_terms($current_product_id, 'product_cat');
+                    if (!empty($product_cats) && !is_wp_error($product_cats)) {
+                        foreach ($product_cats as $cat) {
+                            $cat_link = get_term_link($cat);
+                            if (!is_wp_error($cat_link) && untrailingslashit($cat_link) === untrailingslashit($item->url)) {
+                                $is_active = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            } elseif (function_exists('is_product_category') && is_product_category()) {
+                $queried_object = get_queried_object();
+                if ($queried_object && isset($queried_object->term_id) && !empty($item->url)) {
+                    $cat_link = get_term_link($queried_object);
+                    if (!is_wp_error($cat_link) && untrailingslashit($cat_link) === untrailingslashit($item->url)) {
+                        $is_active = true;
+                    }
+                }
+            }
+        }
+
         $active_class = $is_active
             ? 'border-b-primary text-primary'
             : 'border-b-transparent text-[#4c739a] dark:text-slate-400 hover:text-primary hover:border-b-primary';
@@ -53,7 +90,7 @@ class Minimal_Menu_Walker extends Walker_Nav_Menu
         $output .= '<p class="text-sm font-bold leading-normal tracking-[0.015em]">' . esc_html($item->title) . '</p>';
 
         if ($is_product_category) {
-            $output .= '<span class="material-symbols-outlined text-xs ml-1 opacity-10 transition-opacity">expand_more</span>';
+            $output .= wt_get_icon('expand_more', 'text-xs ml-1 opacity-10 transition-opacity');
             $output .= '</a>';
 
             // Generate mega menu content inline
@@ -153,7 +190,7 @@ class Mobile_Menu_Walker extends Walker_Nav_Menu
     {
         $output .= '<a href="' . esc_url($item->url) . '" class="flex items-center justify-between py-4 text-slate-900 dark:text-white font-bold text-2xl border-b border-slate-50 dark:border-slate-800">';
         $output .= esc_html($item->title);
-        $output .= '<span class="material-symbols-outlined text-slate-400">chevron_right</span>';
+        $output .= wt_get_icon('chevron_right', 'text-slate-400');
     }
 
     function end_el(&$output, $item, $depth = 0, $args = null)

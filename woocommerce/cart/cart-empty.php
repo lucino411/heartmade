@@ -22,10 +22,10 @@ defined('ABSPATH') || exit;
                 <!-- Icon Layer -->
                 <div class="relative flex flex-col items-center">
                     <div class="bg-slate-50 dark:bg-slate-800 w-32 h-32 rounded-full flex items-center justify-center shadow-sm mb-4 border border-slate-100 dark:border-slate-700">
-                        <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 text-7xl font-light">shopping_bag</span>
+                        <?php echo wt_get_icon('shopping_bag', 'text-slate-300 dark:text-slate-600 text-7xl font-light'); ?>
                     </div>
                     <div class="absolute -bottom-2 -right-2 bg-white dark:bg-background-dark p-2 rounded-full shadow-lg border border-slate-50 dark:border-slate-800">
-                        <span class="material-symbols-outlined text-primary text-3xl">add_shopping_cart</span>
+                        <?php echo wt_get_icon('add_shopping_cart', 'text-primary text-3xl'); ?>
                     </div>
                 </div>
             </div>
@@ -45,7 +45,7 @@ defined('ABSPATH') || exit;
         <div class="mt-10">
             <a class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-lg shadow-primary/20 transition-all active:scale-95" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>">
                 <?php esc_html_e('Volver a la tienda', 'woocommerce'); ?>
-                <span class="material-symbols-outlined ml-2 text-xl">arrow_right_alt</span>
+                <?php echo wt_get_icon('arrow_right_alt', 'ml-2 text-xl'); ?>
             </a>
         </div>
 
@@ -128,7 +128,7 @@ defined('ABSPATH') || exit;
             </h3>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">
                 <?php foreach ($recommended_products as $product) : 
-                    $thumbnail_bg_color = get_post_meta($product->get_id(), 'thumbnail_bg_color', true);
+                    $thumbnail_bg_color = "";
                     $bg_color_style = $thumbnail_bg_color ? 'background-color: ' . esc_attr($thumbnail_bg_color) . ';' : 'background-color: #eff0ef;';
                 ?>
                 <a href="<?php echo esc_url(get_permalink($product->get_id())); ?>" class="group cursor-pointer">

@@ -1,0 +1,1152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== ICON BASE ===== */
+.wt-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: middle;
+    fill: currentColor;
+}
+:where(.wt-icon) {
+    font-size: 24px;
+}
+
+/* ===== FRONT-PAGE.PHP - Hero Slider ===== */
+.hero-slider-section:hover .hero-nav-btn {
+    opacity: 1;
+}
+
+.hero-swiper {
+    position: relative;
+}
+
+.swiper-slide {
+    height: 100%;
+}
+
+.hero-pagination {
+    bottom: 28px !important;
+}
+
+.hero-pagination .swiper-pagination-bullet {
+    width: 10px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.45);
+    opacity: 1;
+    transition: background 0.3s, transform 0.3s;
+}
+
+.hero-pagination .swiper-pagination-bullet-active {
+    background: #fff;
+    transform: scale(1.25);
+}
+
+/* ===== PAGE-BLOG.PHP - Pagination & Blog ===== */
+.pagination a,
+.pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 4px;
+}
+
+.pagination a {
+    background-color: #f1f5f9;
+    color: #475569;
+    transition: all 0.2s;
+}
+
+.pagination a:hover {
+    background-color: #e2e8f0;
+    color: #d23435;
+}
+
+.pagination span.current {
+    background-color: #d23435;
+    color: white;
+}
+
+.dark .pagination a {
+    background-color: #1e293b;
+    color: #cbd5e1;
+}
+
+.dark .pagination a:hover {
+    background-color: #334155;
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.blog-loading {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* ===== PAGE-CONTACTO.PHP - Contact Form ===== */
+.contact-form-wrapper .wpcf7-form-control.wpcf7-text,
+.contact-form-wrapper .wpcf7-form-control.wpcf7-textarea,
+.contact-form-wrapper .wpcf7-form-control.wpcf7-select,
+.contact-form-wrapper .wpcf7 input[type="text"],
+.contact-form-wrapper .wpcf7 input[type="email"],
+.contact-form-wrapper .wpcf7 input[type="tel"],
+.contact-form-wrapper .wpcf7 textarea,
+.contact-form-wrapper .wpcf7 select {
+    display: block !important;
+    width: 100% !important;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: #1A2232;
+    background-color: #ffffff;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.75rem;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.contact-form-wrapper .wpcf7 input::placeholder,
+.contact-form-wrapper .wpcf7 textarea::placeholder {
+    color: #9ca3af;
+}
+
+.contact-form-wrapper .wpcf7 input:focus,
+.contact-form-wrapper .wpcf7 textarea:focus,
+.contact-form-wrapper .wpcf7 select:focus {
+    border-color: #B9383A;
+    box-shadow: 0 0 0 3px rgba(185, 56, 58, 0.12);
+}
+
+.contact-form-wrapper .wpcf7 select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23718096' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1.25em 1.25em;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+
+.contact-form-wrapper .wpcf7 label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #1A2232;
+    margin-bottom: 0.5rem;
+}
+
+.contact-form-wrapper .wpcf7-form button[type="submit"],
+.contact-form-wrapper .wpcf7-form input[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 2.5rem;
+    background-color: #B9383A;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-radius: 0.75rem;
+    transition: all 0.2s;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    border: none;
+    cursor: pointer;
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .contact-form-wrapper .wpcf7-form button[type="submit"],
+    .contact-form-wrapper .wpcf7-form input[type="submit"] {
+        width: auto;
+    }
+}
+
+.contact-form-wrapper .wpcf7-form button[type="submit"]:hover,
+.contact-form-wrapper .wpcf7-form input[type="submit"]:hover {
+    background-color: #9e2b2d;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.contact-form-wrapper .wpcf7-form button[type="submit"]:active,
+.contact-form-wrapper .wpcf7-form input[type="submit"]:active {
+    transform: scale(0.99);
+}
+
+.contact-form-wrapper .wpcf7-not-valid-tip {
+    color: #ef4444;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.dark .contact-form-wrapper .wpcf7 input[type="text"],
+.dark .contact-form-wrapper .wpcf7 input[type="email"],
+.dark .contact-form-wrapper .wpcf7 input[type="tel"],
+.dark .contact-form-wrapper .wpcf7 textarea,
+.dark .contact-form-wrapper .wpcf7 select {
+    background-color: #1A2232;
+    border-color: #2D3748;
+    color: #FBFBFB;
+}
+
+.dark .contact-form-wrapper .wpcf7 label {
+    color: #E2E8F0;
+}
+
+.dark .contact-form-wrapper .wpcf7 input:focus,
+.dark .contact-form-wrapper .wpcf7 textarea:focus,
+.dark .contact-form-wrapper .wpcf7 select:focus {
+    border-color: #B9383A;
+}
+
+
+
+/* Fix CF7 wrapper sizing */
+.contact-form-wrapper .wpcf7-form-control-wrap {
+    display: block !important;
+    width: 100% !important;
+}
+
+.contact-map-wrapper iframe {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Hide reCAPTCHA v3 badge (requires disclaimer text) */
+.grecaptcha-badge {
+    visibility: hidden !important;
+}
+
+/* ===== PAGE-DOCUMENTOS-FOOTER.PHP - Legal Content ===== */
+.legal-content p {
+    /* line-height: 1.8; */
+    margin-bottom: 1.5rem;
+    color: #475569;
+}
+
+.legal-content h2 {
+    font-size: 1.875rem;
+    font-weight: 900;
+    margin-bottom: 2rem;
+    letter-spacing: -0.025em;
+}
+
+.legal-content h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 1.5rem;
+}
+
+.legal-content ul,
+.legal-content ol {
+    margin-bottom: 1.5rem;
+    padding-left: 1.5rem;
+}
+
+.legal-content li {
+    line-height: 1.8;
+    margin-bottom: 0.5rem;
+    color: #475569;
+}
+
+.legal-content a {
+    color: #d23435;
+    text-decoration: underline;
+}
+
+.legal-content blockquote {
+    border-left: 4px solid #d23435;
+    padding-left: 1rem;
+    margin: 1.5rem 0;
+    font-style: italic;
+    color: #475569;
+}
+
+/* ===== HEADER-CONTENT.PHP - Header & Mega Menu ===== */
+header {
+    position: sticky;
+    z-index: 100;
+    background-color: white;
+}
+
+.dark header {
+    background-color: #0f172a;
+}
+
+#main-navigation {
+    z-index: 100 !important;
+}
+
+#primary-menu-container {
+    position: relative;
+}
+
+.mega-menu-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: white;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    z-index: 150;
+}
+
+.dark .mega-menu-content {
+    background: #0f172a;
+}
+
+.mega-menu-content.show {
+    display: block !important;
+}
+
+.mega-menu-trigger:hover svg,
+.mega-menu-trigger:focus svg {
+    opacity: 1;
+}
+
+#primary-menu-container>a,
+#primary-menu-container .menu-item>a {
+    color: #5e5e5e;
+    /* secondary */
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 15px;
+    /* nav-link */
+    font-weight: 500;
+    line-height: 1.2;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+    letter-spacing: 0.025em;
+    /* tracking-wide */
+    padding-bottom: 0.25rem;
+    /* pb-1 */
+    border-bottom-width: 2px;
+    border-color: transparent;
+}
+
+#primary-menu-container>a:hover,
+#primary-menu-container .menu-item>a:hover {
+    color: #972229;
+    /* primary */
+    border-color: #ffb3b0;
+    /* primary-fixed-dim */
+}
+
+.custom-logo-wrapper img.custom-logo {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    max-height: 80px;
+    /* Previene que logos muy altos deformen el header */
+}
+
+/* ===== SIDEBAR.PHP & SIDEBAR-TAXONOMY.PHP - Price Range & Filters ===== */
+.price-range-wrapper {
+    position: relative;
+    height: 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+}
+
+.price-range-inputs {
+    position: absolute;
+    width: 100%;
+    height: 4px;
+    background: none;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.price-range-inputs input {
+    position: absolute;
+    width: 100%;
+    height: 4px;
+    top: 0;
+    background: none;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+}
+
+.price-range-inputs input::-webkit-slider-thumb {
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    pointer-events: auto;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+
+.price-range-inputs input::-moz-range-thumb {
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.filter-section .no-scrollbar {
+    padding-left: 4px;
+    padding-right: 4px;
+    margin-left: -4px;
+    margin-right: -4px;
+}
+
+#shop-content-wrapper {
+    transition: opacity 0.3s ease;
+}
+
+#shop-content-wrapper.is-loading {
+    opacity: 0.35;
+    pointer-events: none;
+    cursor: wait;
+}
+
+#shop-content-wrapper {
+    scroll-margin-top: 100px;
+}
+
+/* ===== QUANTITY-INPUT.PHP - WooCommerce Quantity ===== */
+.quantity input.qty::-webkit-outer-spin-button,
+.quantity input.qty::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.quantity input.qty {
+    -moz-appearance: textfield;
+}
+
+/* ===== OPTIONAL - FUTURE TWEAKS ===== */
+/* Add any additional utility overrides here */
+
+/* ============================================================
+   EXTRACTED FROM ROOT STYLE.CSS (UNIFICATION)
+   ============================================================ */
+
+/* Wishlist Styles */
+.wishlist-btn.is-active {
+    color: #f43f5e !important;
+}
+
+.wishlist-btn.is-active span {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* WooCommerce AJAX Loop Styles */
+.added_to_cart.wc-forward {
+    display: none !important;
+}
+
+/* Shop List View Styles */
+#products-grid.list-view-active .product {
+    flex-direction: row !important;
+    align-items: stretch;
+    background-color: white;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid #e7edf3;
+    gap: 2rem;
+}
+
+.dark #products-grid.list-view-active .product {
+    background-color: #151e28;
+    border-color: #1e293b;
+}
+
+#products-grid.list-view-active .product>div:first-child {
+    width: 240px !important;
+    margin-bottom: 0 !important;
+    flex-shrink: 0;
+}
+
+#products-grid.list-view-active .product .product-info {
+    padding-left: 0;
+    justify-content: center;
+    align-items: flex-start;
+    text-align: left;
+}
+
+#products-grid.list-view-active .product .product-info h4 {
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+}
+
+#products-grid.list-view-active .product .text-sm.font-medium.mt-auto {
+    margin-top: 1rem;
+}
+
+#products-grid.list-view-active .product .product-short-description {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    max-height: 4.5rem;
+    overflow: hidden;
+}
+
+/* Hide duplicate tab titles rendered by WooCommerce tab callbacks */
+#tab-additional_information>div>h2:first-child,
+#tab-additional_information>h2:first-child,
+#tab-reviews h2 {
+    display: none;
+}
+
+/* ============================================================
+   WooCommerce Star Rating Widget
+   (replaces the icon-font stars removed with woocommerce.css)
+   ============================================================ */
+.comment-form-rating select {
+    display: none;
+}
+
+.comment-form-rating p.stars {
+    margin-bottom: 0.5rem;
+    line-height: 1;
+}
+
+.comment-form-rating p.stars span {
+    display: flex;
+    gap: 0.1rem;
+}
+
+.comment-form-rating p.stars a {
+    font-size: 0;
+    /* hide "1 de 5 estrellas" text */
+    display: inline-block;
+    position: relative;
+    width: 2rem;
+    height: 2rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.comment-form-rating p.stars a::before {
+    content: '★';
+    font-size: 1.75rem;
+    line-height: 1;
+    color: #cbd5e1;
+    /* empty star */
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition: color 0.15s ease;
+}
+
+/* Filled stars: WooCommerce JS adds .active to stars ≤ hovered/selected */
+.comment-form-rating p.stars a.active::before {
+    color: #ec5b12;
+    /* primary orange */
+}
+
+/* Keep filled state after click (.selected on the <p>) */
+.comment-form-rating p.stars.selected a.active::before {
+    color: #ec5b12;
+}
+
+/* ============================================================
+   WooCommerce Star Rating — read-only on published reviews
+   WooCommerce renders:
+     <div class="star-rating">
+       <span style="width:80%">text <strong>4</strong></span>
+     </div>
+   The inline width% on the inner span clips the orange stars.
+   ============================================================ */
+.star-rating {
+    position: relative;
+    display: inline-block;
+    width: 5.6em;
+    height: 1.1em;
+    font-size: 1rem;
+    overflow: hidden;
+}
+
+/* Background layer: 5 empty grey stars */
+.star-rating::before {
+    content: '★★★★★';
+    letter-spacing: 2px;
+    color: #cbd5e1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: nowrap;
+}
+
+/* Foreground layer: 5 orange stars, clipped by WC's inline width */
+.star-rating>span {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    /* width set inline by WooCommerce, e.g. style="width:80%" = 4/5 stars */
+}
+
+.star-rating>span::before {
+    content: '★★★★★';
+    letter-spacing: 2px;
+    color: #ec5b12;
+}
+
+/* Hide the text/number inside the span */
+.star-rating>span strong,
+.star-rating>span .screen-reader-text {
+    display: none;
+}
+
+.comment-form-rating label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #0d141b;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.dark .comment-form-rating label {
+    color: #fff;
+}
+
+/* ============================================================
+   Admin reply indentation in reviews
+   ============================================================ */
+#tab-reviews .commentlist li .children {
+    margin-left: 1.5rem;
+    padding-left: 1.25rem;
+    border-left: 3px solid #ec5b12;
+    margin-top: 1rem;
+}
+
+#tab-reviews .commentlist li .children .comment-text {
+    background: #fff7f4;
+    border-radius: 0.5rem;
+    padding: 1rem;
+}
+
+.dark #tab-reviews .commentlist li .children .comment-text {
+    background: #1a0f0a;
+}
+
+
+
+/* Description tab */
+#tab-description h3,
+#tab-description h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0d141b;
+    margin-bottom: 1rem;
+}
+
+#tab-description p {
+    color: #475569;
+    line-height: 1.75;
+    margin-bottom: 1rem;
+}
+
+.dark #tab-description h3,
+.dark #tab-description h2 {
+    color: #fff;
+}
+
+.dark #tab-description p {
+    color: #94a3b8;
+}
+
+/* Additional Information tab */
+#tab-additional_information table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#tab-additional_information th,
+#tab-additional_information td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid #e7edf3;
+    font-size: 0.875rem;
+}
+
+#tab-additional_information th {
+    font-weight: 700;
+    color: #0d141b;
+    width: 35%;
+}
+
+#tab-additional_information td {
+    color: #475569;
+}
+
+.dark #tab-additional_information th {
+    color: #fff;
+    border-color: #1e293b;
+}
+
+.dark #tab-additional_information td {
+    color: #94a3b8;
+    border-color: #1e293b;
+}
+
+/* Reviews tab */
+#tab-reviews .comment-text .description p {
+    color: #4c739a;
+    font-size: 0.875rem;
+    line-height: 1.75;
+}
+
+.dark #tab-reviews .comment-text .description p {
+    color: #94a3b8;
+}
+
+#tab-reviews .comment-text .meta {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-bottom: 0.5rem;
+}
+
+#tab-reviews #review_form .comment-form-rating label,
+#tab-reviews #review_form label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #0d141b;
+    margin-bottom: 0.25rem;
+}
+
+.dark #tab-reviews #review_form label {
+    color: #fff;
+}
+
+/* Custom Reviews Template */
+#tab-reviews .review-form-wrapper .comment-form-rating {
+    margin-bottom: 1rem;
+}
+
+#tab-reviews .review-form-wrapper .comment-form-rating label {
+    display: block;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+}
+
+.dark #tab-reviews .review-form-wrapper .comment-form-rating label {
+    color: #f1f5f9;
+}
+
+#tab-reviews .review-form-wrapper p.stars {
+    display: flex;
+    gap: 0.25rem;
+}
+
+#tab-reviews .review-form-wrapper p.stars a {
+    display: inline-flex;
+    color: #fbbf24;
+    font-size: 1.25rem;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+#tab-reviews .review-form-wrapper p.stars a:hover,
+#tab-reviews .review-form-wrapper p.stars a.active {
+    color: #f59e0b;
+}
+
+#tab-reviews .review-form-wrapper .form-submit input[type="submit"] {
+    background-color: #d23435;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#tab-reviews .review-form-wrapper .form-submit input[type="submit"]:hover {
+    background-color: #e55a1a;
+}
+
+#tab-reviews .review-form-wrapper .comment-form-comment label {
+    display: block;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+}
+
+.dark #tab-reviews .review-form-wrapper .comment-form-comment label {
+    color: #f1f5f9;
+}
+
+#tab-reviews .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+}
+
+#tab-reviews .pagination a,
+#tab-reviews .pagination span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: all 0.2s;
+}
+
+.dark #tab-reviews .pagination a,
+.dark #tab-reviews .pagination span {
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+#tab-reviews .pagination a:hover {
+    border-color: #d23435;
+    color: #d23435;
+}
+
+#tab-reviews .pagination span.current {
+    background-color: #d23435;
+    border-color: #d23435;
+    color: white;
+}
+
+/* Review Form Rating Stars */
+#tab-reviews .comment-form-rating {
+    margin-bottom: 1rem;
+}
+
+#tab-reviews .comment-form-rating p.stars {
+    display: flex;
+    gap: 0.25rem;
+}
+
+#tab-reviews .comment-form-rating p.stars a {
+    display: inline-flex;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+#tab-reviews .comment-form-rating p.stars a svg {
+    color: #cbd5e1;
+    font-size: 1.5rem;
+    transition: color 0.2s;
+}
+
+#tab-reviews .comment-form-rating p.stars a:hover svg,
+#tab-reviews .comment-form-rating p.stars a.active svg {
+    color: #fbbf24;
+}
+
+/* Reviews List Stars */
+#tab-reviews .md\:col-span-2 .flex.text-primary svg {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+/* Rating Summary Stars */
+#tab-reviews .md\:col-span-3 .flex.text-primary svg {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+#tab-reviews svg.font-fill {
+    font-variation-settings: 'FILL' 1;
+}
+
+/* Product Image Zoom Effect */
+.product-image-container {
+    cursor: zoom-in;
+}
+
+.product-image-container .product-main-image {
+    transition: transform 0.1s ease-out;
+    transform-origin: center center;
+}
+
+#tab-reviews .comment-form-rating p.stars a:hover~a svg,
+#tab-reviews .comment-form-rating p.stars a.active~a svg {
+    color: #cbd5e1;
+}
+
+/* Privacy Policy Link in Checkout */
+.woocommerce-checkout #payment .privacy-policy-link a,
+.woocommerce-checkout .woocommerce-privacy-policy-link a,
+.woocommerce-checkout .form-row.privacy-policy a,
+.woocommerce-checkout .privacy-policy-link,
+.woocommerce-privacy-policy-link a,
+.woocommerce-checkout #payment .woocommerce-privacy-policy-link,
+.woocommerce-checkout p.privacy-policy,
+.woocommerce-privacy-policy-link {
+    color: #ec5b12 !important;
+}
+
+/* ============================================================
+   EXTRACTED FROM HEADER.PHP
+   ============================================================ */
+svg {
+    font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+
+.icon-hover-fill:hover svg {
+    font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.snap-x {
+    scroll-snap-type: x mandatory;
+}
+
+.snap-center {
+    scroll-snap-align: center;
+}
+
+.editorial-banner-title {
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+}
+
+.scroll-smooth {
+    scroll-behavior: smooth;
+}
+
+#mobile-menu-drawer {
+    transition: transform 0.3s ease-in-out;
+}
+
+#mobile-menu-drawer.closed {
+    transform: translateY(-100%);
+}
+
+#mobile-drawer-toggle:checked~#mobile-menu-drawer {
+    transform: translateY(0);
+}
+
+#mobile-drawer-toggle:checked~body {
+    overflow: hidden;
+}
+
+.woocommerce-account .entry-header,
+.woocommerce-checkout .entry-header {
+    display: none;
+}
+
+.woocommerce-account .entry-content,
+.woocommerce-account .entry-content>*,
+.woocommerce-checkout .entry-content,
+.woocommerce-checkout .entry-content>* {
+    max-width: none !important;
+}
+
+/* ===== SINGLE-BLOG.PHP - Article Styles ===== */
+.object-position-top {
+    object-position: top;
+}
+
+.object-position-top.placeholder-img {
+    object-position: top;
+}
+
+.share-btn {
+    cursor: pointer;
+}
+
+.share-btn:active {
+    transform: scale(0.95);
+}
+
+.article-content blockquote {
+    border-left: 4px solid #d23435;
+    padding-left: 1.5rem;
+    margin: 1.5rem 0;
+}
+
+.article-content p {
+    margin-bottom: 1.5rem;
+}
+
+.article-content img {
+    border-radius: 0.75rem;
+    margin: 1.5rem 0;
+}
+
+.article-content h2,
+.article-content h3 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+}
+
+/* ===== ARCHIVE-FAQ.PHP - FAQ Archive Styles ===== */
+svg {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Ensure details/summary cursor works cross-browser */
+details summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Smooth rotation for accordion icon */
+details svg {
+    transition: transform 0.3s ease;
+}
+
+/* Hover effect for sidebar links */
+aside nav a {
+    transition: all 0.2s ease;
+}
+
+/* Responsive adjustments for FAQ hero */
+@media (max-width: 768px) {
+    main h1.text-\[3\.5rem\] {
+        font-size: 2.5rem;
+        line-height: 1.1;
+    }
+}
+
+/* ===== FOOTER - Menu Link Colors ===== */
+footer .footer-menu-links a {
+    color: #4c739a !important;
+    transition: color 0.2s;
+}
+
+footer .footer-menu-links a:hover {
+    color: #d23435 !important;
+}
+
+/* Dark mode footer links */
+.dark footer .footer-menu-links a {
+    color: #94a3b8 !important;
+}
+
+.dark footer .footer-menu-links a:hover {
+    color: #d23435 !important;
+}
+
+/* Sobre Nosotros */
+.animate-marquee-track {
+    will-change: transform;
+    animation: marquee-scroll 20s linear infinite;
+}
+
+.marquee-container:hover .animate-marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(-100% - 6rem)); /* -100% of the track width + gap-24 (6rem) */ }
+}
+
+/* WooCommerce Price Styling */
+.wc-price-wrapper del,
+.wc-price-wrapper del *,
+.product-price-display del,
+.product-price-display del * {
+    color: #db9c97 !important;
+    text-decoration: line-through;
+    margin-right: 0.1rem;
+    font-weight: 400;
+}
+
+.wc-price-wrapper ins,
+.wc-price-wrapper ins * {
+    color: #5e5e5e !important;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* Ocultar el carrito lateral persistente en móvil para el single product */
+@media (max-width: 1023px) {
+    .single-product #persistent-cart {
+        display: none !important;
+    }
+}
+/* ===== WOOCOMMERCE NOTICES (FOUC FIX) ===== */
+/* Hide raw WooCommerce notices by default to prevent a flash before Toastr takes over */
+.woocommerce-message, 
+.woocommerce-error, 
+.woocommerce-info, 
+.woocommerce-NoticeGroup {
+    display: none !important;
+}
+
+/* ============================================================
+   WooCommerce BACS Bank Details (Thank You Page)
+   ============================================================ */
+.woocommerce-bacs-bank-details {
+    margin-top: 0;
+}
+.woocommerce-bacs-bank-details h2.wc-bacs-bank-details-heading {
+    font-size: 1.5rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important; /* slate-900 */
+    margin-top: 0 !important;
+    margin-bottom: 1.5rem !important;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 0.75rem;
+}
+.woocommerce-bacs-bank-details h3.wc-bacs-bank-details-account-name {
+    font-size: 1.125rem !important;
+    font-weight: 700 !important;
+    color: #ec5b12 !important; /* primary */
+    margin-top: 0 !important;
+    margin-bottom: 1rem !important;
+}
+ul.wc-bacs-bank-details {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background-color: #f8fafc; /* slate-50 */
+    border: 1px solid #e2e8f0; /* slate-200 */
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+ul.wc-bacs-bank-details li {
+    padding: 1rem 1.25rem !important;
+    margin: 0 !important;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #64748b; /* slate-500 */
+    font-size: 0.875rem;
+}
+ul.wc-bacs-bank-details li:last-child {
+    border-bottom: none;
+}
+ul.wc-bacs-bank-details li strong {
+    color: #0f172a; /* slate-900 */
+    font-size: 1.125rem;
+    font-weight: 700;
+}

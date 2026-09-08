@@ -15,7 +15,7 @@ $show_shipping = ! wc_ship_to_billing_address_only() && $order->needs_shipping_a
 			<!-- Shipping Address (Left) -->
 			<div class="bg-white dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800 p-4 md:p-6 flex flex-col h-full shadow-sm">
 				<div class="flex items-center gap-2 text-primary mb-4">
-					<span class="material-symbols-outlined">local_shipping</span>
+					<?php echo wt_get_icon('local_shipping', ''); ?>
 					<h3 class="text-lg font-bold text-slate-900 dark:text-white"><?php esc_html_e( 'Shipping address', 'woocommerce' ); ?></h3>
 				</div>
 				<address class="not-italic text-slate-600 dark:text-slate-400 text-sm leading-relaxed flex-1 space-y-1">
@@ -28,7 +28,7 @@ $show_shipping = ! wc_ship_to_billing_address_only() && $order->needs_shipping_a
 		<!-- Billing Address (Right) -->
 		<div class="bg-white dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800 p-4 md:p-6 flex flex-col h-full shadow-sm">
 			<div class="flex items-center gap-2 text-primary mb-4">
-				<span class="material-symbols-outlined">receipt_long</span>
+				<?php echo wt_get_icon('receipt_long', ''); ?>
 				<h3 class="text-lg font-bold text-slate-900 dark:text-white"><?php esc_html_e( 'Billing address', 'woocommerce' ); ?></h3>
 			</div>
 			<address class="not-italic text-slate-600 dark:text-slate-400 text-sm leading-relaxed flex-1 space-y-1">

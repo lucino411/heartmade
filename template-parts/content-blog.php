@@ -22,7 +22,7 @@ $post_cats = get_the_terms($post_id, 'blog_category');
                  alt="<?php echo esc_attr($post_title); ?>">
             <?php else: ?>
             <div class="w-full h-full flex items-center justify-center">
-                <span class="material-symbols-outlined text-5xl text-slate-300">image</span>
+                <?php echo wt_get_icon('image', 'text-5xl text-slate-300'); ?>
             </div>
             <?php endif; ?>
             

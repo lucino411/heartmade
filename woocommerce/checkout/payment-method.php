@@ -37,13 +37,13 @@ if (!defined('ABSPATH')) {
                 ?>
             </span>
             <?php if ($gateway->id === 'bacs'): ?>
-                <span class="material-symbols-outlined text-slate-400 text-lg">account_balance</span>
+                <?php echo wt_get_icon('account_balance', 'text-slate-400 text-lg'); ?>
             <?php elseif ($gateway->id === 'cod'): ?>
-                <span class="material-symbols-outlined text-slate-400 text-lg">payments</span>
+                <?php echo wt_get_icon('payments', 'text-slate-400 text-lg'); ?>
             <?php elseif ($gateway->id === 'paypal'): ?>
                 <span class="text-[10px] text-slate-400 italic">Redirigir</span>
             <?php else: ?>
-                <span class="material-symbols-outlined text-slate-400 text-lg">credit_card</span>
+                <?php echo wt_get_icon('credit_card', 'text-slate-400 text-lg'); ?>
             <?php endif; ?>
         </div>
     </label>

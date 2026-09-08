@@ -28,7 +28,7 @@ defined('ABSPATH') || exit;
                     <a href="<?php echo esc_url(add_query_arg('from_checkout', '1', wc_get_endpoint_url('edit-address', 'shipping', wc_get_page_permalink('myaccount')))); ?>"
                         id="wt-edit-address-link"
                         class="flex items-center gap-1.5 text-sm font-bold text-primary hover:opacity-80 transition-opacity uppercase tracking-wider">
-                        <span class="material-symbols-outlined text-base">edit</span>
+                        <?php echo wt_get_icon('edit', 'text-base'); ?>
                         <?php esc_html_e('EDITAR INFORMACIÓN', '_wt'); ?>
                     </a>
                 <?php elseif ($checkout->is_registration_enabled()): ?>

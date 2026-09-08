@@ -27,12 +27,12 @@ $avatar_url = get_avatar_url($current_user->ID, array('size' => 160));
 
             <div
                 class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                <span class="material-symbols-outlined text-white text-2xl">photo_camera</span>
+                <?php echo wt_get_icon('photo_camera', 'text-white text-2xl'); ?>
             </div>
 
             <!-- Loader -->
             <div id="avatar-upload-loader" class="absolute inset-0 bg-black/50 flex items-center justify-center hidden">
-                <span class="material-symbols-outlined animate-spin text-white">progress_activity</span>
+                <?php echo wt_get_icon('progress_activity', 'animate-spin text-white'); ?>
             </div>
         </div>
         <input type="file" id="avatar-input" class="hidden" accept="image/*">
@@ -110,7 +110,7 @@ $avatar_url = get_avatar_url($current_user->ID, array('size' => 160));
 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 not-prose">
     <!-- Pedidos Recientes -->
     <div class="p-6 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
-        <span class="material-symbols-outlined text-primary mb-4 text-3xl">shopping_cart_checkout</span>
+        <?php echo wt_get_icon('shopping_cart_checkout', 'text-primary mb-4 text-3xl'); ?>
         <h3 class="text-lg font-bold mb-2">
             <?php esc_html_e('Pedidos Recientes', '_wt'); ?>
         </h3>
@@ -120,13 +120,13 @@ $avatar_url = get_avatar_url($current_user->ID, array('size' => 160));
         <a class="inline-flex items-center mt-4 text-primary font-bold text-sm hover:underline"
             href="<?php echo esc_url(wc_get_endpoint_url('orders')); ?>">
             <?php esc_html_e('Ver todos los pedidos', '_wt'); ?>
-            <span class="material-symbols-outlined text-sm ml-1">arrow_forward</span>
+            <?php echo wt_get_icon('arrow_forward', 'text-sm ml-1'); ?>
         </a>
     </div>
 
     <!-- Gestionar Direcciones -->
     <div class="p-6 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
-        <span class="material-symbols-outlined text-primary mb-4 text-3xl">map</span>
+        <?php echo wt_get_icon('map', 'text-primary mb-4 text-3xl'); ?>
         <h3 class="text-lg font-bold mb-2">
             <?php esc_html_e('Gestionar Direcciones', '_wt'); ?>
         </h3>
@@ -136,13 +136,13 @@ $avatar_url = get_avatar_url($current_user->ID, array('size' => 160));
         <a class="inline-flex items-center mt-4 text-primary font-bold text-sm hover:underline"
             href="<?php echo esc_url(wc_get_endpoint_url('edit-address')); ?>">
             <?php esc_html_e('Editar direcciones', '_wt'); ?>
-            <span class="material-symbols-outlined text-sm ml-1">arrow_forward</span>
+            <?php echo wt_get_icon('arrow_forward', 'text-sm ml-1'); ?>
         </a>
     </div>
 
     <!-- Detalles de la cuenta -->
     <div class="p-6 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
-        <span class="material-symbols-outlined text-primary mb-4 text-3xl">lock_reset</span>
+        <?php echo wt_get_icon('lock_reset', 'text-primary mb-4 text-3xl'); ?>
         <h3 class="text-lg font-bold mb-2">
             <?php esc_html_e('Detalles de la cuenta', '_wt'); ?>
         </h3>
@@ -152,7 +152,7 @@ $avatar_url = get_avatar_url($current_user->ID, array('size' => 160));
         <a class="inline-flex items-center mt-4 text-primary font-bold text-sm hover:underline"
             href="<?php echo esc_url(wc_get_endpoint_url('edit-account')); ?>">
             <?php esc_html_e('Configurar perfil', '_wt'); ?>
-            <span class="material-symbols-outlined text-sm ml-1">arrow_forward</span>
+            <?php echo wt_get_icon('arrow_forward', 'text-sm ml-1'); ?>
         </a>
     </div>
 

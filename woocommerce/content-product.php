@@ -13,7 +13,7 @@ defined('ABSPATH') || exit;
 
 global $product;
 
-$thumbnail_bg_color = get_post_meta($product->get_id(), 'thumbnail_bg_color', true);
+$thumbnail_bg_color = "";
 $bg_color_style = $thumbnail_bg_color ? 'background-color: ' . esc_attr($thumbnail_bg_color) . ';' : 'background-color: #eff0ef;';
 
 // Check if the product is a valid WooCommerce product and ensure its visibility before proceeding.
@@ -42,7 +42,12 @@ if (!is_a($product, WC_Product::class) || !$product->is_visible()) {
         }
         ?>
 
-        <?php if ($product->is_on_sale()): ?>
+        <?php if ($product->is_featured()): ?>
+            <span
+                class="absolute top-4 left-4 bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest z-20 shadow-sm pointer-events-none" style="top: 12px; left: 12px;">
+                <?php esc_html_e('Lista para llevar', '_wt'); ?>
+            </span>
+        <?php elseif ($product->is_on_sale()): ?>
             <span
                 class="absolute top-4 left-4 bg-rose-500 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest z-20">
                 <?php esc_html_e('Sale', 'woocommerce'); ?>
@@ -60,13 +65,13 @@ if (!is_a($product, WC_Product::class) || !$product->is_visible()) {
                 class="flex-1 h-10 bg-white dark:bg-slate-900 text-[#0d141b] dark:text-white text-xs font-bold rounded-lg flex items-center justify-center gap-2 shadow-xl hover:bg-primary hover:text-white transition-all ajax_add_to_cart add_to_cart_button pointer-events-auto"
                 data-product_id="<?php echo esc_attr($product->get_id()); ?>"
                 data-product_sku="<?php echo esc_attr($product->get_sku()); ?>">
-                <span class="material-symbols-outlined text-lg">shopping_bag</span>
-                <?php echo esc_html($product->add_to_cart_text()); ?>
+                <?php echo wt_get_icon('shopping_bag', 'text-lg'); ?>
+                <?php echo esc_html($product->is_type('variable') ? __('Elegir opciones', '_wt') : $product->add_to_cart_text()); ?>
             </a>
             <button
                 class="wishlist-btn w-10 h-10 bg-white dark:bg-slate-900 text-[#0d141b] dark:text-white rounded-lg flex items-center justify-center shadow-xl hover:text-primary transition-all pointer-events-auto"
                 data-product-id="<?php echo esc_attr($product->get_id()); ?>">
-                <span class="material-symbols-outlined text-lg">favorite</span>
+                <?php echo wt_get_icon('favorite', 'text-lg'); ?>
             </button>
         </div>
     </div>

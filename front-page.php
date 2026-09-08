@@ -45,7 +45,7 @@ get_header(); ?>
                             <?php if ($slide_link): ?> data-link="<?php echo esc_url($slide_link); ?>"
                                 data-target="<?php echo esc_attr($slide_link_target); ?>" <?php endif; ?>>
                             <?php if ($slide_video): ?>
-                                <video class="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none" autoplay loop muted playsinline>
+                                <video class="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none" autoplay loop muted playsinline poster="<?php echo esc_url($slide_bg); ?>">
                                     <source src="<?php echo esc_url($slide_video); ?>" type="video/mp4">
                                 </video>
                             <?php else: ?>
@@ -128,11 +128,11 @@ get_header(); ?>
             <!-- Swiper Navigation Arrows -->
             <button id="hero-prev"
                 class="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-all opacity-0 hover:opacity-100 focus:opacity-100 hero-nav-btn">
-                <span class="material-symbols-outlined">chevron_left</span>
+                <?php echo wt_get_icon('chevron_left', ''); ?>
             </button>
             <button id="hero-next"
                 class="absolute right-4 md:right-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-all opacity-0 hover:opacity-100 focus:opacity-100 hero-nav-btn">
-                <span class="material-symbols-outlined">chevron_right</span>
+                <?php echo wt_get_icon('chevron_right', ''); ?>
             </button>
         <?php endif; ?>
 
@@ -219,13 +219,12 @@ get_header(); ?>
                         <?php esc_html_e('Featured Products', '_wt'); ?>
                     </h2>
                     <p class="text-[#4c739a] text-sm md:text-base mt-1">
-                        <?php esc_html_e('Hand-picked pieces for the modern home', '_wt'); ?>
+                        <?php echo esc_html(get_field('featured_products_subtitle') ?: __('Nuestras creaciones favoritas hechas con amor', '_wt')); ?>
                     </p>
                 </div>
                 <a class="text-primary font-semibold flex items-center gap-1 hover:underline"
                     href="<?php echo esc_url(add_query_arg('f_featured', '1', get_permalink(wc_get_page_id('shop')))); ?>">
-                    <?php esc_html_e('View All', '_wt'); ?> <span
-                        class="material-symbols-outlined text-sm">arrow_forward</span>
+                    <?php esc_html_e('View All', '_wt'); ?> <?php echo wt_get_icon('arrow_forward', 'text-sm'); ?>
                 </a>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
@@ -233,18 +232,23 @@ get_header(); ?>
                     while ($loop->have_posts()):
                         $loop->the_post();
                         global $product;
-                        $thumbnail_bg_color = get_post_meta($product->get_id(), 'thumbnail_bg_color', true);
+                        $thumbnail_bg_color = "";
                         $bg_color_style = $thumbnail_bg_color ? 'background-color: ' . esc_attr($thumbnail_bg_color) . ';' : 'background-color: #eff0ef;';
                         ?>
                         <div class="flex flex-col gap-3 group">
                             <div class="relative w-full bg-center bg-no-repeat aspect-square bg-contain rounded-xl overflow-hidden shadow-sm dark:bg-slate-800"
                                 style='<?php echo $bg_color_style; ?> background-image: url("<?php echo get_the_post_thumbnail_url(get_the_ID(), 'large'); ?>");'>
+                                <?php if ($product->is_featured()): ?>
+                                    <span class="absolute top-3 left-3 bg-primary text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider z-20 shadow-sm pointer-events-none" style="top: 12px; left: 12px;">
+                                        <?php esc_html_e('Lista para llevar', '_wt'); ?>
+                                    </span>
+                                <?php endif; ?>
                                 <a href="<?php the_permalink(); ?>" class="absolute inset-0 z-10"></a>
                                 <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
                                 </div>
                                 <a href="<?php echo esc_url($product->add_to_cart_url()); ?>"
                                     class="absolute bottom-4 left-4 right-4 bg-white/90 dark:bg-slate-900/90 py-3 rounded-lg text-slate-900 dark:text-white text-center font-semibold opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 z-20">
-                                    <?php esc_html_e('Quick Add', '_wt'); ?>
+                                    <?php echo $product->is_type('variable') ? esc_html__('Elegir opciones', '_wt') : esc_html__('Quick Add', '_wt'); ?>
                                 </a>
                             </div>
                             <div class="mt-2">
@@ -296,18 +300,23 @@ get_header(); ?>
                         <?php
                         $poster_image = get_field('poster_image', get_the_ID());
                         $display_image = $poster_image ?: get_the_post_thumbnail_url(get_the_ID(), 'large');
-                        $thumbnail_bg_color = get_post_meta($product->get_id(), 'thumbnail_bg_color', true);
+                        $thumbnail_bg_color = "";
                         $bg_color_style = $thumbnail_bg_color ? 'background-color: ' . esc_attr($thumbnail_bg_color) . ';' : 'background-color: #eff0ef;';
                         ?>
                         <div class="flex flex-col gap-3 group">
                             <div class="relative w-full bg-center bg-no-repeat aspect-square bg-contain rounded-xl overflow-hidden shadow-sm dark:bg-slate-800"
                                 style='<?php echo $bg_color_style; ?> background-image: url("<?php echo esc_url($display_image); ?>");'>
+                                <?php if ($product->is_featured()): ?>
+                                    <span class="absolute top-3 left-3 bg-primary text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider z-20 shadow-sm pointer-events-none" style="top: 12px; left: 12px;">
+                                        <?php esc_html_e('Lista para llevar', '_wt'); ?>
+                                    </span>
+                                <?php endif; ?>
                                 <a href="<?php the_permalink(); ?>" class="absolute inset-0 z-10"></a>
                                 <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
                                 </div>
                                 <a href="<?php echo esc_url($product->add_to_cart_url()); ?>"
                                     class="absolute bottom-4 left-4 right-4 bg-white/90 dark:bg-slate-900/90 py-3 rounded-lg text-slate-900 dark:text-white text-center font-semibold opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 z-20">
-                                    <?php esc_html_e('Quick Add', '_wt'); ?>
+                                    <?php echo $product->is_type('variable') ? esc_html__('Elegir opciones', '_wt') : esc_html__('Quick Add', '_wt'); ?>
                                 </a>
                             </div>
                             <div class="mt-2">
@@ -414,18 +423,23 @@ get_header(); ?>
                 <?php foreach ($recommended_products as $product) : 
                     $poster_image = get_field('poster_image', $product->get_id());
                     $display_image = $poster_image ?: wp_get_attachment_url($product->get_image_id(), 'large');
-                    $thumbnail_bg_color = get_post_meta($product->get_id(), 'thumbnail_bg_color', true);
+                    $thumbnail_bg_color = "";
                     $bg_color_style = $thumbnail_bg_color ? 'background-color: ' . esc_attr($thumbnail_bg_color) . ';' : 'background-color: #eff0ef;';
                 ?>
                 <div class="flex flex-col gap-3 group">
                     <div class="relative w-full bg-center bg-no-repeat aspect-square bg-contain rounded-xl overflow-hidden shadow-sm dark:bg-slate-800"
                         style='<?php echo $bg_color_style; ?> background-image: url("<?php echo esc_url($display_image); ?>");'>
+                        <?php if ($product->is_featured()): ?>
+                            <span class="absolute top-3 left-3 bg-primary text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider z-20 shadow-sm pointer-events-none" style="top: 12px; left: 12px;">
+                                <?php esc_html_e('Lista para llevar', '_wt'); ?>
+                            </span>
+                        <?php endif; ?>
                         <a href="<?php echo esc_url(get_permalink($product->get_id())); ?>" class="absolute inset-0 z-10"></a>
                         <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
                         </div>
                         <a href="<?php echo esc_url($product->add_to_cart_url()); ?>"
                             class="absolute bottom-4 left-4 right-4 bg-white/90 dark:bg-slate-900/90 py-3 rounded-lg text-slate-900 dark:text-white text-center font-semibold opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 z-20">
-                            <?php esc_html_e('Quick Add', '_wt'); ?>
+                            <?php echo $product->is_type('variable') ? esc_html__('Elegir opciones', '_wt') : esc_html__('Quick Add', '_wt'); ?>
                         </a>
                     </div>
                     <div class="mt-2">
@@ -619,11 +633,11 @@ get_header(); ?>
             <div class="relative group/carousel w-full max-w-[1200px] mx-auto overflow-visible">
                 <button id="brand-prev"
                     class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-0 md:-translate-x-12 z-20 w-10 md:h-12 md:w-12 h-10 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-slate-100 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center hover:bg-primary hover:text-white transition-all cursor-pointer">
-                    <span class="material-symbols-outlined">chevron_left</span>
+                    <?php echo wt_get_icon('chevron_left', ''); ?>
                 </button>
                 <button id="brand-next"
                     class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-0 md:translate-x-12 z-20 w-10 md:h-12 md:w-12 h-10 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-slate-100 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center hover:bg-primary hover:text-white transition-all cursor-pointer">
-                    <span class="material-symbols-outlined">chevron_right</span>
+                    <?php echo wt_get_icon('chevron_right', ''); ?>
                 </button>
                 <div class="swiper brand-swiper overflow-hidden">
                     <div class="swiper-wrapper">

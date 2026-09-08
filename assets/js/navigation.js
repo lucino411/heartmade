@@ -84,6 +84,22 @@
                 cancelClose();
             }
         });
+
+        // Active Menu Highlighting (Client-side fallback)
+        try {
+            const currentPath = window.location.pathname.replace(/\/$/, "");
+            if (currentPath) {
+                const navLinks = nav.querySelectorAll('a.mega-menu-trigger');
+                navLinks.forEach(link => {
+                    const linkUrl = new URL(link.href);
+                    const linkPath = linkUrl.pathname.replace(/\/$/, "");
+                    if (linkPath === currentPath) {
+                        link.classList.remove('border-b-transparent', 'text-[#4c739a]', 'dark:text-slate-400');
+                        link.classList.add('border-b-primary', 'text-primary');
+                    }
+                });
+            }
+        } catch(e) {}
     }
 
     if (document.readyState === 'loading') {

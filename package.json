@@ -1,0 +1,25 @@
+{
+  "name": "_wt-main",
+  "version": "1.0.0",
+  "description": "Tema WordPress del sitio heartmade, construido sobre [_wt](https://github.com/wind-press/_wt), con integración de Tailwind CSS vía el plugin [WindPress](https://wind.press) y WooCommerce.",
+  "main": "tailwind.config.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucino411/heartmade.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/lucino411/heartmade/issues"
+  },
+  "homepage": "https://github.com/lucino411/heartmade#readme",
+  "devDependencies": {
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.11",
+    "tailwindcss": "^3.4.19"
+  }
+}

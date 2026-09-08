@@ -9,7 +9,7 @@ get_header();
 ?>
 
 <main class="flex-grow flex items-center justify-center px-4 py-12">
-    <?php echo do_shortcode('[luxe_login redirect="/"]'); ?>
+    <?php echo do_shortcode('[luxe_login]'); ?>
 </main>
 
 <?php 

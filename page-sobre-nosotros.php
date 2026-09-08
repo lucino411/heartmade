@@ -45,7 +45,7 @@ get_header();
     <div class="max-w-6xl mx-auto px-8 grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-24">
       <div class="flex gap-6">
         <div class="flex-shrink-0">
-          <span class="material-symbols-outlined text-4xl text-primary"><?php echo esc_html(get_field('mission_icon') ?: 'architecture'); ?></span>
+          <?php echo wt_get_icon(get_field('mission_icon') ?: 'architecture', 'text-4xl text-primary'); ?>
         </div>
         <div>
           <h3 class="text-2xl font-black tracking-tighter mb-4 uppercase"><?php echo esc_html(get_field('mission_title') ?: 'Misión'); ?></h3>
@@ -54,7 +54,7 @@ get_header();
       </div>
       <div class="flex gap-6">
         <div class="flex-shrink-0">
-          <span class="material-symbols-outlined text-4xl text-primary"><?php echo esc_html(get_field('vision_icon') ?: 'visibility'); ?></span>
+          <?php echo wt_get_icon(get_field('vision_icon') ?: 'visibility', 'text-4xl text-primary'); ?>
         </div>
         <div>
           <h3 class="text-2xl font-black tracking-tighter mb-4 uppercase"><?php echo esc_html(get_field('vision_title') ?: 'Visión'); ?></h3>
@@ -87,18 +87,30 @@ get_header();
           if (!$title) $title = $defaults[$i]['title'];
           if (!$text) $text = $defaults[$i]['text'];
 
-          $icons = [
-            1 => 'verified_user', 
-            2 => 'sentiment_very_satisfied', 
-            3 => 'favorite', 
-            4 => 'handshake', 
-            5 => 'star_rate',
-            6 => 'trending_up'
+          $title_icons = [
+              'Autenticidad' => 'verified',
+              'Cercanía' => 'favorite',
+              'Cercania' => 'favorite',
+              'Excelencia' => 'star',
+              'Constancia' => 'sync',
+              'Integridad' => 'verified_user',
+              'Amor por el Detalle' => 'diamond'
           ];
+          $default_icons = [
+            1 => 'verified_user', 
+            2 => 'verified', 
+            3 => 'diamond', 
+            4 => 'favorite', 
+            5 => 'star',
+            6 => 'sync'
+          ];
+          
+          $icon_name = isset($title_icons[$title]) ? $title_icons[$title] : $default_icons[$i];
+
           if ($title && $text):
           ?>
           <div class="p-8 bg-surface-container-low shadow-sm rounded-xl border border-outline-variant/30 flex flex-col items-center text-center">
-            <span class="material-symbols-outlined text-4xl text-primary mb-4"><?php echo $icons[$i]; ?></span>
+            <?php echo wt_get_icon($icon_name, 'text-4xl text-primary mb-4'); ?>
             <h3 class="text-xl font-black tracking-tighter mb-4 uppercase"><?php echo esc_html($title); ?></h3>
             <p class="text-on-surface-variant leading-relaxed"><?php echo esc_html($text); ?></p>
           </div>
@@ -123,7 +135,7 @@ get_header();
           <div class="p-10 bg-surface-container-lowest shadow-lg shadow-slate-200/50 rounded-xl border border-outline-variant/30 flex flex-col h-full">
             <div class="flex gap-1 mb-6">
               <?php for ($s = 1; $s <= 5; $s++): ?>
-                <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' <?php echo $s <= $rating ? 1 : 0; ?>;">star</span>
+                <?php echo wt_get_icon('star', 'text-primary' . ($s <= $rating ? ' font-fill' : '')); ?>
               <?php endfor; ?>
             </div>
             <p class="text-on-surface italic mb-8 leading-relaxed flex-grow"><?php echo esc_html($text); ?></p>
@@ -146,16 +158,20 @@ get_header();
   }
   if ($has_alliances):
   ?>
-  <section class="py-16 pt-12 bg-surface-container-highest/10 border-y border-outline-variant/20 overflow-hidden">
+  <section class="py-24 mb-12 bg-surface-container-highest/10 border-outline-variant/20 overflow-hidden">
     <div class="max-w-[1440px] mx-auto px-8">
-      <h2 class="text-center text-4xl font-black tracking-tighter mb-12 uppercase">Alianzas Estratégicas</h2>
-      <div class="relative w-full flex justify-center">
-        <div class="animate-marquee gap-24 items-center">
-          <?php for ($i = 1; $i <= 4; $i++): ?>
-            <?php $alliance_image = get_field("alliance_{$i}_image"); ?>
-            <?php if ($alliance_image): ?>
-              <img alt="Alianza <?php echo $i; ?>" class="h-20 grayscale hover:grayscale-0 transition-all duration-300 cursor-pointer object-contain" src="<?php echo esc_url($alliance_image); ?>" />
-            <?php endif; ?>
+      <h2 class="text-center text-4xl font-black tracking-tighter mb-16 uppercase"><?php echo esc_html(get_field('alliances_title') ?: 'Marcas Selectas'); ?></h2>
+      <div class="relative w-full flex overflow-hidden">
+        <div class="flex gap-24 items-center marquee-container w-max">
+          <?php for ($t = 1; $t <= 6; $t++): ?>
+          <div class="flex gap-24 items-center shrink-0 animate-marquee-track" <?php echo $t > 1 ? 'aria-hidden="true"' : ''; ?>>
+            <?php for ($i = 1; $i <= 4; $i++): ?>
+              <?php $alliance_image = get_field("alliance_{$i}_image"); ?>
+              <?php if ($alliance_image): ?>
+                <img alt="Alianza <?php echo $i; ?><?php echo $t > 1 ? ' Clone' : ''; ?>" loading="eager" decoding="sync" data-no-lazy="1" data-skip-lazy="1" class="h-40 rounded-2xl w-auto shrink-0 transition-all duration-300 cursor-pointer object-contain skip-lazy" src="<?php echo esc_url($alliance_image); ?>" />
+              <?php endif; ?>
+            <?php endfor; ?>
+          </div>
           <?php endfor; ?>
         </div>
       </div>

@@ -12,7 +12,7 @@ do_action( 'woocommerce_before_lost_password_form' );
     <div class="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-xl border border-slate-100 dark:border-slate-800">
         <div class="text-center mb-8">
             <div class="mb-4 inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary">
-                <span class="material-symbols-outlined text-3xl">key</span>
+                <?php echo wt_get_icon('key', 'text-3xl'); ?>
             </div>
             <h1 class="text-3xl font-black text-slate-900 dark:text-white mb-2">
                 <?php esc_html_e( 'Recuperar contraseña', '_wt' ); ?>
@@ -36,7 +36,7 @@ do_action( 'woocommerce_before_lost_password_form' );
             <input type="hidden" name="wc_reset_password" value="true" />
             
             <button type="submit" class="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2" value="<?php esc_attr_e( 'Restablecer contraseña', '_wt' ); ?>">
-                <span class="material-symbols-outlined">lock_reset</span>
+                <?php echo wt_get_icon('lock_reset', ''); ?>
                 <?php esc_html_e( 'Restablecer contraseña', '_wt' ); ?>
             </button>
 
@@ -45,7 +45,7 @@ do_action( 'woocommerce_before_lost_password_form' );
 
         <div class="mt-8 text-center">
             <a class="text-sm font-medium text-slate-500 hover:text-primary transition-colors inline-flex items-center justify-center gap-1" href="<?php echo esc_url( wp_login_url() ); ?>">
-                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                <?php echo wt_get_icon('arrow_back', 'text-[18px]'); ?>
                 <?php esc_html_e( 'Volver a iniciar sesión', '_wt' ); ?>
             </a>
         </div>

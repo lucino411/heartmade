@@ -1,5 +1,10 @@
 <?php
 
+// Fix: Asegurar que la zona horaria sea Colombia
+if ( get_option( 'timezone_string' ) !== 'America/Bogota' ) {
+    update_option( 'timezone_string', 'America/Bogota' );
+    update_option( 'gmt_offset', -5 );
+}
 /**
  * Remove downloads endpoint from My Account menu
  */
@@ -9,13 +14,63 @@ add_filter('woocommerce_account_menu_items', function ($items) {
 });
 
 /**
+ * Quitar la opción "Regenerar los permisos de descarga" y agregar opciones personalizadas
+ */
+add_filter( 'woocommerce_order_actions', function( $actions ) {
+    // Quitar opción que no usamos
+    unset( $actions['regenerate_download_permissions'] );
+    
+    // Agregar nuevas opciones
+    $actions['resend_processing_email'] = 'Reenviar correo de Pago Recibido';
+    $actions['resend_en_camino_email']  = 'Reenviar correo de Pedido en Camino';
+    
+    return $actions;
+});
+
+/**
+ * Lógica para ejecutar la acción y enviar el correo de Pago Recibido
+ */
+add_action( 'woocommerce_order_action_resend_processing_email', function( $order ) {
+    $mailer = WC()->mailer();
+    $emails = $mailer->get_emails();
+    
+    if ( isset( $emails['WC_Email_Customer_Processing_Order'] ) ) {
+        $emails['WC_Email_Customer_Processing_Order']->trigger( $order->get_id(), $order );
+        $order->add_order_note( 'Se ha reenviado manualmente el correo de Pago Recibido al cliente.', false, true );
+    }
+});
+
+/**
+ * Lógica para ejecutar la acción y enviar el correo de En Camino
+ */
+add_action( 'woocommerce_order_action_resend_en_camino_email', function( $order ) {
+    $mailer = WC()->mailer();
+    $emails = $mailer->get_emails();
+    
+    if ( isset( $emails['WC_Email_En_Camino'] ) ) {
+        $emails['WC_Email_En_Camino']->trigger( $order->get_id(), $order );
+        $order->add_order_note( 'Se ha reenviado manualmente el correo de Pedido en Camino al cliente.', false, true );
+    }
+});
+
+// Configure Contact Form 7 reCAPTCHA v3 keys programmatically
+add_filter('option_wpcf7_recaptcha', function($value) {
+    return array(
+        'sitekey' => '6LdyB6ItAAAAAPB6PIqJ0zMh5AYu8xZ0xgFdfDJ5',
+        'secret' => '6LdyB6ItAAAAANO0N3mCfY_50y6g57sqjNHSbNHH',
+    );
+});
+
+/**
  * Require login for purchasing and viewing cart
  */
 // 1. Redirect guests from Cart and Checkout pages to My Account (Login)
 add_action( 'template_redirect', 'heartmade_redirect_guest_pages' );
 function heartmade_redirect_guest_pages() {
     if ( ! is_user_logged_in() && ( is_cart() || is_checkout() ) ) {
-        wp_safe_redirect( home_url('/login/') );
+        $target_url = is_checkout() ? wc_get_checkout_url() : wc_get_cart_url();
+        $login_url = add_query_arg( 'redirect_to', urlencode( $target_url ), home_url('/login/') );
+        wp_safe_redirect( $login_url );
         exit;
     }
 }
@@ -24,8 +79,14 @@ function heartmade_redirect_guest_pages() {
 add_action( 'wp_loaded', 'heartmade_intercept_guest_add_to_cart', 10 );
 function heartmade_intercept_guest_add_to_cart() {
     if ( ! is_user_logged_in() && isset( $_REQUEST['add-to-cart'] ) ) {
+        $product_id = absint( $_REQUEST['add-to-cart'] );
+        $product_url = $product_id ? get_permalink( $product_id ) : wp_get_referer();
+        if ( ! $product_url ) {
+            $product_url = home_url('/');
+        }
         wc_add_notice( __( 'Debes iniciar sesión para añadir productos al carrito.', '_wt' ), 'notice' );
-        wp_safe_redirect( home_url('/login/') );
+        $login_url = add_query_arg( 'redirect_to', urlencode( $product_url ), home_url('/login/') );
+        wp_safe_redirect( $login_url );
         exit;
     }
 }
@@ -295,8 +356,9 @@ add_action('widgets_init', '_wt_widgets_init');
  */
 function _wt_scripts()
 {
+    $css_version = file_exists(get_template_directory() . '/assets/css/styles.css') ? filemtime(get_template_directory() . '/assets/css/styles.css') : _WT_VERSION;
     wp_enqueue_style('_wt-style', get_stylesheet_uri(), array(), _WT_VERSION);
-    wp_enqueue_style('_wt-custom-styles', get_template_directory_uri() . '/assets/css/styles.css', array('_wt-style'), _WT_VERSION);
+    wp_enqueue_style('_wt-custom-styles', get_template_directory_uri() . '/assets/css/styles.css', array('_wt-style'), $css_version);
     wp_enqueue_style('toastr', 'https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css', array(), '2.1.4');
     wp_enqueue_script('toastr', 'https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js', array('jquery'), '2.1.4', true);
     wp_enqueue_script('_wt-script', get_template_directory_uri() . '/assets/js/script.min.js', array(), _WT_VERSION, true);
@@ -390,7 +452,7 @@ function wt_render_side_cart()
     ob_start();
     if (WC()->cart->is_empty()): ?>
         <div class="flex flex-col items-center justify-center py-12 px-5 text-center">
-            <span class="material-symbols-outlined text-4xl text-slate-200 mb-4">shopping_cart</span>
+            <?php echo wt_get_icon('shopping_cart', 'text-4xl text-slate-200 mb-4'); ?>
             <p class="text-xs font-bold text-slate-400 uppercase tracking-widest leading-relaxed">
                 <?php esc_html_e('Tu carrito está vacío', '_wt'); ?>
             </p>
@@ -464,15 +526,14 @@ function wt_render_side_cart()
                                             <button
                                                 class="cart-qty-btn minus text-slate-900 dark:text-white hover:text-rose-500 transition-colors flex items-center justify-center p-0.5"
                                                 aria-label="<?php esc_attr_e('Decrease quantity', '_wt'); ?>">
-                                                <span
-                                                    class="material-symbols-outlined text-base"><?php echo ($cart_item['quantity'] > 1) ? 'remove' : 'delete'; ?></span>
+                                                    <?php echo wt_get_icon(($cart_item['quantity'] > 1) ? 'remove' : 'delete', 'text-base'); ?>
                                             </button>
                                             <span
                                                 class="text-xs font-bold text-[#0d141b] dark:text-white cart-qty-value"><?php echo $cart_item['quantity']; ?></span>
                                             <button
                                                 class="cart-qty-btn plus text-slate-900 dark:text-white hover:text-primary transition-colors flex items-center justify-center p-0.5"
                                                 aria-label="<?php esc_attr_e('Increase quantity', '_wt'); ?>">
-                                                <span class="material-symbols-outlined text-base">add</span>
+                                                <?php echo wt_get_icon('add', 'text-base'); ?>
                                             </button>
                                         </div>
                                     </div>
@@ -534,6 +595,7 @@ function wt_add_to_cart_fragments($fragments)
     $fragments['#side-cart-wrapper'] = '<div id="side-cart-wrapper">' . wt_render_side_cart() . '</div>';
     $fragments['#side-cart-status'] = '<div id="side-cart-status" class="hidden" data-items-count="' . WC()->cart->get_cart_contents_count() . '"></div>';
     $fragments['#header-cart-count'] = '<div id="header-cart-count">' . wt_render_header_cart_count() . '</div>';
+    $fragments['.woocommerce-notices-wrapper'] = '<div class="woocommerce-notices-wrapper">' . wc_print_notices(true) . '</div>';
 
     return $fragments;
 }
@@ -878,8 +940,9 @@ function _wt_modify_heading_levels($args, $block_type)
 add_filter('register_block_type_args', '_wt_modify_heading_levels', 10, 2);
 
 /**
- * Custom template tags for this theme.
+ * Require files
  */
+require get_template_directory() . '/inc/icons.php';
 require get_template_directory() . '/inc/template-tags.php';
 
 /**
@@ -1549,10 +1612,25 @@ add_action('template_redirect', function () {
  */
 function render_luxe_login_form($redirect = '')
 {
-    $redirect = $redirect ?: wp_get_referer() ?: home_url();
+    $target_redirect = '';
+    if (!empty($_REQUEST['redirect_to'])) {
+        $target_redirect = esc_url_raw(wp_unslash($_REQUEST['redirect_to']));
+    } elseif (!empty($redirect) && $redirect !== '/' && $redirect !== home_url() && $redirect !== home_url('/')) {
+        $target_redirect = $redirect;
+    } else {
+        $referer = wp_get_referer();
+        if ($referer && strpos($referer, '/login') === false && strpos($referer, '/register') === false && strpos($referer, '/verify-email') === false) {
+            $target_redirect = $referer;
+        }
+    }
+
+    $redirect = $target_redirect ? wp_validate_redirect($target_redirect, home_url('/')) : home_url('/');
 
     // Procesar login si se envió el formulario
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['luxe_login_submit'])) {
+        if (!empty($_POST['redirect_to'])) {
+            $redirect = wp_validate_redirect(esc_url_raw(wp_unslash($_POST['redirect_to'])), $redirect);
+        }
         handle_luxe_login($redirect);
         return; // No renderizar formulario si ya se procesó
     }
@@ -1563,14 +1641,14 @@ function render_luxe_login_form($redirect = '')
         ?>
         <div
             class="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-xl border border-slate-100 dark:border-slate-800 text-center">
-            <span class="material-symbols-outlined text-4xl text-primary mb-4">check_circle</span>
+            <?php echo wt_get_icon('check_circle', 'text-4xl text-primary mb-4'); ?>
             <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-2">
                 <?php printf(esc_html__('¡Bienvenido, %s!', '_wt'), esc_html($current_user->display_name)); ?>
             </h2>
             <p class="text-slate-500 dark:text-slate-400 mb-6"><?php esc_html_e('Ya has iniciado sesión en Heartmade', '_wt'); ?></p>
             <a href="<?php echo esc_url(wp_logout_url($redirect)); ?>"
                 class="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg transition-all shadow-lg shadow-primary/20">
-                <span class="material-symbols-outlined">logout</span>
+                <?php echo wt_get_icon('logout', ''); ?>
                 <?php esc_html_e('Cerrar sesión', '_wt'); ?>
             </a>
         </div>
@@ -1608,7 +1686,7 @@ function render_luxe_login_form($redirect = '')
             <?php if ($verified_success): ?>
                 <div
                     class="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg flex items-start gap-3">
-                    <span class="material-symbols-outlined text-green-500 flex-shrink-0 mt-0.5">check_circle</span>
+                    <?php echo wt_get_icon('check_circle', 'text-green-500 flex-shrink-0 mt-0.5'); ?>
                     <div>
                         <p class="text-sm font-semibold text-green-700 dark:text-green-400">
                             <?php esc_html_e('¡Email verificado exitosamente!', '_wt'); ?>
@@ -1633,7 +1711,7 @@ function render_luxe_login_form($redirect = '')
             <?php if ($error_message): ?>
                 <div
                     class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3">
-                    <span class="material-symbols-outlined text-red-500 flex-shrink-0 mt-0.5">error</span>
+                    <?php echo wt_get_icon('error', 'text-red-500 flex-shrink-0 mt-0.5'); ?>
                     <p class="text-sm text-red-600 dark:text-red-400"><?php echo esc_html($error_message); ?></p>
                 </div>
             <?php endif; ?>
@@ -1670,7 +1748,7 @@ function render_luxe_login_form($redirect = '')
                             class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
                             type="button" id="toggle-password"
                             aria-label="<?php esc_attr_e('Mostrar/ocultar contraseña', '_wt'); ?>">
-                            <span class="material-symbols-outlined text-xl" id="toggle-password-icon">visibility</span>
+                            <?php echo wt_get_icon('visibility', 'text-xl'); ?>
                         </button>
                     </div>
                 </div>
@@ -1691,18 +1769,23 @@ function render_luxe_login_form($redirect = '')
                 <button
                     class="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                     type="submit" id="luxe-login-submit" name="luxe_login">
-                    <span class="material-symbols-outlined">login</span>
+                    <?php echo wt_get_icon('login', ''); ?>
                     <?php esc_html_e('Iniciar sesión', '_wt'); ?>
                 </button>
                 
-                <?php if (class_exists('NextendSocialLogin')): ?>
+                <?php if (class_exists('NextendSocialLogin')): 
+                    $google_login_url = site_url('wp-login.php?loginSocial=google');
+                    if (!empty($redirect)) {
+                        $google_login_url = add_query_arg('redirect', urlencode($redirect), $google_login_url);
+                    }
+                ?>
                     <div class="relative flex py-2 items-center">
                         <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
                         <span class="flex-shrink-0 mx-4 text-slate-400 text-sm">O continúa con</span>
                         <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
                     </div>
                     <div class="nextend-custom-login-wrapper">
-                        <a href="<?php echo esc_url(site_url('wp-login.php?loginSocial=google')); ?>" class="flex items-center justify-center px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors w-full h-12 shadow-sm text-slate-700 dark:text-slate-200 font-semibold text-sm">
+                        <a href="<?php echo esc_url($google_login_url); ?>" class="flex items-center justify-center px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors w-full h-12 shadow-sm text-slate-700 dark:text-slate-200 font-semibold text-sm">
                             <svg class="w-5 h-5 mr-3" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
                                 <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
@@ -1756,7 +1839,7 @@ function render_luxe_login_form($redirect = '')
             if (form && submitBtn) {
                 form.addEventListener('submit', function () {
                     submitBtn.disabled = true;
-                    submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin">progress_activity</span> Signing in...';
+                    submitBtn.innerHTML = '<?php echo wt_get_icon('progress_activity', 'animate-spin'); ?> Signing in...';
                 });
             }
         });
@@ -1824,7 +1907,10 @@ function handle_luxe_login($redirect)
 
     // 6. Login exitoso: redirigir
     // Si hay un redirect_to válido y es interno, usarlo
-    $safe_redirect = wp_validate_redirect($redirect, home_url());
+    if (!empty($_POST['redirect_to'])) {
+        $redirect = wp_validate_redirect(esc_url_raw(wp_unslash($_POST['redirect_to'])), $redirect);
+    }
+    $safe_redirect = wp_validate_redirect($redirect, home_url('/'));
     wp_safe_redirect($safe_redirect);
     exit;
 }
@@ -1864,14 +1950,14 @@ function render_luxe_registration_form($redirect = '')
         ?>
         <div
             class="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-xl border border-slate-100 dark:border-slate-800 text-center">
-            <span class="material-symbols-outlined text-4xl text-primary mb-4">check_circle</span>
+            <?php echo wt_get_icon('check_circle', 'text-4xl text-primary mb-4'); ?>
             <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-2">
                 <?php printf(esc_html__('¡Hola, %s!', '_wt'), esc_html($current_user->display_name)); ?>
             </h2>
             <p class="text-slate-500 dark:text-slate-400 mb-6"><?php esc_html_e('Ya tienes una cuenta en Heartmade', '_wt'); ?></p>
             <a href="<?php echo esc_url(wp_logout_url($redirect)); ?>"
                 class="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg transition-all shadow-lg shadow-primary/20">
-                <span class="material-symbols-outlined">logout</span>
+                <?php echo wt_get_icon('logout', ''); ?>
                 <?php esc_html_e('Cerrar sesión', '_wt'); ?>
             </a>
         </div>
@@ -1921,7 +2007,7 @@ function render_luxe_registration_form($redirect = '')
                             ?>
                             <div
                                 class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3">
-                                <span class="material-symbols-outlined text-red-500 flex-shrink-0 mt-0.5">error</span>
+                                <?php echo wt_get_icon('error', 'text-red-500 flex-shrink-0 mt-0.5'); ?>
                                 <p class="text-sm text-red-600 dark:text-red-400"><?php echo esc_html($msg); ?></p>
                             </div>
                         <?php endforeach; ?>
@@ -1973,8 +2059,7 @@ function render_luxe_registration_form($redirect = '')
                             <button
                                 class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
                                 type="button" id="toggle-password">
-                                <span class="material-symbols-outlined text-[20px]"
-                                    id="toggle-password-icon">visibility</span>
+                                <?php echo wt_get_icon('visibility', 'text-[20px]'); ?>
                             </button>
                         </div>
                         <!-- Password strength indicator (opcional) -->
@@ -2107,7 +2192,7 @@ function render_luxe_registration_form($redirect = '')
 
                     // Loading state
                     submitBtn.disabled = true;
-                    submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin mr-2">progress_activity</span> <?php echo esc_js(__('Creando cuenta...', '_wt')); ?>';
+                    submitBtn.innerHTML = '<?php echo wt_get_icon('progress_activity', 'animate-spin mr-2'); ?> <?php echo esc_js(__('Creando cuenta...', '_wt')); ?>';
                 });
             }
 
@@ -2564,9 +2649,7 @@ function render_luxe_verify_email_page()
 
             <!-- Icon -->
             <div class="mb-6">
-                <span class="material-symbols-outlined text-6xl <?php echo $color['icon']; ?>">
-                    <?php echo esc_html($msg['icon']); ?>
-                </span>
+                <?php echo wt_get_icon($msg['icon'], 'text-6xl ' . $color['icon']); ?>
             </div>
 
             <!-- Title -->
@@ -2584,16 +2667,14 @@ function render_luxe_verify_email_page()
                 <button
                     class="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg transition-all shadow-lg shadow-primary/20"
                     onclick="luxeResendVerification(<?php echo esc_attr($msg['user_id']); ?>)" id="resend-email-btn">
-                    <span class="material-symbols-outlined">send</span>
+                    <?php echo wt_get_icon('send', ''); ?>
                     <?php echo esc_html($msg['button']); ?>
                 </button>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-4" id="resend-message"></p>
             <?php else: ?>
                 <a href="<?php echo esc_url($msg['button_url']); ?>"
                     class="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg transition-all shadow-lg shadow-primary/20">
-                    <span class="material-symbols-outlined">
-                        <?php echo $msg['type'] === 'success' ? 'login' : 'arrow_forward'; ?>
-                    </span>
+                    <?php echo wt_get_icon($msg['type'] === 'success' ? 'login' : 'arrow_forward', ''); ?>
                     <?php echo esc_html($msg['button']); ?>
                 </a>
             <?php endif; ?>
@@ -2615,7 +2696,7 @@ function render_luxe_verify_email_page()
             if (!btn || btn.disabled) return;
 
             btn.disabled = true;
-            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">progress_activity</span> Enviando...';
+            btn.innerHTML = '<?php echo wt_get_icon('progress_activity', 'animate-spin'); ?> Enviando...';
 
             fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
                 method: 'POST',
@@ -2646,7 +2727,7 @@ function render_luxe_verify_email_page()
                         }
                     }
                     btn.disabled = false;
-                    btn.innerHTML = '<span class="material-symbols-outlined">send</span> <?php echo esc_js(__('Reenviar email', '_wt')); ?>';
+                    btn.innerHTML = '<?php echo wt_get_icon('send', ''); ?> <?php echo esc_js(__('Reenviar email', '_wt')); ?>';
                 })
                 .catch(error => {
                     if (typeof toastr !== 'undefined') {
@@ -2885,9 +2966,15 @@ add_filter('woocommerce_add_to_cart_redirect', 'wt_redirect_after_add_to_cart', 
 function wt_ajax_add_to_cart()
 {
     if ( ! is_user_logged_in() ) {
+        $product_id = isset($_POST['product_id']) ? absint($_POST['product_id']) : 0;
+        $product_url = $product_id ? get_permalink( $product_id ) : wp_get_referer();
+        if ( ! $product_url ) {
+            $product_url = home_url('/');
+        }
+        $login_url = add_query_arg( 'redirect_to', urlencode( $product_url ), home_url('/login/') );
         wp_send_json( array(
             'error' => true,
-            'product_url' => home_url('/login/')
+            'product_url' => $login_url
         ) );
     }
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'wt-cart-nonce')) {
@@ -2922,6 +3009,7 @@ function wt_ajax_add_to_cart()
         // If there was an error, WC will have added notices
         $data = array(
             'error' => true,
+            'fragments' => apply_filters('woocommerce_add_to_cart_fragments', array()),
             'product_url' => apply_filters('woocommerce_cart_redirect_after_error', get_permalink($product_id), $product_id)
         );
 
@@ -2930,6 +3018,17 @@ function wt_ajax_add_to_cart()
 }
 add_action('wp_ajax_wt_ajax_add_to_cart', 'wt_ajax_add_to_cart');
 add_action('wp_ajax_nopriv_wt_ajax_add_to_cart', 'wt_ajax_add_to_cart');
+
+/**
+ * Custom error message for missing variations
+ */
+function wt_custom_choose_options_message($translated_text, $text, $domain) {
+    if ($domain === 'woocommerce' && $text === 'Please choose product options by visiting <a href="%1$s" title="%2$s">%2$s</a>.') {
+        return 'Por favor, selecciona una opción antes de añadir al carrito.';
+    }
+    return $translated_text;
+}
+add_filter('gettext', 'wt_custom_choose_options_message', 10, 3);
 
 /**
  * Register FAQ Custom Post Type
@@ -3199,7 +3298,57 @@ function wt_get_product_card_subtitle($product) {
     }
 
     if ($product->is_type('variable')) {
-        return __('Varios tamaños disponibles', '_wt');
+        $attributes = $product->get_attributes();
+        $target_label = '';
+
+        if (!empty($attributes)) {
+            // Priorizar atributo utilizado para variaciones
+            foreach ($attributes as $attr) {
+                if (is_a($attr, 'WC_Product_Attribute') && $attr->get_variation()) {
+                    $target_label = wc_attribute_label($attr->get_name(), $product);
+                    break;
+                }
+            }
+            // Si ninguno está marcado explícitamente como variación, tomar el primero
+            if (!$target_label) {
+                $first_attr = reset($attributes);
+                if (is_a($first_attr, 'WC_Product_Attribute')) {
+                    $target_label = wc_attribute_label($first_attr->get_name(), $product);
+                }
+            }
+        }
+
+        if ($target_label) {
+            $slug = sanitize_title($target_label);
+
+            if (strpos($slug, 'forma') !== false) {
+                return __('Varias formas disponibles', '_wt');
+            } elseif (strpos($slug, 'tamano') !== false || strpos($slug, 'medida') !== false || strpos($slug, 'dimension') !== false || strpos($slug, 'talla') !== false) {
+                return __('Varios tamaños disponibles', '_wt');
+            } elseif (strpos($slug, 'porcion') !== false) {
+                return __('Varias porciones disponibles', '_wt');
+            } elseif (strpos($slug, 'peso') !== false || strpos($slug, 'gramaje') !== false) {
+                return __('Varios pesos disponibles', '_wt');
+            } elseif (strpos($slug, 'sabor') !== false || strpos($slug, 'bizcocho') !== false || strpos($slug, 'masa') !== false) {
+                return __('Varios sabores disponibles', '_wt');
+            } elseif (strpos($slug, 'relleno') !== false) {
+                return __('Varios rellenos disponibles', '_wt');
+            } elseif (strpos($slug, 'cobertura') !== false || strpos($slug, 'cubierta') !== false || strpos($slug, 'acabado') !== false) {
+                return __('Varias coberturas disponibles', '_wt');
+            } elseif (strpos($slug, 'presentacion') !== false || strpos($slug, 'empaque') !== false) {
+                return __('Varias presentaciones disponibles', '_wt');
+            } elseif (strpos($slug, 'version') !== false || strpos($slug, 'linea') !== false || strpos($slug, 'tipo') !== false) {
+                return __('Varias versiones disponibles', '_wt');
+            } elseif (strpos($slug, 'piso') !== false || strpos($slug, 'nivel') !== false) {
+                return __('Varios niveles disponibles', '_wt');
+            } elseif (strpos($slug, 'color') !== false) {
+                return __('Varios colores disponibles', '_wt');
+            } elseif (strpos($slug, 'estilo') !== false || strpos($slug, 'decoracion') !== false) {
+                return __('Varios estilos disponibles', '_wt');
+            }
+        }
+
+        return __('Varias opciones disponibles', '_wt');
     } else {
         $attributes = $product->get_attributes();
         if (!empty($attributes)) {
@@ -3259,18 +3408,32 @@ add_filter('woocommerce_get_breadcrumb', function($crumbs, $breadcrumb) {
 }, 10, 2);
 
 /**
- * Ocultar "Marcas" (product_brand) nativo de WooCommerce sin desregistrarlo para evitar warnings
+ * Ocultar "Marcas" (product_brand) nativo de WooCommerce de forma segura
+ * Modificamos los argumentos de la taxonomía para ocultarla de la interfaz de administración,
+ * eliminando así las columnas, filtros y menús sin desregistrarla de la base de datos.
  */
-add_action('admin_menu', function() {
-    // Ocultar del menú lateral bajo Productos
-    remove_submenu_page('edit.php?post_type=product', 'edit-tags.php?taxonomy=product_brand&amp;post_type=product');
-    remove_submenu_page('edit.php?post_type=product', 'edit-tags.php?taxonomy=product_brand&post_type=product');
+add_filter('register_taxonomy_args', function($args, $taxonomy) {
+    if ($taxonomy === 'product_brand') {
+        $args['show_ui'] = false;
+        $args['show_in_menu'] = false;
+        $args['show_admin_column'] = false;
+        $args['show_in_quick_edit'] = false;
+        $args['meta_box_cb'] = false;
+    }
+    return $args;
+}, 999, 2);
+
+// Eliminar la columna agresiva de Marcas que inyecta WooCommerce 9.6+
+add_filter('manage_product_posts_columns', function($columns) {
+    unset($columns['taxonomy-product_brand']);
+    return $columns;
 }, 999);
 
+// Ocultar el filtro desplegable mediante CSS en el panel de administración
 add_action('admin_head', function() {
-    // Ocultar la caja (widget) en la pantalla de editar producto
-    remove_meta_box('tagsdiv-product_brand', 'product', 'side');
-    remove_meta_box('product_branddiv', 'product', 'side');
+    echo '<style>
+        select[name="product_brand"] { display: none !important; }
+    </style>';
 });
 
 /**
@@ -3860,8 +4023,11 @@ $email_ids_for_footer = array(
 
 foreach ($email_ids_for_footer as $email_id) {
     add_filter('woocommerce_email_additional_content_' . $email_id, function($content, $order, $email) {
-        // AQUÍ PUEDES CAMBIAR EL NÚMERO DE WHATSAPP
-        $whatsapp_number = '+57 320 3769115'; 
+        // Obtener el número de WhatsApp desde el Customizer (con fallback al hardcodeado)
+        $whatsapp_number = get_theme_mod('whatsapp_number');
+        if (empty($whatsapp_number)) {
+            $whatsapp_number = '+57 320 3769115';
+        }
         
         $clean_number = preg_replace('/[^0-9]/', '', $whatsapp_number);
         
@@ -3962,3 +4128,269 @@ add_action('wp', function() {
         }
     }
 });
+
+/**
+ * Mostrar el estado actual del pedido en los correos dirigidos al cliente.
+ * Útil para que cuando se reenvíe un correo manualmente, el cliente pueda ver el estado actual real.
+ */
+add_action( 'woocommerce_email_order_details', function( $order, $sent_to_admin, $plain_text, $email ) {
+    $allowed_emails = array( 
+        'customer_processing_order', 
+        'customer_en_camino_order', 
+        'customer_completed_order' 
+    );
+    
+    // Solo si el correo va dirigido al cliente y es de los tipos de seguimiento
+    if ( $email && in_array( $email->id, $allowed_emails ) && ! $sent_to_admin ) {
+        
+        $status = wc_get_order_status_name( $order->get_status() );
+        $base_color = '#ec5b12'; // Color principal de Heartmade
+        
+        if ( $plain_text ) {
+            echo "\n=== ESTADO ACTUAL DEL PEDIDO: " . mb_strtoupper( $status ) . " ===\n\n";
+        } else {
+            echo '<div style="margin-bottom: 25px; padding: 12px 15px; background-color: #fef5f1; border-left: 4px solid ' . esc_attr( $base_color ) . '; border-radius: 4px;">';
+            echo '<p style="margin: 0; font-size: 15px;"><strong style="color: #333333;">Estado actual de tu pedido:</strong> <span style="color: ' . esc_attr( $base_color ) . '; font-weight: bold;">' . esc_html( $status ) . '</span></p>';
+            echo '</div>';
+        }
+    }
+}, 5, 4 );
+
+/**
+ * Remove WooCommerce's default rating select field from the review form.
+ * This prevents the default select field from overriding our custom star rating input.
+ */
+add_action('init', function() {
+    if (class_exists('WC_Comments')) {
+        remove_action('comment_form_logged_in_after', array('WC_Comments', 'comment_form_rating'), 0);
+        remove_action('comment_form_before_fields', array('WC_Comments', 'comment_form_rating'), 0);
+    }
+});
+
+/**
+ * Enforce product review rules: only buyers, and only one review per user.
+ */
+add_filter('preprocess_comment', function($commentdata) {
+    // Only apply to product reviews
+    if (!isset($commentdata['comment_post_ID'])) {
+        return $commentdata;
+    }
+    
+    $post_id = absint($commentdata['comment_post_ID']);
+    if ('product' !== get_post_type($post_id)) {
+        return $commentdata;
+    }
+    
+    // Permitir a los administradores y gestores de la tienda responder/comentar libremente
+    if (current_user_can('manage_woocommerce')) {
+        return $commentdata;
+    }
+    
+    $user_id = $commentdata['user_ID'] ?? 0;
+    $user_email = $commentdata['comment_author_email'] ?? '';
+    
+    if (!$user_id && empty($user_email)) {
+        wp_die(esc_html__('Debes iniciar sesión o proporcionar un correo electrónico válido para valorar este producto.', '_wt'));
+        exit;
+    }
+    
+    // 1. Enforce verified buyer
+    $has_bought = false;
+    if ($user_id) {
+        $has_bought = wc_customer_bought_product($user_email, $user_id, $post_id);
+    } else {
+        $has_bought = wc_customer_bought_product($user_email, 0, $post_id);
+    }
+    
+    if (!$has_bought) {
+        wp_die(esc_html__('Solo los clientes que han comprado este producto pueden dejar una valoración.', '_wt'));
+        exit;
+    }
+    
+    // 2. Enforce one review per user
+    global $wpdb;
+    $existing_review_query = $wpdb->prepare(
+        "SELECT comment_ID FROM $wpdb->comments WHERE comment_post_ID = %d AND ( comment_author_email = %s OR ( user_id > 0 AND user_id = %d ) ) AND comment_type IN ('review', '') AND comment_approved != 'trash' LIMIT 1",
+        $post_id,
+        $user_email,
+        $user_id
+    );
+    
+    $existing_review = $wpdb->get_var($existing_review_query);
+    
+    if ($existing_review) {
+        wp_die(esc_html__('Ya has dejado una valoración para este producto anteriormente. Solo se permite una valoración por cliente.', '_wt'));
+        exit;
+    }
+    
+    return $commentdata;
+});
+
+// Force admin approval for all product reviews
+add_filter('pre_comment_approved', function($approved, $commentdata) {
+    if (isset($commentdata['comment_type']) && $commentdata['comment_type'] === 'review') {
+        return 0; // pending approval
+    }
+    return $approved;
+}, 10, 2);
+
+/**
+ * Disable footnotes to fix "Could not update the meta value of footnotes in database" error.
+ * Wipe the corrupted meta from the database completely.
+ */
+add_action('init', function() {
+    unregister_meta_key('post', 'footnotes');
+    unregister_meta_key('page', 'footnotes');
+    delete_post_meta_by_key('footnotes');
+}, 99);
+
+/**
+ * Datos estructurados para Google Search Console (Fichas de Comerciante).
+ * Resuelve: brand, hasMerchantReturnPolicy, shippingDetails, validFrom.
+ */
+add_filter('rank_math/snippet/rich_snippet_product_entity', 'wt_enhance_google_merchant_product_schema');
+function wt_enhance_google_merchant_product_schema($entity) {
+    if (empty($entity) || !is_array($entity)) {
+        return $entity;
+    }
+
+    global $product;
+    if (!is_a($product, 'WC_Product') && !empty($GLOBALS['post']->ID)) {
+        $product = wc_get_product($GLOBALS['post']->ID);
+    }
+
+    // 1. Marca (Brand)
+    if (empty($entity['brand'])) {
+        $entity['brand'] = array(
+            '@type' => 'Brand',
+            'name'  => 'Heartmade',
+        );
+    }
+
+    // 2. Vigencia del precio (validFrom) desde la publicación del producto
+    $valid_from = date('Y-m-d');
+    if ($product && $product->get_date_created()) {
+        $valid_from = $product->get_date_created()->date('Y-m-d');
+    }
+
+    // 3. Política de devoluciones para repostería artesanal (alimentos perecederos)
+    $return_policy = array(
+        '@type'                => 'MerchantReturnPolicy',
+        'applicableCountry'    => 'CO',
+        'returnPolicyCategory' => 'https://schema.org/MerchantReturnNotPermitted',
+        'merchantReturnDays'   => 0,
+        'returnMethod'         => 'https://schema.org/ReturnNotPermitted',
+        'returnFees'           => 'https://schema.org/FreeReturn',
+    );
+
+    // 4. Detalles de envío (Envío gratis en zona de entrega local)
+    $shipping_details = array(
+        '@type'               => 'OfferShippingDetails',
+        'shippingRate'        => array(
+            '@type'    => 'MonetaryAmount',
+            'value'    => '0',
+            'currency' => 'COP',
+        ),
+        'shippingDestination' => array(
+            '@type'          => 'DefinedRegion',
+            'addressCountry' => 'CO',
+            'addressRegion'  => 'Atlántico',
+        ),
+        'deliveryTime'        => array(
+            '@type'        => 'ShippingDeliveryTime',
+            'handlingTime' => array(
+                '@type'    => 'QuantitativeValue',
+                'minValue' => 0,
+                'maxValue' => 1,
+                'unitCode' => 'DAY',
+            ),
+            'transitTime'  => array(
+                '@type'    => 'QuantitativeValue',
+                'minValue' => 0,
+                'maxValue' => 1,
+                'unitCode' => 'DAY',
+            ),
+        ),
+    );
+
+    // Asignar a offers (individual o array de variantes)
+    if (!empty($entity['offers'])) {
+        if (isset($entity['offers']['@type'])) {
+            $entity['offers']['validFrom'] = $valid_from;
+            $entity['offers']['hasMerchantReturnPolicy'] = $return_policy;
+            $entity['offers']['shippingDetails'] = $shipping_details;
+        } elseif (is_array($entity['offers'])) {
+            foreach ($entity['offers'] as $key => $offer) {
+                if (is_array($offer)) {
+                    $entity['offers'][$key]['validFrom'] = $valid_from;
+                    $entity['offers'][$key]['hasMerchantReturnPolicy'] = $return_policy;
+                    $entity['offers'][$key]['shippingDetails'] = $shipping_details;
+                }
+            }
+        }
+    }
+
+    return $entity;
+}
+
+// Compatibilidad nativa con WooCommerce
+add_filter('woocommerce_structured_data_product', function($markup, $product) {
+    if (empty($markup['brand'])) {
+        $markup['brand'] = array(
+            '@type' => 'Brand',
+            'name'  => 'Heartmade',
+        );
+    }
+    return $markup;
+}, 10, 2);
+
+add_filter('woocommerce_structured_data_product_offer', function($offer, $product) {
+    if (!is_a($product, 'WC_Product')) {
+        return $offer;
+    }
+
+    $valid_from = date('Y-m-d');
+    if ($product->get_date_created()) {
+        $valid_from = $product->get_date_created()->date('Y-m-d');
+    }
+
+    $offer['validFrom'] = $valid_from;
+    $offer['hasMerchantReturnPolicy'] = array(
+        '@type'                => 'MerchantReturnPolicy',
+        'applicableCountry'    => 'CO',
+        'returnPolicyCategory' => 'https://schema.org/MerchantReturnNotPermitted',
+        'merchantReturnDays'   => 0,
+        'returnMethod'         => 'https://schema.org/ReturnNotPermitted',
+        'returnFees'           => 'https://schema.org/FreeReturn',
+    );
+    $offer['shippingDetails'] = array(
+        '@type'               => 'OfferShippingDetails',
+        'shippingRate'        => array(
+            '@type'    => 'MonetaryAmount',
+            'value'    => '0',
+            'currency' => 'COP',
+        ),
+        'shippingDestination' => array(
+            '@type'          => 'DefinedRegion',
+            'addressCountry' => 'CO',
+            'addressRegion'  => 'Atlántico',
+        ),
+        'deliveryTime'        => array(
+            '@type'        => 'ShippingDeliveryTime',
+            'handlingTime' => array(
+                '@type'    => 'QuantitativeValue',
+                'minValue' => 0,
+                'maxValue' => 1,
+                'unitCode' => 'DAY',
+            ),
+            'transitTime'  => array(
+                '@type'    => 'QuantitativeValue',
+                'minValue' => 0,
+                'maxValue' => 1,
+                'unitCode' => 'DAY',
+            ),
+        ),
+    );
+
+    return $offer;
+}, 10, 2);

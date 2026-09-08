@@ -103,7 +103,7 @@ if ( $show_downloads ) {
 		?>
 		<div class="mt-8 flex justify-end">
 			<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'order_again', $order->get_id(), wc_get_cart_url() ), 'woocommerce-order_again' ) ); ?>" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-bold text-sm transition-transform hover:scale-105 shadow-sm hover:shadow-md">
-				<span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+				<?php echo wt_get_icon('shopping_cart', 'text-[20px]'); ?>
 				<?php esc_html_e( 'Volver a pedirlo', '_wt' ); ?>
 			</a>
 		</div>

@@ -16,7 +16,7 @@ while (have_posts()):
         <section class="max-w-7xl mx-auto px-6 md:px-10 mb-12">
             <a href="<?php echo esc_url(home_url('/blog')); ?>"
                class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary transition-colors mb-6">
-                <span class="material-symbols-outlined">arrow_back</span>
+                <?php echo wt_get_icon('arrow_back', ''); ?>
                 <?php esc_html_e('Volver al Blog', '_wt'); ?>
             </a>
             <h1 class="text-4xl md:text-5xl font-black tracking-tighter leading-none text-slate-900 dark:text-white">

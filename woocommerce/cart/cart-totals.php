@@ -147,12 +147,12 @@ defined('ABSPATH') || exit;
     <!-- Trust Icons -->
     <div class="mt-8 pt-8 border-t border-[#e7edf3] dark:border-slate-800 flex justify-center gap-4">
         <div class="flex flex-col items-center gap-2 text-center">
-            <span class="material-symbols-outlined text-primary">local_shipping</span>
+            <?php echo wt_get_icon('local_shipping', 'text-primary'); ?>
             <span
                 class="text-[10px] font-bold text-[#4c739a] uppercase"><?php esc_html_e('Envío gratis', '_wt'); ?></span>
         </div>
         <!-- <div class="flex flex-col items-center gap-2 text-center">
-            <span class="material-symbols-outlined text-primary">verified_user</span>
+            <?php echo wt_get_icon('verified_user', 'text-primary'); ?>
             <span
                 class="text-[10px] font-bold text-[#4c739a] uppercase"><?php // esc_html_e('2-Year Warranty', '_wt'); ?></span>
         </div> -->

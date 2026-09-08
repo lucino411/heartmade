@@ -12,7 +12,7 @@ do_action( 'woocommerce_before_reset_password_form' );
     <div class="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-xl border border-slate-100 dark:border-slate-800">
         <div class="text-center mb-8">
             <div class="mb-4 inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary">
-                <span class="material-symbols-outlined text-3xl">password</span>
+                <?php echo wt_get_icon('password', 'text-3xl'); ?>
             </div>
             <h1 class="text-3xl font-black text-slate-900 dark:text-white mb-2">
                 <?php esc_html_e( 'Crear nueva contraseña', '_wt' ); ?>
@@ -46,7 +46,7 @@ do_action( 'woocommerce_before_reset_password_form' );
             <input type="hidden" name="wc_reset_password" value="true" />
             
             <button type="submit" class="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2" value="<?php esc_attr_e( 'Guardar contraseña', '_wt' ); ?>">
-                <span class="material-symbols-outlined">save</span>
+                <?php echo wt_get_icon('save', ''); ?>
                 <?php esc_html_e( 'Guardar contraseña', '_wt' ); ?>
             </button>
 

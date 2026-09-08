@@ -39,7 +39,7 @@ $show_taxonomy_filters = ($category_level >= 1);
     <div id="shop-breadcrumbs">
         <nav class="flex items-center gap-2 mb-8">
             <?php woocommerce_breadcrumb(array(
-                'delimiter' => '<span class="material-symbols-outlined text-slate-400 text-xs">chevron_right</span>',
+                'delimiter' => wt_get_icon('chevron_right', 'text-slate-400 text-xs'),
                 'wrap_before' => '',
                 'wrap_after' => '',
                 'before' => '<span class="text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-primary transition-colors">',
@@ -156,8 +156,8 @@ $show_taxonomy_filters = ($category_level >= 1);
                         'add_args' => false,
                         'current' => max(1, get_query_var('paged')),
                         'total' => $GLOBALS['wp_query']->max_num_pages,
-                        'prev_text' => '<span class="material-symbols-outlined">chevron_left</span>',
-                        'next_text' => '<span class="material-symbols-outlined">chevron_right</span>',
+                        'prev_text' => wt_get_icon('chevron_left', ''),
+                        'next_text' => wt_get_icon('chevron_right', ''),
                         'type' => 'array',
                         'end_size' => 1,
                         'mid_size' => 2,
