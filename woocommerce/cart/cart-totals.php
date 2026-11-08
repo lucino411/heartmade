@@ -15,15 +15,53 @@ defined('ABSPATH') || exit;
 
     <?php do_action('woocommerce_before_cart_totals'); ?>
 
-    <h2 class="text-[#0d141b] dark:text-white text-2xl font-bold mb-6"><?php esc_html_e('Order Summary', '_wt'); ?>
-    </h2>
+    <?php
+    $groups = function_exists('wt_get_cart_groups') ? wt_get_cart_groups() : array('both' => false, 'has_reserva' => false);
+    $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart_group() : 'normal';
+    ?>
+
+    <h2 class="text-[#0d141b] dark:text-white text-2xl font-bold mb-4"><?php esc_html_e('Order Summary', '_wt'); ?></h2>
+
+    <!-- Tarjeta informativa de la modalidad activa (Estilo AliExpress) -->
+    <div id="cart-summary-mode-banner">
+        <?php if ($active_group === 'reserva' && !empty($groups['reserva_date'])): ?>
+            <div class="summary-reserva-badge p-4 bg-primary/[0.08] dark:bg-primary/20 border border-primary/30 rounded-xl mb-6">
+                <div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">
+                    <?php echo wt_get_icon('calendar_month', 'text-base'); ?>
+                    <span><?php esc_html_e('Tramitando Reserva', '_wt'); ?></span>
+                </div>
+                <p class="text-sm font-bold text-on-surface">
+                    <?php echo esc_html(wt_format_reserva_date($groups['reserva_date'])); ?>
+                </p>
+                <p class="text-[11px] text-secondary mt-1.5 leading-snug">
+                    <?php esc_html_e('No pagas nada hoy. Cupo asegurado en horno. Se transfiere por Nequi 24 horas antes.', '_wt'); ?>
+                </p>
+            </div>
+        <?php elseif ($groups['both'] && $active_group === 'normal'): ?>
+            <div class="summary-normal-badge p-3.5 bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl mb-6 text-xs text-secondary flex items-start gap-2.5">
+                <span class="text-base">🛍️</span>
+                <div>
+                    <span class="font-bold text-on-surface block"><?php esc_html_e('Tramitando Compra Inmediata', '_wt'); ?></span>
+                    <span class="text-[11px] text-secondary"><?php esc_html_e('Productos listos para entrega habitual. Tu reserva sigue guardada en el carrito.', '_wt'); ?></span>
+                </div>
+            </div>
+        <?php endif; ?>
+    </div>
 
     <div class="space-y-4 mb-8">
         <!-- Subtotal -->
         <div class="flex justify-between items-center cart-subtotal">
             <span class="text-[#4c739a] font-medium"><?php esc_html_e('Subtotal', 'woocommerce'); ?></span>
-            <span class="text-[#0d141b] dark:text-slate-50 font-bold"
-                data-title="<?php esc_attr_e('Subtotal', 'woocommerce'); ?>"><?php wc_cart_totals_subtotal_html(); ?></span>
+            <span class="text-[#0d141b] dark:text-slate-50 font-bold" id="summary-subtotal-val"
+                data-title="<?php esc_attr_e('Subtotal', 'woocommerce'); ?>">
+                <?php
+                if ($groups['both']) {
+                    echo wc_price(($active_group === 'reserva') ? $groups['reserva_subtotal'] : $groups['normal_subtotal']);
+                } else {
+                    wc_cart_totals_subtotal_html();
+                }
+                ?>
+            </span>
         </div>
 
         <!-- Coupons -->
@@ -114,8 +152,22 @@ defined('ABSPATH') || exit;
         <div class="pt-4 border-t border-[#e7edf3] dark:border-slate-800 flex justify-between items-center order-total">
             <span
                 class="text-[#0d141b] dark:text-white text-xl font-black"><?php esc_html_e('Total', 'woocommerce'); ?></span>
-            <span class="text-[#0d141b] dark:text-white text-2xl font-black"
-                data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>"><?php wc_cart_totals_order_total_html(); ?></span>
+            <span class="text-[#0d141b] dark:text-white text-2xl font-black" id="summary-total-val"
+                data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>">
+                <?php
+                if ($groups['both']) {
+                    echo wc_price(($active_group === 'reserva') ? $groups['reserva_subtotal'] : $groups['normal_subtotal']);
+                } else {
+                    wc_cart_totals_order_total_html();
+                }
+                ?>
+            </span>
+        </div>
+
+        <div id="summary-reserva-paytoday" class="<?php echo ($active_group === 'reserva') ? '' : 'hidden'; ?> mt-2 text-right">
+            <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full inline-block">
+                <?php esc_html_e('Total a pagar hoy: $0 (Pagas 24h antes)', '_wt'); ?>
+            </span>
         </div>
 
         <?php do_action('woocommerce_cart_totals_after_order_total'); ?>

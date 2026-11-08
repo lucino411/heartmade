@@ -377,6 +377,87 @@
                     characterData: true
                 });
             }
+
+            // ==========================================
+            // Manejador AliExpress: Alternar Grupo de Carrito (Normal vs Reserva)
+            // ==========================================
+            $(document).on('change', '.radio-cart-group', function() {
+                var selectedGroup = $(this).val();
+                var $allBoxes = $('.cart-group-box');
+                var $targetBox = $('.cart-group-box[data-group="' + selectedGroup + '"]');
+
+                // 1. Efecto visual inmediato
+                $allBoxes.removeClass('border-slate-900 border-primary shadow-md ring-2 ring-slate-900/10 ring-primary/20 is-active-group')
+                         .addClass('border-slate-200 dark:border-slate-800 opacity-60 is-inactive-group');
+
+                if (selectedGroup === 'reserva') {
+                    $targetBox.removeClass('opacity-60 is-inactive-group')
+                              .addClass('border-primary bg-primary/[0.03] dark:bg-primary/[0.08] shadow-md ring-2 ring-primary/20 is-active-group');
+                    $('#btn-cart-proceed span').text('Finalizar Reserva');
+                    $('#summary-reserva-paytoday').removeClass('hidden');
+                } else {
+                    $targetBox.removeClass('opacity-60 is-inactive-group')
+                              .addClass('border-slate-900 dark:border-slate-100 bg-white dark:bg-slate-900 shadow-md ring-2 ring-slate-900/10 is-active-group');
+                    $('#btn-cart-proceed span').text('Comprar');
+                    $('#summary-reserva-paytoday').addClass('hidden');
+                }
+
+                // 2. Notificar al servidor vía AJAX para actualizar sesión y fragmentos de WooCommerce
+                var ajaxUrl = (typeof wt_cart_params !== 'undefined' && wt_cart_params.ajax_url) ? wt_cart_params.ajax_url : '/wp-admin/admin-ajax.php';
+
+                $.ajax({
+                    type: 'POST',
+                    url: ajaxUrl,
+                    data: {
+                        action: 'wt_switch_cart_group',
+                        group: selectedGroup
+                    },
+                    success: function(response) {
+                        if (response.success && response.data) {
+                            $('#summary-subtotal-val').html(response.data.subtotal_html);
+                            $('#summary-total-val').html(response.data.subtotal_html);
+                            if (response.data.button_text) {
+                                $('#btn-cart-proceed span').text(response.data.button_text);
+                            }
+                            
+                            // Actualizar banner informativo del resumen
+                            var $bannerContainer = $('#cart-summary-mode-banner');
+                            if (response.data.is_reserva && response.data.reserva_date) {
+                                $bannerContainer.html(
+                                    '<div class="summary-reserva-badge p-4 bg-primary/[0.08] dark:bg-primary/20 border border-primary/30 rounded-xl mb-6">' +
+                                        '<div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">' +
+                                            '📅 <span>Tramitando Reserva</span>' +
+                                        '</div>' +
+                                        '<p class="text-sm font-bold text-on-surface">' + response.data.reserva_date + '</p>' +
+                                        '<p class="text-[11px] text-secondary mt-1.5 leading-snug">No pagas nada hoy. Cupo asegurado en horno. Se transfiere por Nequi 24 horas antes.</p>' +
+                                    '</div>'
+                                );
+                            } else {
+                                $bannerContainer.html(
+                                    '<div class="summary-normal-badge p-3.5 bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl mb-6 text-xs text-secondary flex items-start gap-2.5">' +
+                                        '<span class="text-base">🛍️</span>' +
+                                        '<div>' +
+                                            '<span class="font-bold text-on-surface block">Tramitando Compra Inmediata</span>' +
+                                            '<span class="text-[11px] text-secondary">Productos listos para entrega habitual. Tu reserva sigue guardada en el carrito.</span>' +
+                                        '</div>' +
+                                    '</div>'
+                                );
+                            }
+                        }
+                    }
+                });
+            });
+
+            // Permitir seleccionar grupo haciendo clic en el contenedor inactivo
+            $(document).on('click', '.cart-group-box.is-inactive-group', function(e) {
+                if ($(e.target).closest('a, button, input[type="number"], .quantity').length) {
+                    return;
+                }
+                var $radio = $(this).find('.radio-cart-group');
+                if ($radio.length && !$radio.prop('checked')) {
+                    $radio.prop('checked', true).trigger('change');
+                }
+            });
         }
     });
 

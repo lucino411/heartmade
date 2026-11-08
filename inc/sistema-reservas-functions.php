@@ -366,14 +366,14 @@ function wt_display_reserva_item_data_in_cart($item_data, $cart_item) {
 }
 
 /**
- * Valida reglas de reserva antes de añadir al carrito
+ * Valida reglas de reserva antes de añadir al carrito (Permite convivencia estilo AliExpress)
  */
 add_filter('woocommerce_add_to_cart_validation', 'wt_validate_cart_reserva_rules', 10, 3);
 function wt_validate_cart_reserva_rules($passed, $product_id, $quantity) {
     $is_new_reserva = !empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1';
 
     if ($is_new_reserva) {
-        // 1. Verificar si el cliente ya tiene una reserva activa
+        // 1. Verificar si el cliente ya tiene una reserva activa en pedidos
         $active = wt_customer_has_active_reserva();
         if ($active['has_active']) {
             wc_add_notice(
@@ -386,18 +386,34 @@ function wt_validate_cart_reserva_rules($passed, $product_id, $quantity) {
             return false;
         }
 
-        // 2. Si el carrito ya tiene productos, vaciarlo para que la reserva sea única y dedicada
-        if (WC()->cart && !WC()->cart->is_empty()) {
-            WC()->cart->empty_cart();
-        }
-    } else {
-        // Si es compra normal y en el carrito había una reserva, se reemplaza por la compra normal
+        // 2. Si el carrito ya tiene una reserva con OTRA fecha, bloquear
+        $nueva_fecha = isset($_POST['fecha_entrega_reserva']) ? sanitize_text_field(wp_unslash($_POST['fecha_entrega_reserva'])) : '';
         if (WC()->cart && !WC()->cart->is_empty()) {
             foreach (WC()->cart->get_cart() as $cart_item) {
-                if (!empty($cart_item['is_reserva'])) {
-                    WC()->cart->empty_cart();
-                    break;
+                if (!empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva'])) {
+                    if ($nueva_fecha && $cart_item['fecha_entrega_reserva'] !== $nueva_fecha) {
+                        wc_add_notice(
+                            sprintf(
+                                __('Tu carrito ya contiene una reserva para el %s. Para reservar para una fecha diferente, tramita o elimina la reserva actual.', '_wt'),
+                                wt_format_reserva_date($cart_item['fecha_entrega_reserva'])
+                            ),
+                            'error'
+                        );
+                        return false;
+                    }
                 }
+            }
+        }
+
+        // Al añadir una reserva, activar el grupo de reserva en sesión
+        if (function_exists('WC') && WC()->session) {
+            WC()->session->set('wt_active_cart_group', 'reserva');
+        }
+    } else {
+        // Al añadir producto normal, si no había grupo seleccionado, activar normal
+        if (function_exists('WC') && WC()->session) {
+            if (!WC()->session->get('wt_active_cart_group')) {
+                WC()->session->set('wt_active_cart_group', 'normal');
             }
         }
     }
@@ -450,9 +466,302 @@ function wt_mark_order_as_reserva_if_applicable($order, $data) {
 /**
  * Inyecta variables JS para el frontend en páginas de producto
  */
+/**
+ * Renderiza una fila de producto en la tabla del carrito (Compartida por grupos estilo AliExpress)
+ */
+function wt_render_cart_item_row($cart_item_key, $cart_item) {
+    $_product = apply_filters('woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key);
+    $product_id = apply_filters('woocommerce_cart_item_product_id', $cart_item['product_id'], $cart_item, $cart_item_key);
+    $product_name = apply_filters('woocommerce_cart_item_name', $_product->get_name(), $cart_item, $cart_item_key);
+
+    if (!$_product || !$_product->exists() || $cart_item['quantity'] <= 0 || !apply_filters('woocommerce_cart_item_visible', true, $cart_item, $cart_item_key)) {
+        return;
+    }
+    $product_permalink = apply_filters('woocommerce_cart_item_permalink', $_product->is_visible() ? $_product->get_permalink($cart_item) : '', $cart_item, $cart_item_key);
+    ?>
+    <tr class="woocommerce-cart-form__cart-item bg-white dark:bg-slate-900/50 rounded-xl transition-shadow hover:shadow-sm <?php echo esc_attr(apply_filters('woocommerce_cart_item_class', 'cart_item', $cart_item, $cart_item_key)); ?>">
+        <td class="px-4 py-6 rounded-l-xl product-name" data-title="<?php esc_attr_e('Product', 'woocommerce'); ?>">
+            <div class="flex items-center gap-4">
+                <div class="h-24 w-24 flex-shrink-0 bg-center bg-no-repeat bg-cover rounded-lg bg-slate-100 dark:bg-slate-800">
+                    <?php
+                    $thumbnail = apply_filters('woocommerce_cart_item_thumbnail', $_product->get_image(), $cart_item, $cart_item_key);
+                    if (!$product_permalink) {
+                        echo $thumbnail;
+                    } else {
+                        printf('<a href="%s" class="block w-full h-full">%s</a>', esc_url($product_permalink), $thumbnail);
+                    }
+                    ?>
+                </div>
+                <div>
+                    <?php
+                    if ($_product->is_type('variation') && $_product->get_parent_id()) {
+                        $parent_product = wc_get_product($_product->get_parent_id());
+                        $product_name = $parent_product ? $parent_product->get_name() : $_product->get_name();
+                    } else {
+                        $product_name = $_product->get_name();
+                    }
+                    $product_name = mb_convert_case($product_name, MB_CASE_TITLE, 'UTF-8');
+
+                    if (!$product_permalink) {
+                        echo wp_kses_post('<p class="text-[#0d141b] dark:text-slate-50 font-bold text-lg">' . $product_name . '</p>');
+                    } else {
+                        echo wp_kses_post(sprintf(
+                            '<a href="%s" class="text-[#0d141b] dark:text-slate-50 font-bold text-lg hover:text-primary transition-colors">%s</a>',
+                            esc_url($product_permalink),
+                            $product_name
+                        ));
+                    }
+
+                    do_action('woocommerce_after_cart_item_name', $cart_item, $cart_item_key);
+
+                    $item_data = array();
+                    if (!empty($cart_item['variation']) && is_array($cart_item['variation'])) {
+                        foreach ($cart_item['variation'] as $name => $value) {
+                            $taxonomy = wc_attribute_taxonomy_name(str_replace('attribute_pa_', '', urldecode($name)));
+                            if (taxonomy_exists($taxonomy)) {
+                                $term = get_term_by('slug', $value, $taxonomy);
+                                if (!is_wp_error($term) && $term && $term->name) {
+                                    $value = $term->name;
+                                }
+                                $label = wc_attribute_label($taxonomy);
+                            } else {
+                                $value = apply_filters('woocommerce_variation_option_name', $value, null, $taxonomy, $_product);
+                                $label = wc_attribute_label(str_replace('attribute_', '', $name), $_product);
+                            }
+                            if ('' === $value) continue;
+                            $item_data[] = $label . ': ' . $value;
+                        }
+                    } elseif ($_product->is_type('simple')) {
+                        $subtitle = function_exists('wt_get_product_card_subtitle') ? wt_get_product_card_subtitle($_product) : '';
+                        if ($subtitle) {
+                            $item_data[] = $subtitle;
+                        }
+                    }
+
+                    if (!empty($item_data)) {
+                        echo '<div class="text-secondary/80 font-label-md text-sm mt-1 mb-2 cart-item-variations">';
+                        echo esc_html(implode(' | ', $item_data));
+                        echo '</div>';
+                    }
+                    ?>
+                </div>
+            </div>
+        </td>
+
+        <td class="px-4 py-6 text-[#0d141b] dark:text-slate-50 font-medium product-price" data-title="<?php esc_attr_e('Price', 'woocommerce'); ?>">
+            <?php echo apply_filters('woocommerce_cart_item_price', WC()->cart->get_product_price($_product), $cart_item, $cart_item_key); ?>
+        </td>
+
+        <td class="px-4 py-6 product-quantity" data-title="<?php esc_attr_e('Quantity', 'woocommerce'); ?>">
+            <?php
+            if ($_product->is_sold_individually()) {
+                $min_quantity = 1;
+                $max_quantity = 1;
+            } else {
+                $min_quantity = 1;
+                $max_quantity = $_product->get_max_purchase_quantity();
+            }
+
+            $product_quantity = woocommerce_quantity_input(
+                array(
+                    'input_name'   => "cart[{$cart_item_key}][qty]",
+                    'input_value'  => $cart_item['quantity'],
+                    'max_value'    => $max_quantity,
+                    'min_value'    => $min_quantity,
+                    'product_name' => $product_name,
+                ),
+                $_product,
+                false
+            );
+
+            echo apply_filters('woocommerce_cart_item_quantity', $product_quantity, $cart_item_key, $cart_item);
+            ?>
+        </td>
+
+        <td class="px-4 py-6 text-right text-[#0d141b] dark:text-slate-50 font-bold product-subtotal" data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>" data-cart-key="<?php echo esc_attr($cart_item_key); ?>">
+            <?php echo apply_filters('woocommerce_cart_item_subtotal', WC()->cart->get_product_subtotal($_product, $cart_item['quantity']), $cart_item, $cart_item_key); ?>
+        </td>
+
+        <td class="px-4 py-6 rounded-r-xl text-right product-remove">
+            <?php
+            echo apply_filters(
+                'woocommerce_cart_item_remove_link',
+                sprintf(
+                    '<a href="%s" class="text-[#4c739a] hover:text-red-500 transition-colors" aria-label="%s" data-product_id="%s" data-product_sku="%s">' . wt_get_icon('delete', '') . '</a>',
+                    esc_url(wc_get_cart_remove_url($cart_item_key)),
+                    esc_attr(sprintf(__('Remove %s from cart', 'woocommerce'), wp_strip_all_tags($product_name))),
+                    esc_attr($product_id),
+                    esc_attr($_product->get_sku())
+                ),
+                $cart_item_key
+            );
+            ?>
+        </td>
+    </tr>
+    <?php
+}
+
 // ==========================================
-// 10. Helpers y Vistas de Carrito / Checkout
+// 10. Helpers y Vistas de Carrito / Checkout (Estilo AliExpress)
 // ==========================================
+
+/**
+ * Clasifica los artículos del carrito en dos grupos: Normales y Reservas
+ */
+function wt_get_cart_groups() {
+    $normal_items = array();
+    $reserva_items = array();
+    $reserva_date = '';
+    $normal_subtotal = 0;
+    $reserva_subtotal = 0;
+
+    if (function_exists('WC') && WC()->cart) {
+        foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
+            $line_total = isset($cart_item['line_total']) ? floatval($cart_item['line_total']) : 0;
+            if (!empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva'])) {
+                $reserva_items[$cart_item_key] = $cart_item;
+                $reserva_subtotal += $line_total;
+                if (empty($reserva_date)) {
+                    $reserva_date = $cart_item['fecha_entrega_reserva'];
+                }
+            } else {
+                $normal_items[$cart_item_key] = $cart_item;
+                $normal_subtotal += $line_total;
+            }
+        }
+    }
+
+    return array(
+        'has_normal'       => !empty($normal_items),
+        'has_reserva'      => !empty($reserva_items),
+        'both'             => (!empty($normal_items) && !empty($reserva_items)),
+        'normal_items'     => $normal_items,
+        'reserva_items'    => $reserva_items,
+        'normal_count'     => count($normal_items),
+        'reserva_count'    => count($reserva_items),
+        'reserva_date'     => $reserva_date,
+        'normal_subtotal'  => $normal_subtotal,
+        'reserva_subtotal' => $reserva_subtotal,
+    );
+}
+
+/**
+ * Obtiene el grupo actualmente activo en el carrito ('normal' o 'reserva')
+ */
+function wt_get_active_cart_group() {
+    $groups = wt_get_cart_groups();
+
+    // Si solo hay uno de los dos, se auto-selecciona
+    if ($groups['has_reserva'] && !$groups['has_normal']) {
+        return 'reserva';
+    }
+    if ($groups['has_normal'] && !$groups['has_reserva']) {
+        return 'normal';
+    }
+
+    // Si hay ambos, consultar la sesión
+    if (function_exists('WC') && WC()->session) {
+        $saved = WC()->session->get('wt_active_cart_group');
+        if ($saved === 'reserva' && $groups['has_reserva']) {
+            return 'reserva';
+        }
+        if ($saved === 'normal' && $groups['has_normal']) {
+            return 'normal';
+        }
+    }
+
+    return 'normal';
+}
+
+/**
+ * Endpoint AJAX para cambiar el grupo activo del carrito (Estilo AliExpress)
+ */
+add_action('wp_ajax_wt_switch_cart_group', 'wt_ajax_switch_cart_group');
+add_action('wp_ajax_nopriv_wt_switch_cart_group', 'wt_ajax_switch_cart_group');
+
+function wt_ajax_switch_cart_group() {
+    $group = isset($_POST['group']) ? sanitize_text_field(wp_unslash($_POST['group'])) : 'normal';
+    if (!in_array($group, array('normal', 'reserva'), true)) {
+        $group = 'normal';
+    }
+
+    if (function_exists('WC') && WC()->session) {
+        WC()->session->set('wt_active_cart_group', $group);
+    }
+
+    $groups = wt_get_cart_groups();
+    $subtotal = ($group === 'reserva') ? $groups['reserva_subtotal'] : $groups['normal_subtotal'];
+    $count = ($group === 'reserva') ? $groups['reserva_count'] : $groups['normal_count'];
+
+    wp_send_json_success(array(
+        'active_group'     => $group,
+        'subtotal_html'    => wc_price($subtotal),
+        'items_count'      => $count,
+        'button_text'      => ($group === 'reserva') ? __('Finalizar Reserva', '_wt') : __('Comprar', '_wt'),
+        'is_reserva'       => ($group === 'reserva'),
+        'reserva_date'     => $groups['reserva_date'] ? wt_format_reserva_date($groups['reserva_date']) : '',
+    ));
+}
+
+/**
+ * Manejo de "Aparcado" de productos al ir a Checkout y Restauración en Carrito (Estilo AliExpress)
+ */
+add_action('template_redirect', 'wt_handle_checkout_cart_parking', 5);
+function wt_handle_checkout_cart_parking() {
+    if (!function_exists('WC') || !WC()->cart || !WC()->session) return;
+
+    // Al entrar al Checkout: aislar solo los productos del grupo seleccionado
+    if (is_checkout() && !is_order_received_page()) {
+        $groups = wt_get_cart_groups();
+        if ($groups['both']) {
+            $active = wt_get_active_cart_group();
+            $parked = array();
+
+            foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
+                $is_reserva = !empty($cart_item['is_reserva']);
+                // Si el activo es normal, aparcar reservas; si el activo es reserva, aparcar normales
+                if (($active === 'normal' && $is_reserva) || ($active === 'reserva' && !$is_reserva)) {
+                    $parked[$cart_item_key] = $cart_item;
+                    WC()->cart->remove_cart_item($cart_item_key);
+                }
+            }
+
+            if (!empty($parked)) {
+                WC()->session->set('wt_parked_cart_items', $parked);
+            }
+        }
+    }
+
+    // Al regresar a la página de Carrito: restaurar cualquier producto aparcado
+    if (is_cart()) {
+        $parked = WC()->session->get('wt_parked_cart_items');
+        if (!empty($parked) && is_array($parked)) {
+            foreach ($parked as $key => $cart_item) {
+                WC()->cart->cart_contents[$key] = $cart_item;
+            }
+            WC()->cart->set_session();
+            WC()->cart->calculate_totals();
+            WC()->session->__unset('wt_parked_cart_items');
+        }
+    }
+}
+
+/**
+ * Restaura los productos aparcados una vez finalizado el pedido para que queden en el carrito
+ */
+add_action('woocommerce_checkout_order_processed', 'wt_restore_parked_items_after_order_processed', 10, 3);
+function wt_restore_parked_items_after_order_processed($order_id, $posted_data, $order) {
+    if (!function_exists('WC') || !WC()->session) return;
+    $parked = WC()->session->get('wt_parked_cart_items');
+    if (!empty($parked) && is_array($parked)) {
+        foreach ($parked as $key => $cart_item) {
+            WC()->cart->cart_contents[$key] = $cart_item;
+        }
+        WC()->cart->set_session();
+        WC()->cart->calculate_totals();
+        WC()->session->__unset('wt_parked_cart_items');
+    }
+}
 
 /**
  * Verifica si el carrito actual contiene un producto en reserva y devuelve su fecha
@@ -466,6 +775,11 @@ function wt_cart_has_reserva() {
         }
     }
     if (function_exists('WC') && WC()->cart) {
+        $active_group = wt_get_active_cart_group();
+        // Si estamos en el carrito y el grupo seleccionado es normal, no consideramos reserva activa
+        if (is_cart() && $active_group !== 'reserva') {
+            return false;
+        }
         foreach (WC()->cart->get_cart() as $cart_item) {
             if (!empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva'])) {
                 return $cart_item['fecha_entrega_reserva'];
@@ -480,6 +794,12 @@ function wt_cart_has_reserva() {
  */
 add_action('woocommerce_before_cart', 'wt_render_cart_reserva_banner', 5);
 function wt_render_cart_reserva_banner() {
+    $groups = wt_get_cart_groups();
+    // Si ambos grupos existen, no mostramos el banner global para no confundir con el selector estilo AliExpress
+    if ($groups['both']) {
+        return;
+    }
+
     $fecha_reserva = wt_cart_has_reserva();
     if (!$fecha_reserva) {
         return;
