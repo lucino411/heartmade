@@ -169,7 +169,7 @@ if (class_exists('WooCommerce')) {
 
 		<!-- Bottom Zone: Navigation Links -->
 		<nav class="hidden lg:flex items-center justify-center pt-4 border-t border-surface-container-high w-full" id="main-navigation">
-			<div class="flex justify-center gap-10 relative w-full" id="primary-menu-container">
+			<div class="flex justify-center gap-10 static w-full" id="primary-menu-container">
 				<?php
 				wp_nav_menu(
 					array(
@@ -187,10 +187,7 @@ if (class_exists('WooCommerce')) {
 	</div>
 </header>
 
-<?php /* 
-<div id="mega-menu-container"></div>
-<div id="mega-menu-overlay" class="fixed inset-0 bg-black/50 z-[90] pointer-events-none hidden"></div>
-*/ ?>
+<div id="mega-menu-overlay" class="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[40] transition-opacity duration-300 opacity-0 pointer-events-none"></div>
 
 <?php /* Estilos movidos a assets/css/styles.css */ ?>
 

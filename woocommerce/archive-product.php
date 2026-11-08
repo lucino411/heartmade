@@ -30,11 +30,34 @@ get_header('shop');
 
     <div class="flex flex-col lg:flex-row gap-10">
 
-        <!-- Sidebar Filters (Hidden for now as there are few products and no categories/brands) -->
-        <?php // get_template_part('template-parts/shop/sidebar'); ?>
+        <!-- Sidebar Filters -->
+        <?php get_template_part('template-parts/shop/sidebar'); ?>
 
         <!-- Product Listing -->
         <section class="flex-1" id="shop-content-wrapper">
+
+            <?php if (empty($_GET['f_featured']) && (!isset($_GET['view']) || $_GET['view'] !== 'wishlist')): ?>
+                <!-- Category / Page Title (Luxe Style) -->
+                <div class="mb-8">
+                    <h1 class="text-3xl md:text-5xl font-black text-slate-900 dark:text-white uppercase leading-none letter-spacing-[-0.05em]">
+                        <?php
+                        if (!empty($_GET['f_cat'])) {
+                            $cat_slugs = (array) $_GET['f_cat'];
+                            $cat_names = array();
+                            foreach ($cat_slugs as $slug) {
+                                $term = get_term_by('slug', sanitize_title($slug), 'product_cat');
+                                if ($term) {
+                                    $cat_names[] = $term->name;
+                                }
+                            }
+                            echo esc_html(!empty($cat_names) ? implode(', ', $cat_names) : woocommerce_page_title(false));
+                        } else {
+                            echo esc_html(woocommerce_page_title(false));
+                        }
+                        ?>
+                    </h1>
+                </div>
+            <?php endif; ?>
 
             <?php if (!empty($_GET['f_featured'])): ?>
                 <div

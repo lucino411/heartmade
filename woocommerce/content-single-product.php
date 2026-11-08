@@ -25,27 +25,37 @@ if (post_password_required()) {
 <div id="product-<?php the_ID(); ?>" <?php wc_product_class('flex flex-col', $product); ?>>
 
     <!-- Breadcrumbs -->
-    <nav class="flex flex-wrap gap-2 py-4 mb-4 items-center">
-        <?php
-        /*
-        // Breadcrumb original comentado temporalmente (se usará cuando haya categorías)
-        woocommerce_breadcrumb(array(
-            'delimiter' => '<span class="text-slate-400 text-sm font-medium leading-normal">/</span>',
-            'wrap_before' => '',
-            'wrap_after' => '',
-            'before' => '<a class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal hover:text-primary" href="%s">',
-            'after' => '</a>',
-            'home' => esc_html__('Home', 'woocommerce'),
-        ));
-        */
-        ?>
-        <a class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal hover:text-primary" href="<?php echo esc_url(home_url('/')); ?>">
+    <nav class="flex flex-wrap gap-2 py-4 mb-4 items-center" aria-label="<?php esc_attr_e('Breadcrumb', 'woocommerce'); ?>">
+        <a class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal hover:text-primary transition-colors" href="<?php echo esc_url(home_url('/')); ?>">
             <?php esc_html_e('Home', 'woocommerce'); ?>
         </a>
         <span class="text-slate-400 text-sm font-medium leading-normal">/</span>
-        <a class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal hover:text-primary" href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>">
-            Tienda
+        <a class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal hover:text-primary transition-colors" href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>">
+            <?php esc_html_e('Tienda', '_wt'); ?>
         </a>
+        <?php
+        $breadcrumb_terms = wc_get_product_terms($product->get_id(), 'product_cat', array('orderby' => 'parent', 'order' => 'DESC'));
+        if (!empty($breadcrumb_terms) && !is_wp_error($breadcrumb_terms)) {
+            $main_term = $breadcrumb_terms[0];
+            $ancestors = get_ancestors($main_term->term_id, 'product_cat');
+            $ancestors = array_reverse($ancestors);
+            foreach ($ancestors as $ancestor_id) {
+                $ancestor = get_term($ancestor_id, 'product_cat');
+                if ($ancestor && !is_wp_error($ancestor) && $ancestor->slug !== 'uncategorized') {
+                    echo '<span class="text-slate-400 text-sm font-medium leading-normal">/</span>';
+                    echo '<a class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal hover:text-primary transition-colors" href="' . esc_url(get_term_link($ancestor)) . '">';
+                    echo esc_html($ancestor->name);
+                    echo '</a>';
+                }
+            }
+            if ($main_term->slug !== 'uncategorized') {
+                echo '<span class="text-slate-400 text-sm font-medium leading-normal">/</span>';
+                echo '<a class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal hover:text-primary transition-colors" href="' . esc_url(get_term_link($main_term)) . '">';
+                echo esc_html($main_term->name);
+                echo '</a>';
+            }
+        }
+        ?>
         <span class="text-slate-400 text-sm font-medium leading-normal">/</span>
         <span class="text-slate-900 dark:text-white text-sm font-medium leading-normal">
             <?php echo ucwords(mb_strtolower(get_the_title(), 'UTF-8')); ?>
@@ -130,19 +140,27 @@ if (post_password_required()) {
         <div class="flex flex-col gap-6">
             <div>
                 <?php
-                // Get product categories for collection badge
-                $categories = wp_get_post_terms($product->get_id(), 'product_cat');
-                $collection_text = '';
-                if ($product->is_featured()) {
-                    $collection_text = esc_html__('Lista para llevar', '_wt');
-                } elseif (!empty($categories) && !is_wp_error($categories)) {
-                    $collection_text = esc_html($categories[0]->name);
-                }
+                // Get product categories for eyebrow link
+                $raw_cats = wp_get_post_terms($product->get_id(), 'product_cat');
+                $categories = (!empty($raw_cats) && !is_wp_error($raw_cats)) ? array_filter($raw_cats, function($c) { return $c->slug !== 'uncategorized'; }) : array();
+                $main_category = !empty($categories) ? reset($categories) : null;
+                $is_featured = $product->is_featured();
                 ?>
-                <?php if (!empty($collection_text)): ?>
-                <p class="text-primary text-sm font-bold uppercase tracking-wider mb-2">
-                    <?php echo $collection_text; ?>
-                </p>
+                <?php if ($main_category || $is_featured): ?>
+                <div class="flex items-center gap-3 mb-2 flex-wrap">
+                    <?php if ($main_category): ?>
+                        <a href="<?php echo esc_url(get_term_link($main_category)); ?>" 
+                           class="text-primary text-sm font-bold uppercase tracking-wider hover:underline transition-colors">
+                            <?php echo esc_html($main_category->name); ?>
+                        </a>
+                    <?php endif; ?>
+
+                    <?php if ($is_featured): ?>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+                            <?php esc_html_e('Lista para llevar', '_wt'); ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
                 <?php endif; ?>
 
                 <h1 class="text-slate-900 dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] mb-3">
@@ -874,6 +892,24 @@ if (post_password_required()) {
                 </div>
                 -->
             </div>
+
+            <?php if (!empty($categories)): ?>
+                <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span class="font-medium text-slate-700 dark:text-slate-300"><?php esc_html_e('Categoría:', '_wt'); ?></span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <?php 
+                        $cat_count = count($categories);
+                        $i = 0;
+                        foreach ($categories as $cat): 
+                            $i++;
+                            ?>
+                            <a href="<?php echo esc_url(get_term_link($cat)); ?>" class="text-primary hover:underline font-medium">
+                                <?php echo esc_html($cat->name); ?>
+                            </a><?php if ($i < $cat_count) echo '<span class="text-slate-300">,</span>'; ?>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 

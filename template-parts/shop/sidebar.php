@@ -22,6 +22,10 @@ $price_query = $wpdb->get_row("
 $shop_min_price = floor($price_query->min_price ?? 0);
 $shop_max_price = ceil($price_query->max_price ?? 500);
 
+if ($shop_max_price <= $shop_min_price) {
+    $shop_max_price = $shop_min_price + 100;
+}
+
 // Get current filter values from URL
 $current_cats = isset($_GET['f_cat']) ? (array) $_GET['f_cat'] : array();
 $current_brands = isset($_GET['f_brand']) ? (array) $_GET['f_brand'] : array();
@@ -263,18 +267,18 @@ $shop_url = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('sh
                 </div>
 
                 <!-- Brands -->
-                <div class="filter-section">
-                    <h3 class="text-[#0d141b] dark:text-white text-sm font-bold mb-3">
-                        <?php esc_html_e('Brands', '_wt'); ?>
-                    </h3>
-                    <div class="space-y-1 max-h-48 overflow-y-auto no-scrollbar">
-                        <?php
-                        $brands = get_terms(array(
-                            'taxonomy' => 'product_brand',
-                            'hide_empty' => true,
-                        ));
-                        if (!is_wp_error($brands) && !empty($brands)):
-                            foreach ($brands as $brand): ?>
+                <?php
+                $brands = get_terms(array(
+                    'taxonomy' => 'product_brand',
+                    'hide_empty' => true,
+                ));
+                if (!is_wp_error($brands) && !empty($brands)): ?>
+                    <div class="filter-section">
+                        <h3 class="text-[#0d141b] dark:text-white text-sm font-bold mb-3">
+                            <?php esc_html_e('Brands', '_wt'); ?>
+                        </h3>
+                        <div class="space-y-1 max-h-48 overflow-y-auto no-scrollbar">
+                            <?php foreach ($brands as $brand): ?>
                                 <label class="flex items-center gap-3 py-1 cursor-pointer group">
                                     <input type="checkbox" name="f_brand[]"
                                         class="h-4 w-4 rounded border-[#cfdbe7] dark:border-slate-700 text-primary focus:ring-primary"
@@ -284,12 +288,10 @@ $shop_url = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('sh
                                         <?php echo esc_html($brand->name); ?>
                                     </span>
                                 </label>
-                            <?php endforeach;
-                        else: ?>
-                            <p class="text-xs text-slate-400 italic"><?php esc_html_e('No brands found', '_wt'); ?></p>
-                        <?php endif; ?>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
-                </div>
+                <?php endif; ?>
 
                 <!-- Price Range -->
                 <div class="mb-8" id="price-slider-container" data-min-limit="<?php echo esc_attr($shop_min_price); ?>"

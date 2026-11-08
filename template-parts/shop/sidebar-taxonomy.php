@@ -38,6 +38,10 @@ $price_query = $wpdb->get_row("
 $shop_min_price = floor($price_query->min_price ?? 0);
 $shop_max_price = ceil($price_query->max_price ?? 500);
 
+if ($shop_max_price <= $shop_min_price) {
+    $shop_max_price = $shop_min_price + 100;
+}
+
 // Get current filter values from URL - handle both array and string formats
 // Remove duplicates and empty values
 $current_cats_raw = isset($_GET['f_cat']) ? $_GET['f_cat'] : array();
@@ -206,72 +210,60 @@ $current_max = isset($_GET['f_max_price']) ? floatval(preg_replace('/[^0-9.]/', 
                     </h3>
                     <div class="space-y-1 max-h-96 overflow-y-auto no-scrollbar">
                         <?php
-                        if ($show_taxonomy_filters && $filter_parent_id > 0) {
-                            // Find the Level 1 root ancestor
-                            $root_id = $filter_parent_id;
-                            $ancestors = get_ancestors($filter_parent_id, 'product_cat');
-                            if (!empty($ancestors)) {
-                                // $ancestors is [parent, grandparent, ...]
-                                // If filter_parent_id is level 2, ancestors[0] is level 1
-                                // if filter_parent_id is level 3, ancestors[1] is level 1
-                                $root_id = end($ancestors);
-                            }
+                        $uncategorized = get_term_by('slug', 'uncategorized', 'product_cat');
+                        $exclude_ids   = $uncategorized ? array($uncategorized->term_id) : array();
 
-                            // Get all Level 2 categories under the Root (Level 1)
-                            $l2_categories = get_terms(array(
-                                'taxonomy' => 'product_cat',
-                                'hide_empty' => true,
-                                'parent' => $root_id,
-                            ));
+                        $categories = get_terms(array(
+                            'taxonomy'   => 'product_cat',
+                            'hide_empty' => true,
+                            'parent'     => 0,
+                            'exclude'    => $exclude_ids,
+                        ));
 
-                            if (!is_wp_error($l2_categories) && !empty($l2_categories)) {
-                                foreach ($l2_categories as $l2_cat) {
-                                    // Get all Level 3 categories under this Level 2
-                                    $l3_categories = get_terms(array(
-                                        'taxonomy' => 'product_cat',
-                                        'hide_empty' => true,
-                                        'parent' => $l2_cat->term_id,
-                                    ));
-
-                                    if (!is_wp_error($l3_categories) && !empty($l3_categories)) {
-                                        echo '<div class="mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">';
-                                        echo '<p class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-2">' . esc_html($l2_cat->name) . '</p>';
-
-                                        foreach ($l3_categories as $l3_cat) {
-                                            // Check if in URL params OR if it's the current category page (and no other filters active)
-                                            $is_checked = in_array($l3_cat->slug, $current_cats) || ($current_category_id === $l3_cat->term_id && empty($current_cats));
-                                            $term_url = get_term_link($l3_cat->term_id, 'product_cat');
-                                            echo '<label class="flex items-center gap-3 py-1 cursor-pointer group">';
-                                            echo '<input type="checkbox" name="f_cat[]" class="h-4 w-4 rounded border-[#cfdbe7] dark:border-slate-700 text-primary focus:ring-primary" value="' . esc_attr($l3_cat->slug) . '" data-taxonomy-url="' . esc_url($term_url) . '" ' . checked($is_checked, true, false) . ' />';
-                                            echo '<span class="text-sm text-slate-600 dark:text-slate-300 group-hover:text-primary transition-colors ' . ($is_checked ? 'text-primary font-bold' : '') . '">' . esc_html($l3_cat->name) . '</span>';
-                                            echo '</label>';
-                                        }
-                                        echo '</div>';
+                        if (!is_wp_error($categories) && !empty($categories)) {
+                            foreach ($categories as $cat) {
+                                // Checked if explicitly filtered via f_cat or if it matches the current category page (with no overriding f_cat filter)
+                                $is_checked = in_array($cat->slug, $current_cats) || ($current_category_id === $cat->term_id && empty($current_cats));
+                                ?>
+                                <label class="flex items-center gap-3 py-1 cursor-pointer group">
+                                    <input type="checkbox" name="f_cat[]"
+                                        class="h-4 w-4 rounded border-[#cfdbe7] dark:border-slate-700 text-primary focus:ring-primary"
+                                        value="<?php echo esc_attr($cat->slug); ?>" <?php checked($is_checked); ?> />
+                                    <span class="text-sm text-slate-600 dark:text-slate-300 group-hover:text-primary transition-colors <?php echo $is_checked ? 'text-primary font-bold' : ''; ?>">
+                                        <?php echo esc_html($cat->name); ?>
+                                    </span>
+                                    <?php if ($cat->count > 0): ?>
+                                        <span class="text-xs text-slate-400 ml-auto">(<?php echo esc_html($cat->count); ?>)</span>
+                                    <?php endif; ?>
+                                </label>
+                                <?php
+                                // If this category has subcategories, display them indented
+                                $subcategories = get_terms(array(
+                                    'taxonomy'   => 'product_cat',
+                                    'hide_empty' => true,
+                                    'parent'     => $cat->term_id,
+                                    'exclude'    => $exclude_ids,
+                                ));
+                                if (!is_wp_error($subcategories) && !empty($subcategories)) {
+                                    echo '<div class="pl-4 space-y-1 mb-1 border-l-2 border-slate-100 dark:border-slate-800 ml-2">';
+                                    foreach ($subcategories as $subcat) {
+                                        $is_sub_checked = in_array($subcat->slug, $current_cats) || ($current_category_id === $subcat->term_id && empty($current_cats));
+                                        ?>
+                                        <label class="flex items-center gap-2.5 py-0.5 cursor-pointer group">
+                                            <input type="checkbox" name="f_cat[]"
+                                                class="h-3.5 w-3.5 rounded border-[#cfdbe7] dark:border-slate-700 text-primary focus:ring-primary"
+                                                value="<?php echo esc_attr($subcat->slug); ?>" <?php checked($is_sub_checked); ?> />
+                                            <span class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-primary transition-colors <?php echo $is_sub_checked ? 'text-primary font-bold' : ''; ?>">
+                                                <?php echo esc_html($subcat->name); ?>
+                                            </span>
+                                            <?php if ($subcat->count > 0): ?>
+                                                <span class="text-[10px] text-slate-400 ml-auto">(<?php echo esc_html($subcat->count); ?>)</span>
+                                            <?php endif; ?>
+                                        </label>
+                                        <?php
                                     }
+                                    echo '</div>';
                                 }
-                            }
-                        } else {
-                            // Non-taxonomy or fallback: Show root categories
-                            $categories = get_terms(array(
-                                'taxonomy' => 'product_cat',
-                                'hide_empty' => true,
-                                'parent' => 0,
-                            ));
-                            if (!is_wp_error($categories)) {
-                                $categories = array_filter($categories, function ($cat) {
-                                    return $cat->slug !== 'uncategorized';
-                                });
-                                foreach ($categories as $cat) { ?>
-                                    <label class="flex items-center gap-3 py-1 cursor-pointer group">
-                                        <input type="checkbox" name="f_cat[]"
-                                            class="h-4 w-4 rounded border-[#cfdbe7] dark:border-slate-700 text-primary focus:ring-primary"
-                                            value="<?php echo esc_attr($cat->slug); ?>" <?php checked(in_array($cat->slug, $current_cats)); ?> />
-                                        <span
-                                            class="text-sm text-slate-600 dark:text-slate-300 group-hover:text-primary transition-colors <?php echo in_array($cat->slug, $current_cats) ? 'text-primary font-bold' : ''; ?>">
-                                            <?php echo esc_html($cat->name); ?>
-                                        </span>
-                                    </label>
-                                <?php }
                             }
                         }
                         ?>
@@ -279,18 +271,18 @@ $current_max = isset($_GET['f_max_price']) ? floatval(preg_replace('/[^0-9.]/', 
                 </div>
 
                 <!-- Brands -->
-                <div class="filter-section">
-                    <h3 class="text-[#0d141b] dark:text-white text-sm font-bold mb-3">
-                        <?php esc_html_e('Brands', '_wt'); ?>
-                    </h3>
-                    <div class="space-y-1 max-h-48 overflow-y-auto no-scrollbar">
-                        <?php
-                        $brands = get_terms(array(
-                            'taxonomy' => 'product_brand',
-                            'hide_empty' => true,
-                        ));
-                        if (!is_wp_error($brands) && !empty($brands)):
-                            foreach ($brands as $brand): ?>
+                <?php
+                $brands = get_terms(array(
+                    'taxonomy' => 'product_brand',
+                    'hide_empty' => true,
+                ));
+                if (!is_wp_error($brands) && !empty($brands)): ?>
+                    <div class="filter-section">
+                        <h3 class="text-[#0d141b] dark:text-white text-sm font-bold mb-3">
+                            <?php esc_html_e('Brands', '_wt'); ?>
+                        </h3>
+                        <div class="space-y-1 max-h-48 overflow-y-auto no-scrollbar">
+                            <?php foreach ($brands as $brand): ?>
                                 <label class="flex items-center gap-3 py-1 cursor-pointer group">
                                     <input type="checkbox" name="f_brand[]"
                                         class="h-4 w-4 rounded border-[#cfdbe7] dark:border-slate-700 text-primary focus:ring-primary"
@@ -300,12 +292,10 @@ $current_max = isset($_GET['f_max_price']) ? floatval(preg_replace('/[^0-9.]/', 
                                         <?php echo esc_html($brand->name); ?>
                                     </span>
                                 </label>
-                            <?php endforeach;
-                        else: ?>
-                            <p class="text-xs text-slate-400 italic"><?php esc_html_e('No brands found', '_wt'); ?></p>
-                        <?php endif; ?>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
-                </div>
+                <?php endif; ?>
 
                 <!-- Price Range -->
                 <div class="mb-8" id="price-slider-container" data-min-limit="<?php echo esc_attr($shop_min_price); ?>"

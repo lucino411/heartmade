@@ -66,7 +66,21 @@ $show_taxonomy_filters = ($category_level >= 1);
             <div class="mb-10">
                 <h1
                     class="text-3xl md:text-5xl font-extrabold dark:text-white uppercase text-on-surface leading-none letter-spacing-[-0.05em]">
-                    <?php echo esc_html($category_name); ?>
+                    <?php
+                    if (!empty($_GET['f_cat'])) {
+                        $f_cat_slugs = (array) $_GET['f_cat'];
+                        $f_cat_names = array();
+                        foreach ($f_cat_slugs as $slug) {
+                            $term = get_term_by('slug', sanitize_title($slug), 'product_cat');
+                            if ($term) {
+                                $f_cat_names[] = $term->name;
+                            }
+                        }
+                        echo esc_html(!empty($f_cat_names) ? implode(', ', $f_cat_names) : $category_name);
+                    } else {
+                        echo esc_html($category_name);
+                    }
+                    ?>
                 </h1>
                 <?php
                 $category_description = term_description();
