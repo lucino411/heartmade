@@ -624,5 +624,179 @@ function wt_enqueue_reserva_scripts() {
     }
 }
 
+// ==========================================
+// 11. Panel de Administración de WooCommerce
+// ==========================================
+
+/**
+ * Añade la columna "Fecha de Entrega" al listado de pedidos en el admin (Legacy & HPOS)
+ */
+add_filter('manage_edit-shop_order_columns', 'wt_add_order_reserva_column', 20);
+add_filter('manage_woocommerce_page_wc-orders_columns', 'wt_add_order_reserva_column', 20);
+function wt_add_order_reserva_column($columns) {
+    $new_columns = array();
+    foreach ($columns as $key => $column) {
+        $new_columns[$key] = $column;
+        if ('order_status' === $key) {
+            $new_columns['reserva_entrega'] = __('Fecha de Entrega', '_wt');
+        }
+    }
+    if (!isset($new_columns['reserva_entrega'])) {
+        $new_columns['reserva_entrega'] = __('Fecha de Entrega', '_wt');
+    }
+    return $new_columns;
+}
+
+/**
+ * Muestra el contenido de la columna "Fecha de Entrega" en el listado de pedidos
+ */
+add_action('manage_shop_order_posts_custom_column', 'wt_render_order_reserva_column', 20, 2);
+add_action('manage_woocommerce_page_wc-orders_custom_column', 'wt_render_order_reserva_column_hpos', 20, 2);
+
+function wt_render_order_reserva_column($column, $post_id) {
+    if ('reserva_entrega' === $column) {
+        $order = wc_get_order($post_id);
+        if ($order) {
+            wt_display_reserva_column_content($order);
+        }
+    }
+}
+
+function wt_render_order_reserva_column_hpos($column, $order) {
+    if ('reserva_entrega' === $column && $order) {
+        wt_display_reserva_column_content($order);
+    }
+}
+
+function wt_display_reserva_column_content($order) {
+    $is_reserva = $order->get_meta('_is_reserva') === '1';
+    $fecha = $order->get_meta('_fecha_entrega_reserva');
+
+    if ($is_reserva && !empty($fecha)) {
+        echo '<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:6px; font-weight:700; font-size:11px; background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; white-space:nowrap;">';
+        echo '📅 ' . esc_html(wt_format_reserva_date($fecha));
+        echo '</span>';
+    } else {
+        echo '<span style="color:#94a3b8; font-size:11px;">' . esc_html__('Entrega habitual', '_wt') . '</span>';
+    }
+}
+
+/**
+ * Muestra una tarjeta destacada con los detalles de la reserva en el detalle del pedido
+ */
+add_action('woocommerce_admin_order_data_after_order_details', 'wt_render_order_reserva_admin_metabox');
+function wt_render_order_reserva_admin_metabox($order) {
+    if (!$order || $order->get_meta('_is_reserva') !== '1') {
+        return;
+    }
+
+    $fecha = $order->get_meta('_fecha_entrega_reserva');
+    if (empty($fecha)) return;
+
+    $fecha_formateada = wt_format_reserva_date($fecha);
+    $fecha_limite = date_i18n('l, j \d\e F (24 horas antes)', strtotime($fecha . ' -1 day'));
+    ?>
+    <div class="order_data_column" style="width:100%; margin-top:15px; padding:16px 20px; background:#fff1f2; border:2px solid #fda4af; border-radius:10px; clear:both;">
+        <h3 style="margin:0 0 10px 0; color:#9f1239; font-size:14px; font-weight:bold; display:flex; align-items:center; gap:8px;">
+            <span>🎂 PEDIDO EN MODALIDAD RESERVA</span>
+        </h3>
+        <p style="margin:5px 0; font-size:13px; color:#1e293b;">
+            <strong>📅 Fecha de entrega programada:</strong> <?php echo esc_html($fecha_formateada); ?>
+        </p>
+        <p style="margin:5px 0; font-size:13px; color:#1e293b;">
+            <strong>⏰ Fecha límite de pago por Nequi:</strong> <?php echo esc_html($fecha_limite); ?>
+        </p>
+        <p style="margin:10px 0 0 0; font-size:12px; color:#64748b; line-height:1.5;">
+            <em>Instrucción operativa: El cliente debe transferir el valor por Nequi antes de la fecha límite. Al verificar el dinero en la app Nequi, cambie el estado a <strong>"Pago recibido - Horneando"</strong>. Si vencen las 24 horas sin pago, cambie el estado a <strong>"Cancelado"</strong>.</em>
+        </p>
+    </div>
+    <?php
+}
+
+// ==========================================
+// 12. Notificaciones por Correo de la Reserva
+// ==========================================
+
+/**
+ * Inserta los datos clave de la reserva en todos los correos de WooCommerce
+ */
+add_action('woocommerce_email_order_meta', 'wt_add_reserva_info_to_email', 10, 3);
+function wt_add_reserva_info_to_email($order, $sent_to_admin, $plain_text) {
+    if (!$order || $order->get_meta('_is_reserva') !== '1') {
+        return;
+    }
+    $fecha = $order->get_meta('_fecha_entrega_reserva');
+    if (empty($fecha)) return;
+
+    $fecha_formateada = wt_format_reserva_date($fecha);
+    $fecha_limite = date_i18n('l, j \d\e F', strtotime($fecha . ' -1 day'));
+
+    if ($plain_text) {
+        echo "\n" . "========================================\n";
+        echo "DATOS DE TU RESERVA HEARTMADE\n";
+        echo "Fecha de entrega: " . $fecha_formateada . "\n";
+        echo "Fecha límite de pago (24h antes): " . $fecha_limite . "\n";
+        echo "Instrucciones: Recuerda transferir por Nequi antes de la fecha límite y enviar el comprobante a nuestro WhatsApp para iniciar el horneado de tu pedido fresco.\n";
+        echo "========================================\n\n";
+    } else {
+        ?>
+        <div style="margin: 24px 0; padding: 20px; background-color: #fef2f2; border: 2px solid #fecaca; border-radius: 12px; font-family: 'Helvetica Neue', Helvetica, Roboto, Arial, sans-serif;">
+            <h3 style="margin: 0 0 10px 0; color: #b91c1c; font-size: 16px; font-weight: bold;">
+                📅 ¡Tu reserva está apartada!
+            </h3>
+            <p style="margin: 5px 0; font-size: 14px; color: #1f2937;">
+                <strong>Fecha de entrega programada:</strong> <?php echo esc_html($fecha_formateada); ?>
+            </p>
+            <p style="margin: 5px 0; font-size: 14px; color: #1f2937;">
+                <strong>Fecha límite de pago (24 horas antes):</strong> <?php echo esc_html($fecha_limite); ?>
+            </p>
+            <p style="margin: 12px 0 0 0; font-size: 12px; color: #4b5563; line-height: 1.5;">
+                <em>No realizaste ningún pago al reservar. Recuerda transferir el total al Nequi de Heartmade a más tardar el <?php echo esc_html($fecha_limite); ?> y enviar el comprobante a nuestro WhatsApp para que Eliana y su equipo inicien el horneado.</em>
+            </p>
+        </div>
+        <?php
+    }
+}
+
+/**
+ * Dispara el correo de confirmación al cliente cuando el pedido se crea como wc-reserva
+ */
+add_action('woocommerce_order_status_reserva', 'wt_trigger_reserva_customer_notification', 10, 2);
+function wt_trigger_reserva_customer_notification($order_id, $order) {
+    if (!$order_id) return;
+    $mailer = WC()->mailer();
+    if ($mailer) {
+        $notification = $mailer->get_emails()['WC_Email_Customer_On_Hold_Order'] ?? null;
+        if ($notification) {
+            $notification->trigger($order_id);
+        }
+    }
+}
+
+/**
+ * Personaliza el asunto y encabezado del correo para reservas
+ */
+add_filter('woocommerce_email_subject_customer_on_hold_order', 'wt_reserva_email_subject_filter', 20, 2);
+function wt_reserva_email_subject_filter($subject, $order) {
+    if ($order && $order->get_meta('_is_reserva') === '1') {
+        $fecha = $order->get_meta('_fecha_entrega_reserva');
+        return sprintf(
+            __('¡Tu reserva en %s para el %s ha sido confirmada! 🎂', '_wt'),
+            get_bloginfo('name'),
+            $fecha ? date_i18n('j M', strtotime($fecha)) : ''
+        );
+    }
+    return $subject;
+}
+
+add_filter('woocommerce_email_heading_customer_on_hold_order', 'wt_reserva_email_heading_filter', 20, 2);
+function wt_reserva_email_heading_filter($heading, $order) {
+    if ($order && $order->get_meta('_is_reserva') === '1') {
+        return __('¡Tu reserva ha sido apartada con éxito!', '_wt');
+    }
+    return $heading;
+}
+
+
 
 
