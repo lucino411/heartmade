@@ -34,7 +34,7 @@
 
         function startClose() {
             cancelClose();
-            closeTimeout = setTimeout(closeAll, 250);
+            closeTimeout = setTimeout(closeAll, 300);
         }
 
         function showMegaMenu(menuId) {

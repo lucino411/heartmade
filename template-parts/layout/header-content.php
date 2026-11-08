@@ -90,7 +90,7 @@ if (class_exists('WooCommerce')) {
 	</div>
 </div>
 
-<header class="bg-surface shadow-[0_8px_30px_rgba(74,74,74,0.08)] relative lg:sticky lg:top-0 z-50 transition-all duration-300">
+<header class="bg-surface shadow-[0_8px_30px_rgba(74,74,74,0.08)] relative lg:sticky lg:top-0 z-[100] transition-all duration-300">
 	<div class="flex flex-col w-full max-w-container-max mx-auto px-4 lg:px-margin-desktop py-2 lg:py-4">
 		<!-- Top Zone: Logo, Search, Actions -->
 		<div class="flex items-center justify-between w-full lg:pb-4">

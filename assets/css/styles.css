@@ -3769,7 +3769,7 @@ input:where([type='file']):focus {
 
 header {
   position: sticky;
-  z-index: 100;
+  z-index: 100 !important;
   background-color: white;
 }
 
@@ -3808,7 +3808,7 @@ header {
 }
 
 .mega-menu-content {
-  display: none;
+  display: block !important;
   position: absolute;
   top: calc(100% + 18px);
   left: 0;
@@ -3821,6 +3821,13 @@ header {
   box-shadow: 0 25px 60px -15px rgba(74, 74, 74, 0.22);
   z-index: 150;
   border-radius: 1.5rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #mega-menu-overlay {
@@ -3840,8 +3847,10 @@ a[href*="wa.me"] {
 }
 
 .mega-menu-content.show {
-  display: block !important;
-  animation: megamenu-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 
 .megamenu-panel-enter {
