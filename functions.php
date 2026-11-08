@@ -257,6 +257,7 @@ add_filter('woocommerce_reviews_title', '__return_false');
 
 /**
  * Format product dimensions with descriptive labels (Largo, Ancho, Alto)
+ * Data in bold, 'x' separator without bold.
  */
 add_filter('woocommerce_format_dimensions', '_wt_format_dimensions_with_labels', 10, 2);
 function _wt_format_dimensions_with_labels($dimension_string, $dimensions)
@@ -269,16 +270,16 @@ function _wt_format_dimensions_with_labels($dimension_string, $dimensions)
     $parts = array();
 
     if (!empty($dimensions['length'])) {
-        $parts[] = __('Largo', '_wt') . ': ' . wc_format_localized_decimal($dimensions['length']) . ' ' . $unit;
+        $parts[] = '<strong>' . esc_html__('Largo', '_wt') . ': ' . wc_format_localized_decimal($dimensions['length']) . ' ' . $unit . '</strong>';
     }
     if (!empty($dimensions['width'])) {
-        $parts[] = __('Ancho', '_wt') . ': ' . wc_format_localized_decimal($dimensions['width']) . ' ' . $unit;
+        $parts[] = '<strong>' . esc_html__('Ancho', '_wt') . ': ' . wc_format_localized_decimal($dimensions['width']) . ' ' . $unit . '</strong>';
     }
     if (!empty($dimensions['height'])) {
-        $parts[] = __('Alto', '_wt') . ': ' . wc_format_localized_decimal($dimensions['height']) . ' ' . $unit;
+        $parts[] = '<strong>' . esc_html__('Alto', '_wt') . ': ' . wc_format_localized_decimal($dimensions['height']) . ' ' . $unit . '</strong>';
     }
 
-    return !empty($parts) ? implode(' &times; ', $parts) : $dimension_string;
+    return !empty($parts) ? implode(' <span class="font-normal text-slate-400 dark:text-slate-500">&times;</span> ', $parts) : $dimension_string;
 }
 
 /**
