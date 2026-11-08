@@ -137,6 +137,200 @@ document.addEventListener('DOMContentLoaded', function () {
             return validValues;
         }
 
+        function getAttributeKeys() {
+            const selects = form.querySelectorAll('select.wc-variation-select');
+            const keys = [];
+            selects.forEach(s => {
+                const name = s.getAttribute('name');
+                if (name && !keys.includes(name)) keys.push(name);
+            });
+            return keys;
+        }
+
+        function syncAttributeUI(attributeName, value) {
+            let selectName = attributeName;
+            if (!selectName.startsWith('attribute_')) {
+                selectName = 'attribute_' + selectName;
+            }
+            const cleanAttr = selectName.replace(/^attribute_/, '');
+
+            // 1. Update <select>
+            const select = form.querySelector('select[name="' + selectName + '"]');
+            if (select) {
+                select.value = value;
+            }
+
+            // 2. Update .generic-option buttons
+            const genericContainer = form.querySelector('.generic-attribute-container[data-attribute="' + cleanAttr + '"]');
+            if (genericContainer) {
+                const labelElem = genericContainer.querySelector('.generic-selected-label');
+                genericContainer.querySelectorAll('.generic-option').forEach(btn => {
+                    const btnVal = btn.getAttribute('data-value');
+                    if (compareValues(btnVal, value)) {
+                        btn.classList.remove('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
+                        btn.classList.add('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
+                        if (labelElem) labelElem.textContent = btn.getAttribute('data-value-label') || btnVal;
+                    } else {
+                        btn.classList.remove('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
+                        btn.classList.add('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
+                    }
+                });
+            }
+
+            // 3. Update .size-option buttons
+            const sizeButtons = form.querySelectorAll('.size-option[data-attribute="' + cleanAttr + '"], .size-option[data-attribute="pa_' + cleanAttr + '"]');
+            if (sizeButtons.length > 0) {
+                const sizeLabel = form.querySelector('.size-selected-label');
+                sizeButtons.forEach(btn => {
+                    const btnVal = btn.getAttribute('data-value');
+                    if (compareValues(btnVal, value)) {
+                        btn.classList.remove('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
+                        btn.classList.add('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
+                        if (sizeLabel) sizeLabel.textContent = btn.getAttribute('data-value-label') || btnVal;
+                    } else {
+                        btn.classList.remove('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
+                        btn.classList.add('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
+                    }
+                });
+            }
+
+            // 4. Update .color-option buttons
+            const colorButtons = form.querySelectorAll('.color-option[data-attribute="' + cleanAttr + '"], .color-option[data-attribute="pa_' + cleanAttr + '"]');
+            if (colorButtons.length > 0) {
+                const colorLabel = form.querySelector('.color-selected-label');
+                colorButtons.forEach(btn => {
+                    const btnVal = btn.getAttribute('data-value');
+                    if (compareValues(btnVal, value)) {
+                        btn.classList.remove('ring-transparent');
+                        btn.classList.add('ring-primary');
+                        if (colorLabel) colorLabel.textContent = btn.getAttribute('data-value-label') || btnVal;
+                    } else {
+                        btn.classList.remove('ring-primary');
+                        btn.classList.add('ring-transparent');
+                    }
+                });
+            }
+
+            // 5. Update .finish-option buttons
+            const finishButtons = form.querySelectorAll('.finish-option[data-attribute="' + cleanAttr + '"], .finish-option[data-attribute="pa_' + cleanAttr + '"]');
+            if (finishButtons.length > 0) {
+                finishButtons.forEach(btn => {
+                    const btnVal = btn.getAttribute('data-value');
+                    if (compareValues(btnVal, value)) {
+                        btn.classList.remove('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
+                        btn.classList.add('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
+                    } else {
+                        btn.classList.remove('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
+                        btn.classList.add('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
+                    }
+                });
+            }
+        }
+
+        function applyVariation(variation) {
+            if (!variation || !variation.attributes) return;
+
+            const attrs = variation.attributes;
+            for (const key in attrs) {
+                const val = attrs[key];
+                if (val !== undefined && val !== null && val !== '') {
+                    syncAttributeUI(key, val);
+                }
+            }
+
+            if (typeof jQuery !== 'undefined') {
+                jQuery(form).find('select.wc-variation-select').trigger('change');
+            } else {
+                form.querySelectorAll('select.wc-variation-select').forEach(s => {
+                    s.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+            }
+
+            setTimeout(function () {
+                updateMainImageFromVariation();
+                updatePriceFromVariation();
+                updateDescriptionFromVariation(variation);
+                updateOptionStates();
+            }, 80);
+        }
+
+        function onOptionClicked(attributeName, value) {
+            let selectName = attributeName;
+            if (!selectName.startsWith('attribute_')) {
+                selectName = 'attribute_' + selectName;
+            }
+
+            const attrKeys = getAttributeKeys();
+            const isPrimary = (attrKeys.length > 0 && attrKeys[0] === selectName);
+
+            let targetVariation = null;
+
+            if (isPrimary) {
+                // Primary attribute (e.g. Porciones): always pick the FIRST variation that has this option
+                for (let i = 0; i < variationsImageMap.length; i++) {
+                    const v = variationsImageMap[i];
+                    const vAttrs = v.attributes || {};
+                    if (vAttrs.hasOwnProperty(selectName) && compareValues(vAttrs[selectName], value)) {
+                        targetVariation = v;
+                        break;
+                    }
+                }
+            } else {
+                // Subvariation (e.g. Diabetico):
+                // 1. Check if current selections match with this subvariation
+                const current = getCurrentSelections();
+                current[selectName] = value;
+
+                for (let i = 0; i < variationsImageMap.length; i++) {
+                    const v = variationsImageMap[i];
+                    const vAttrs = v.attributes || {};
+                    let match = true;
+                    for (const k in current) {
+                        if (vAttrs.hasOwnProperty(k)) {
+                            if (!compareValues(current[k], vAttrs[k])) {
+                                match = false;
+                                break;
+                            }
+                        } else {
+                            match = false;
+                            break;
+                        }
+                    }
+                    if (match) {
+                        targetVariation = v;
+                        break;
+                    }
+                }
+
+                // 2. If no match with current primary, switch to the first variation that has this subvariation
+                if (!targetVariation) {
+                    for (let i = 0; i < variationsImageMap.length; i++) {
+                        const v = variationsImageMap[i];
+                        const vAttrs = v.attributes || {};
+                        if (vAttrs.hasOwnProperty(selectName) && compareValues(vAttrs[selectName], value)) {
+                            targetVariation = v;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (targetVariation) {
+                applyVariation(targetVariation);
+            } else {
+                syncAttributeUI(selectName, value);
+                if (typeof jQuery !== 'undefined') {
+                    jQuery(form).find('select[name="' + selectName + '"]').trigger('change');
+                }
+                setTimeout(function () {
+                    updateMainImageFromVariation();
+                    updatePriceFromVariation();
+                    updateDescriptionFromVariation();
+                    updateOptionStates();
+                }, 80);
+            }
+        }
+
         function updateOptionStates() {
             const colorOptions = document.querySelectorAll('.color-option');
             if (colorOptions.length > 0) {
@@ -147,9 +341,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 colorOptions.forEach(opt => {
                     const optValue = normalizeForComparison(opt.getAttribute('data-value'));
                     const isValid = validColors.has(optValue) || validColors.size === 0;
-                    opt.disabled = !isValid;
-                    opt.style.opacity = isValid ? '1' : '0.5';
-                    opt.style.cursor = isValid ? 'pointer' : 'not-allowed';
+                    opt.style.opacity = isValid ? '1' : '0.4';
+                    opt.style.cursor = 'pointer';
                 });
             }
 
@@ -162,9 +355,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 sizeOptions.forEach(opt => {
                     const optValue = normalizeForComparison(opt.getAttribute('data-value'));
                     const isValid = validSizes.has(optValue) || validSizes.size === 0;
-                    opt.disabled = !isValid;
-                    opt.style.opacity = isValid ? '1' : '0.5';
-                    opt.style.cursor = isValid ? 'pointer' : 'not-allowed';
+                    opt.style.opacity = isValid ? '1' : '0.4';
+                    opt.style.cursor = 'pointer';
                 });
             }
 
@@ -178,9 +370,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 options.forEach(opt => {
                     const optValue = normalizeForComparison(opt.getAttribute('data-value'));
                     const isValid = validValues.has(optValue) || validValues.size === 0;
-                    opt.disabled = !isValid;
-                    opt.style.opacity = isValid ? '1' : '0.5';
-                    opt.style.cursor = isValid ? 'pointer' : 'not-allowed';
+                    opt.style.opacity = isValid ? '1' : '0.4';
+                    opt.style.cursor = 'pointer';
                 });
             });
         }
@@ -203,94 +394,33 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         function setAttributeSelect(attributeName, value) {
-            let selectName = attributeName;
-            if (!selectName.startsWith('attribute_')) {
-                selectName = 'attribute_' + selectName;
-            }
-            const select = form.querySelector('select[name="' + selectName + '"]');
-            if (select && value) {
-                const optionExists = Array.from(select.options).some(opt => opt.value === value);
-                if (!optionExists) {
-                    console.warn('Value "' + value + '" not found in select "' + selectName + '".');
-                }
-                select.value = value;
-
-                if (typeof jQuery !== 'undefined') {
-                    jQuery(select).trigger('change');
-                } else {
-                    select.dispatchEvent(new Event('change', { bubbles: true }));
-                    select.dispatchEvent(new Event('input', { bubbles: true }));
-                }
-            }
-            setTimeout(function () {
-                updateMainImageFromVariation();
-                updatePriceFromVariation();
-                updateDescriptionFromVariation();
-            }, 200);
+            onOptionClicked(attributeName, value);
         }
 
         const sizeOptions = document.querySelectorAll('.size-option');
-        const sizeLabel = document.querySelector('.size-selected-label');
         sizeOptions.forEach(option => {
             option.addEventListener('click', function () {
-                if (this.disabled) return;
                 const attr = this.getAttribute('data-attribute');
                 const val = this.getAttribute('data-value');
-                const label = this.getAttribute('data-value-label') || val;
-                sizeOptions.forEach(opt => {
-                    opt.classList.remove('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
-                    opt.classList.add('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
-                });
-                this.classList.remove('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
-                this.classList.add('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
-                if (sizeLabel) sizeLabel.textContent = label;
-                setAttributeSelect(attr, val);
-                setTimeout(updateOptionStates, 250);
+                onOptionClicked(attr, val);
             });
         });
 
         const colorOptions = document.querySelectorAll('.color-option');
-        const colorLabel = document.querySelector('.color-selected-label');
         colorOptions.forEach(option => {
             option.addEventListener('click', function () {
-                if (this.disabled) return;
                 const attr = this.getAttribute('data-attribute');
                 const val = this.getAttribute('data-value');
-                const label = this.getAttribute('data-value-label') || val;
-                colorOptions.forEach(opt => {
-                    opt.classList.remove('ring-primary');
-                    opt.classList.add('ring-transparent');
-                });
-                this.classList.remove('ring-transparent');
-                this.classList.add('ring-primary');
-                if (colorLabel) colorLabel.textContent = label;
-                setAttributeSelect(attr, val);
-                setTimeout(updateOptionStates, 250);
+                onOptionClicked(attr, val);
             });
         });
 
         const genericOptions = document.querySelectorAll('.generic-option');
         genericOptions.forEach(option => {
             option.addEventListener('click', function () {
-                if (this.disabled) return;
-                const container = this.closest('.generic-attribute-container');
-                const labelElement = container.querySelector('.generic-selected-label');
                 const attr = this.getAttribute('data-attribute');
                 const val = this.getAttribute('data-value');
-                const label = this.getAttribute('data-value-label') || val;
-                
-                container.querySelectorAll('.generic-option').forEach(opt => {
-                    opt.classList.remove('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
-                    opt.classList.add('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
-                });
-                
-                this.classList.remove('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
-                this.classList.add('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
-                
-                if (labelElement) labelElement.textContent = label;
-                
-                setAttributeSelect(attr, val);
-                setTimeout(updateOptionStates, 250);
+                onOptionClicked(attr, val);
             });
         });
 
@@ -299,13 +429,7 @@ document.addEventListener('DOMContentLoaded', function () {
             option.addEventListener('click', function () {
                 const attr = this.getAttribute('data-attribute');
                 const val = this.getAttribute('data-value');
-                finishOptions.forEach(opt => {
-                    opt.classList.remove('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
-                    opt.classList.add('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
-                });
-                this.classList.remove('border-slate-200', 'dark:border-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
-                this.classList.add('border-primary', 'bg-primary/5', 'text-primary', 'font-bold');
-                setAttributeSelect(attr, val);
+                onOptionClicked(attr, val);
             });
         });
 
@@ -399,31 +523,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
         setTimeout(function () {
             const currentSelections = getCurrentSelections();
-            if (variationsImageMap.length > 0 && Object.keys(currentSelections).length === 0) {
-                const firstColorBtn = form.querySelector('.color-option');
-                const firstSizeBtn = form.querySelector('.size-option');
+            const attrKeys = getAttributeKeys();
+            const allSelected = attrKeys.length > 0 && attrKeys.every(k => currentSelections[k]);
 
-                if (firstColorBtn && !firstColorBtn.disabled) {
-                    const attr = firstColorBtn.getAttribute('data-attribute');
-                    const val = firstColorBtn.getAttribute('data-value');
-                    if (attr && val) {
-                        setAttributeSelect(attr, val);
-                    }
-                }
-                else if (firstSizeBtn && !firstSizeBtn.disabled) {
-                    const attr = firstSizeBtn.getAttribute('data-attribute');
-                    const val = firstSizeBtn.getAttribute('data-value');
-                    if (attr && val) {
-                        setAttributeSelect(attr, val);
-                    }
-                }
+            if (variationsImageMap.length > 0 && !allSelected) {
+                applyVariation(variationsImageMap[0]);
             } else if (Object.keys(currentSelections).length > 0) {
                 updateMainImageFromVariation();
+                updatePriceFromVariation();
                 updateDescriptionFromVariation();
+                updateOptionStates();
+            } else {
+                updateDescriptionFromVariation();
+                updateOptionStates();
             }
-            updateDescriptionFromVariation();
-            updateOptionStates();
-        }, 200);
+        }, 150);
     }
 
     thumbs.forEach(thumb => {
