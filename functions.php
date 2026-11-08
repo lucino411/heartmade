@@ -256,6 +256,32 @@ add_filter('woocommerce_product_description_heading', '__return_false');
 add_filter('woocommerce_reviews_title', '__return_false');
 
 /**
+ * Format product dimensions with descriptive labels (Largo, Ancho, Alto)
+ */
+add_filter('woocommerce_format_dimensions', '_wt_format_dimensions_with_labels', 10, 2);
+function _wt_format_dimensions_with_labels($dimension_string, $dimensions)
+{
+    if (empty($dimensions) || !is_array($dimensions)) {
+        return $dimension_string;
+    }
+
+    $unit = get_option('woocommerce_dimension_unit', 'cm');
+    $parts = array();
+
+    if (!empty($dimensions['length'])) {
+        $parts[] = __('Largo', '_wt') . ': ' . wc_format_localized_decimal($dimensions['length']) . ' ' . $unit;
+    }
+    if (!empty($dimensions['width'])) {
+        $parts[] = __('Ancho', '_wt') . ': ' . wc_format_localized_decimal($dimensions['width']) . ' ' . $unit;
+    }
+    if (!empty($dimensions['height'])) {
+        $parts[] = __('Alto', '_wt') . ': ' . wc_format_localized_decimal($dimensions['height']) . ' ' . $unit;
+    }
+
+    return !empty($parts) ? implode(' &times; ', $parts) : $dimension_string;
+}
+
+/**
  * Custom reviews template for single product page
  * Replaces WooCommerce default reviews with custom styled template
  */
