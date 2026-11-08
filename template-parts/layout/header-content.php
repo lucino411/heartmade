@@ -187,7 +187,7 @@ if (class_exists('WooCommerce')) {
 	</div>
 </header>
 
-<div id="mega-menu-overlay" class="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[40] transition-opacity duration-300 opacity-0 pointer-events-none"></div>
+<div id="mega-menu-overlay" class="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[90] transition-opacity duration-300 opacity-0 pointer-events-none"></div>
 
 <?php /* Estilos movidos a assets/css/styles.css */ ?>
 

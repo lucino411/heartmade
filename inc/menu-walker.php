@@ -251,8 +251,8 @@ class Minimal_Menu_Walker extends Walker_Nav_Menu
                         $output .= '<span class="text-[11px] font-black uppercase tracking-[0.2em] text-primary">' . esc_html($cdata['name']) . '</span>';
                         $output .= '</div>';
                         $output .= '<a href="' . esc_url($cdata['url']) . '" class="text-[11px] font-bold text-primary hover:underline transition-colors flex items-center gap-1">';
-                        $output .= '<span>' . esc_html__('Ver todos', '_wt') . '</span>';
-                        $output .= wt_get_icon('arrow_forward', 'text-[10px]');
+                        // $output .= '<span>' . esc_html__('Ver todos', '_wt') . '</span>';
+                        // $output .= wt_get_icon('arrow_forward', 'text-[10px]');
                         $output .= '</a>';
                         $output .= '</div>';
 
@@ -327,8 +327,8 @@ class Minimal_Menu_Walker extends Walker_Nav_Menu
                 $output .= wt_get_icon('favorite', 'text-lg');
                 $output .= '</div>';
                 $output .= '<div>';
-                $output .= '<p class="text-xs font-bold text-on-surface dark:text-white">' . esc_html__('¿Deseas una torta personalizada o para un evento especial?', '_wt') . '</p>';
-                $output .= '<p class="text-[11px] text-secondary dark:text-slate-400 mt-0.5">' . esc_html__('Diseñamos recetas artesanales exclusivas con amor por cada detalle para tu celebración.', '_wt') . '</p>';
+                $output .= '<p class="text-xs font-bold text-on-surface dark:text-white px-4">' . esc_html__('¿Deseas una torta personalizada o para un evento especial?', '_wt') . '</p>';
+                $output .= '<p class="text-[11px] text-secondary dark:text-slate-400 mt-0.5 px-4">' . esc_html__('Diseñamos recetas artesanales exclusivas con amor por cada detalle para tu celebración.', '_wt') . '</p>';
                 $output .= '</div>';
                 $output .= '</div>';
                 $output .= '<a href="' . esc_url($wa_url) . '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-container text-white rounded-full text-xs font-bold shadow-sm hover:shadow transition-all whitespace-nowrap">';

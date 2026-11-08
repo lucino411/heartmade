@@ -3823,6 +3823,18 @@ header {
   border-radius: 1.5rem;
 }
 
+#mega-menu-overlay {
+  z-index: 90 !important;
+}
+
+a[href*="wa.me"] {
+  z-index: 100 !important;
+}
+
+.z-\[100\] {
+  z-index: 100;
+}
+
 .dark .mega-menu-content {
   background: #0f172a;
 }
