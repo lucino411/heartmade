@@ -24,17 +24,58 @@ $order = !empty($order) ? $order : false;
         ?>
 
         <!-- Success Message -->
-        <div class="text-center mb-12">
-            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 text-primary mb-6">
-                <?php echo wt_get_icon('check_circle', '!text-5xl'); ?>
+        <?php
+        $is_reserva = $order->get_meta('_is_reserva') === '1';
+        $fecha_reserva = $order->get_meta('_fecha_entrega_reserva');
+
+        if ($is_reserva && !empty($fecha_reserva)):
+            $fecha_pago_limite = date_i18n('l, j \d\e F', strtotime($fecha_reserva . ' -1 day'));
+        ?>
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 text-primary mb-6">
+                    <?php echo wt_get_icon('calendar_month', '!text-5xl'); ?>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-primary text-white mb-3">
+                    <?php esc_html_e('¡Reserva confirmada con éxito!', '_wt'); ?>
+                </div>
+                <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
+                    <?php esc_html_e('Tu cupo de horneado ha sido apartado', '_wt'); ?>
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 max-w-lg mx-auto text-sm">
+                    <?php printf(esc_html__('Hemos programado tu pedido para entrega el %s.', '_wt'), '<strong>' . esc_html(function_exists('wt_format_reserva_date') ? wt_format_reserva_date($fecha_reserva) : $fecha_reserva) . '</strong>'); ?>
+                </p>
             </div>
-            <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
-                <?php esc_html_e('Gracias. Tu pedido ha sido recibido.', 'woocommerce'); ?>
-            </h2>
-            <p class="text-slate-500 dark:text-slate-400">
-                <?php esc_html_e('Te hemos enviado un correo electrónico con los detalles de tu compra.', 'woocommerce'); ?>
-            </p>
-        </div>
+
+            <!-- Tarjeta instructiva de Nequi 24h antes -->
+            <div class="mb-10 p-6 bg-surface-container-low dark:bg-slate-800/60 border border-outline-variant/30 rounded-2xl">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center text-xl flex-shrink-0">
+                        <?php echo wt_get_icon('payments', 'text-xl'); ?>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-base text-on-surface"><?php esc_html_e('¿Cuándo y cómo debes pagar?', '_wt'); ?></h4>
+                        <p class="text-xs text-secondary mt-1 leading-relaxed">
+                            <?php printf(
+                                esc_html__('No realizaste ningún pago hoy. Recuerda transferir el total de tu pedido al número Nequi de Heartmade a más tardar el %s (24 horas antes de la entrega) y enviar el comprobante a nuestro WhatsApp para iniciar el horneado de tu pedido fresco.', '_wt'),
+                                '<strong>' . esc_html($fecha_pago_limite) . '</strong>'
+                            ); ?>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        <?php else: ?>
+            <div class="text-center mb-12">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 text-primary mb-6">
+                    <?php echo wt_get_icon('check_circle', '!text-5xl'); ?>
+                </div>
+                <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
+                    <?php esc_html_e('Gracias. Tu pedido ha sido recibido.', 'woocommerce'); ?>
+                </h2>
+                <p class="text-slate-500 dark:text-slate-400">
+                    <?php esc_html_e('Te hemos enviado un correo electrónico con los detalles de tu compra.', 'woocommerce'); ?>
+                </p>
+            </div>
+        <?php endif; ?>
 
         <!-- Payment Instructions (BACS, etc.) -->
         <?php 
@@ -52,7 +93,7 @@ $order = !empty($order) ? $order : false;
         ?>
 
         <!-- Order Quick Info Grid -->
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-6 mb-12 border-y border-slate-200 dark:border-slate-800 py-8">
+        <div class="grid grid-cols-2 <?php echo ($is_reserva && !empty($fecha_reserva)) ? 'md:grid-cols-4' : 'md:grid-cols-3'; ?> gap-6 mb-12 border-y border-slate-200 dark:border-slate-800 py-8">
 
             <!-- Número de pedido -->
             <div class="flex flex-col gap-1">
@@ -67,12 +108,24 @@ $order = !empty($order) ? $order : false;
             <!-- Fecha (con borde izquierdo) -->
             <div class="flex flex-col gap-1 border-l border-slate-200 dark:border-slate-800 pl-6 md:pl-4">
                 <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                    <?php esc_html_e('Fecha', 'woocommerce'); ?>
+                    <?php esc_html_e('Fecha de orden', '_wt'); ?>
                 </span>
                 <span class="font-bold text-slate-900 dark:text-white">
                     <?php echo date_i18n('F j, Y', $order->get_date_created()->getTimestamp()); ?>
                 </span>
             </div>
+
+            <?php if ($is_reserva && !empty($fecha_reserva)): ?>
+            <!-- Fecha de entrega de reserva -->
+            <div class="flex flex-col gap-1 border-l border-slate-200 dark:border-slate-800 pl-6 md:pl-4">
+                <span class="text-xs uppercase tracking-wider text-primary font-bold">
+                    <?php esc_html_e('Fecha de entrega', '_wt'); ?>
+                </span>
+                <span class="font-bold text-primary">
+                    <?php echo esc_html(function_exists('wt_format_reserva_date') ? wt_format_reserva_date($fecha_reserva) : $fecha_reserva); ?>
+                </span>
+            </div>
+            <?php endif; ?>
 
             <!-- Email (con borde izquierdo, oculto en móvil) -->
             <div class="flex flex-col gap-1 border-l border-slate-200 dark:border-slate-800 pl-6 md:pl-4 hidden md:flex">

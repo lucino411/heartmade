@@ -450,6 +450,164 @@ function wt_mark_order_as_reserva_if_applicable($order, $data) {
 /**
  * Inyecta variables JS para el frontend en páginas de producto
  */
+// ==========================================
+// 10. Helpers y Vistas de Carrito / Checkout
+// ==========================================
+
+/**
+ * Verifica si el carrito actual contiene un producto en reserva y devuelve su fecha
+ *
+ * @return string|false Fecha YYYY-MM-DD o false
+ */
+function wt_cart_has_reserva() {
+    if (!did_action('woocommerce_load_cart_from_session') && !did_action('woocommerce_cart_loaded_from_session')) {
+        if (!function_exists('WC') || !WC()->cart) {
+            return false;
+        }
+    }
+    if (function_exists('WC') && WC()->cart) {
+        foreach (WC()->cart->get_cart() as $cart_item) {
+            if (!empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva'])) {
+                return $cart_item['fecha_entrega_reserva'];
+            }
+        }
+    }
+    return false;
+}
+
+/**
+ * Renderiza el banner informativo de Reserva en la página del Carrito
+ */
+add_action('woocommerce_before_cart', 'wt_render_cart_reserva_banner', 5);
+function wt_render_cart_reserva_banner() {
+    $fecha_reserva = wt_cart_has_reserva();
+    if (!$fecha_reserva) {
+        return;
+    }
+    ?>
+    <div class="mb-8 p-5 sm:p-6 bg-primary/[0.07] dark:bg-primary/20 border-2 border-primary/40 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center text-2xl flex-shrink-0 shadow-md">
+                <?php echo wt_get_icon('calendar_month', 'text-2xl'); ?>
+            </div>
+            <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary text-white mb-1.5">
+                    <span><?php esc_html_e('Modalidad: Pedido en Reserva', '_wt'); ?></span>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-on-surface">
+                    <?php printf(esc_html__('Fecha de entrega programada: %s', '_wt'), wt_format_reserva_date($fecha_reserva)); ?>
+                </h3>
+                <p class="text-xs text-secondary mt-1 max-w-xl">
+                    <?php esc_html_e('No debes pagar nada en este momento. Tu cupo de horneado en cocina está apartado. El valor total se cancela por Nequi 24 horas antes de la entrega para hornear tu pedido fresco.', '_wt'); ?>
+                </p>
+            </div>
+        </div>
+        <div class="flex-shrink-0">
+            <a href="<?php echo esc_url(wc_get_checkout_url()); ?>" class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary-container transition-all shadow-sm">
+                <span><?php esc_html_e('Finalizar Reserva', '_wt'); ?></span>
+                <?php echo wt_get_icon('arrow_forward', 'text-xs'); ?>
+            </a>
+        </div>
+    </div>
+    <?php
+}
+
+/**
+ * Renderiza el banner informativo de Reserva en el Checkout
+ */
+add_action('woocommerce_before_checkout_form', 'wt_render_checkout_reserva_banner', 5);
+function wt_render_checkout_reserva_banner() {
+    $fecha_reserva = wt_cart_has_reserva();
+    if (!$fecha_reserva) {
+        return;
+    }
+    ?>
+    <div class="mb-8 p-5 sm:p-6 bg-primary/[0.07] dark:bg-primary/20 border-2 border-primary/40 rounded-2xl flex items-start gap-4">
+        <div class="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center text-2xl flex-shrink-0 shadow-md">
+            <?php echo wt_get_icon('calendar_month', 'text-2xl'); ?>
+        </div>
+        <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary text-white mb-1.5">
+                <span><?php esc_html_e('Finalizando Pedido en Reserva', '_wt'); ?></span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-on-surface">
+                <?php printf(esc_html__('Fecha de entrega de tu pedido: %s', '_wt'), wt_format_reserva_date($fecha_reserva)); ?>
+            </h3>
+            <p class="text-xs text-secondary mt-1 max-w-2xl leading-relaxed">
+                <?php esc_html_e('Tu reserva aparta el cupo de horneado en nuestra cocina. Te enviaremos un correo con el recordatorio y datos de Nequi para realizar el pago 24 horas antes de la entrega.', '_wt'); ?>
+            </p>
+        </div>
+    </div>
+    <?php
+}
+
+/**
+ * Validación estricta al procesar el Checkout:
+ * Si es una reserva, comprueba que el cliente no tenga ya una reserva activa.
+ */
+add_action('woocommerce_checkout_process', 'wt_validate_customer_single_reserva_at_checkout');
+function wt_validate_customer_single_reserva_at_checkout() {
+    $fecha_reserva = wt_cart_has_reserva();
+    if (!$fecha_reserva) {
+        return; // Es compra normal, no aplica restricción
+    }
+
+    $billing_email = isset($_POST['billing_email']) ? sanitize_email(wp_unslash($_POST['billing_email'])) : '';
+    $user_id = get_current_user_id();
+
+    $identifier = $user_id ? $user_id : $billing_email;
+    if (!empty($identifier)) {
+        $check = wt_customer_has_active_reserva($identifier);
+        if ($check['has_active']) {
+            wc_add_notice(
+                sprintf(
+                    __('No se puede completar la reserva: Ya cuentas con una reserva activa programada para el %s. Recuerda que la tienda permite máximo 1 reserva activa por cliente. Si deseas pedidos adicionales, por favor contáctanos por WhatsApp.', '_wt'),
+                    wt_format_reserva_date($check['fecha_entrega'])
+                ),
+                'error'
+            );
+        }
+    }
+}
+
+/**
+ * Personaliza el título del botón de orden en el checkout para reservas
+ */
+add_filter('woocommerce_order_button_text', 'wt_custom_reserva_order_button_text', 20);
+function wt_custom_reserva_order_button_text($text) {
+    if (wt_cart_has_reserva()) {
+        return __('CONFIRMAR RESERVA', '_wt');
+    }
+    return $text;
+}
+
+/**
+ * Personaliza los textos del método de pago para pedidos en reserva
+ */
+add_filter('woocommerce_gateway_title', 'wt_custom_reserva_gateway_title', 20, 2);
+function wt_custom_reserva_gateway_title($title, $gateway_id) {
+    if (wt_cart_has_reserva()) {
+        if ($gateway_id === 'bacs' || $gateway_id === 'cod' || $gateway_id === 'cheque') {
+            return __('Reserva (Pagas 24h antes por Nequi)', '_wt');
+        }
+    }
+    return $title;
+}
+
+add_filter('woocommerce_gateway_description', 'wt_custom_reserva_gateway_description', 20, 2);
+function wt_custom_reserva_gateway_description($description, $gateway_id) {
+    if ($fecha = wt_cart_has_reserva()) {
+        return sprintf(
+            __('Tu cupo de horneado quedará asegurado para el %s. No debes pagar nada hoy; 24 horas antes de la entrega te notificaremos para transferir el valor por Nequi e iniciar la preparación.', '_wt'),
+            wt_format_reserva_date($fecha)
+        );
+    }
+    return $description;
+}
+
+/**
+ * Inyecta variables JS para el frontend en páginas de producto
+ */
 add_action('wp_enqueue_scripts', 'wt_enqueue_reserva_scripts', 25);
 function wt_enqueue_reserva_scripts() {
     if (is_product()) {
@@ -465,5 +623,6 @@ function wt_enqueue_reserva_scripts() {
         ));
     }
 }
+
 
 
