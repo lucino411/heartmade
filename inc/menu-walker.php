@@ -265,9 +265,6 @@ class Minimal_Menu_Walker extends Walker_Nav_Menu
                                 $output .= '<h4 class="text-sm font-semibold text-on-surface dark:text-white truncate group-hover/p:text-primary transition-colors">' . esc_html($prod['title']) . '</h4>';
                                 $output .= '<p class="text-xs text-primary font-bold mt-1">' . $prod['price_html'] . '</p>';
                                 $output .= '</div>';
-                                $output .= '<span class="text-secondary/40 group-hover/p:text-primary group-hover/p:translate-x-0.5 transition-all text-xs mr-1">';
-                                $output .= wt_get_icon('chevron_right', 'text-xs');
-                                $output .= '</span>';
                                 $output .= '</a>';
                             }
                         } else {
@@ -301,7 +298,7 @@ class Minimal_Menu_Walker extends Walker_Nav_Menu
                         $card_hide = $is_first ? 'megamenu-panel-enter' : 'hidden';
 
                         $output .= '<div class="megamenu-card-panel h-full flex flex-col justify-center ' . $card_hide . '" data-cat-card="cat-' . esc_attr($cdata['term_id']) . '">';
-                        $output .= '<a href="' . esc_url($cdata['url']) . '" class="relative rounded-2xl overflow-hidden bg-on-surface text-white p-7 flex flex-col justify-end min-h-[270px] lg:min-h-[290px] group/card shadow-sm border border-outline-variant/20 block">';
+                        $output .= '<a href="' . esc_url($cdata['url']) . '" class="relative rounded-2xl overflow-hidden bg-on-surface text-white p-6 sm:p-7 flex flex-col justify-end w-full aspect-[4/3] group/card shadow-sm border border-outline-variant/20 block">';
                         $output .= '<div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover/card:scale-105" style="background-image: url(\'' . esc_url($cdata['image']) . '\');"></div>';
                         $output .= '<div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/5"></div>';
                         $output .= '<div class="relative z-10">';
