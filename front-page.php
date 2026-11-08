@@ -185,6 +185,100 @@ get_header(); ?>
     </section>
 
     <div class="max-w-[1400px] mx-auto w-full">
+        <!-- Modalidades de Compra y Pedido (Inspirado en Magnolia Bakery) -->
+        <section class="px-6 md:px-10 pt-10 md:pt-16 pb-6">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-primary font-bold text-xs uppercase tracking-widest bg-primary/10 px-3.5 py-1.5 rounded-full inline-block mb-3">
+                    <?php esc_html_e('¿Cómo deseas ordenar hoy?', '_wt'); ?>
+                </span>
+                <h2 class="text-slate-900 dark:text-white text-2xl md:text-4xl font-headline-lg font-bold tracking-tight">
+                    <?php esc_html_e('Diseñado para cada momento dulce', '_wt'); ?>
+                </h2>
+                <p class="text-secondary text-sm md:text-base mt-2">
+                    <?php esc_html_e('Pide para disfrutar hoy, aparta tu fecha con reserva anticipada o cotiza mesas de postres para grandes eventos.', '_wt'); ?>
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                <!-- Tarjeta 1: Pagar y Llevar Hoy -->
+                <div class="group relative bg-surface-container-lowest dark:bg-slate-800/80 rounded-3xl p-6 sm:p-8 border border-outline-variant/30 hover:border-amber-500/50 transition-all duration-300 shadow-sm hover:shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <?php echo wt_get_icon('shopping_bag', 'text-3xl'); ?>
+                        </div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-100/70 dark:bg-amber-900/40 px-2.5 py-1 rounded-full">
+                            <?php esc_html_e('Entrega Inmediata', '_wt'); ?>
+                        </span>
+                        <h3 class="text-xl font-bold text-on-surface mt-3 mb-2">
+                            <?php esc_html_e('Comprar para Hoy', '_wt'); ?>
+                        </h3>
+                        <p class="text-secondary text-sm leading-relaxed mb-6">
+                            <?php esc_html_e('Tortas y postres disponibles para despacho o recogida inmediata. Pago directo y seguro por Nequi al ordenar.', '_wt'); ?>
+                        </p>
+                    </div>
+                    <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>" 
+                        class="w-full py-3.5 px-6 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-primary text-white text-sm font-bold text-center transition-all flex items-center justify-center gap-2 shadow-sm">
+                        <span><?php esc_html_e('Comprar ahora', '_wt'); ?></span>
+                        <?php echo wt_get_icon('arrow_forward', 'text-base'); ?>
+                    </a>
+                </div>
+
+                <!-- Tarjeta 2: Reservar con Anticipación (Destacada) -->
+                <div class="group relative bg-gradient-to-b from-rose-50/60 to-white dark:from-slate-800 dark:to-slate-900 rounded-3xl p-6 sm:p-8 border-2 border-primary/40 hover:border-primary transition-all duration-300 shadow-md hover:shadow-2xl flex flex-col justify-between">
+                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-[11px] font-bold px-3 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
+                        <?php esc_html_e('Más Popular', '_wt'); ?>
+                    </span>
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <?php echo wt_get_icon('calendar_month', 'text-3xl'); ?>
+                        </div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2.5 py-1 rounded-full">
+                            <?php esc_html_e('Horneado Fresco Garantizado', '_wt'); ?>
+                        </span>
+                        <h3 class="text-xl font-bold text-on-surface mt-3 mb-2">
+                            <?php esc_html_e('Reservar con Anticipación', '_wt'); ?>
+                        </h3>
+                        <p class="text-secondary text-sm leading-relaxed mb-6">
+                            <?php esc_html_e('Aparta tu fecha de 2 días hasta 1 año antes. Aseguramos tu cupo en el horno sin pago inicial; pagas 24 horas antes por Nequi.', '_wt'); ?>
+                        </p>
+                    </div>
+                    <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>" 
+                        class="w-full py-3.5 px-6 rounded-xl bg-primary hover:brightness-110 text-white text-sm font-bold text-center transition-all flex items-center justify-center gap-2 shadow-md">
+                        <span><?php esc_html_e('Ver catálogo y reservar', '_wt'); ?></span>
+                        <?php echo wt_get_icon('arrow_forward', 'text-base'); ?>
+                    </a>
+                </div>
+
+                <!-- Tarjeta 3: Eventos Especiales & Celebraciones (WhatsApp) -->
+                <?php
+                $wa_number = get_theme_mod('whatsapp_number', '+57 320 3769115');
+                $wa_clean = preg_replace('/[^0-9]/', '', $wa_number);
+                $wa_catering_url = 'https://wa.me/' . $wa_clean . '?text=' . rawurlencode('Hola Heartmade, me gustaría cotizar un pedido especial para un evento o celebración (+12 tortas/postres).');
+                ?>
+                <div class="group relative bg-surface-container-lowest dark:bg-slate-800/80 rounded-3xl p-6 sm:p-8 border border-outline-variant/30 hover:border-emerald-500/50 transition-all duration-300 shadow-sm hover:shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <?php echo wt_get_icon('celebration', 'text-3xl'); ?>
+                        </div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-100/70 dark:bg-emerald-900/40 px-2.5 py-1 rounded-full">
+                            <?php esc_html_e('Grandes Ocasiones', '_wt'); ?>
+                        </span>
+                        <h3 class="text-xl font-bold text-on-surface mt-3 mb-2">
+                            <?php esc_html_e('Eventos & Celebraciones', '_wt'); ?>
+                        </h3>
+                        <p class="text-secondary text-sm leading-relaxed mb-6">
+                            <?php esc_html_e('¿Boda, fiesta o más de 12 tortas? Asesoría directa con Eliana para crear una propuesta dulce totalmente personalizada.', '_wt'); ?>
+                        </p>
+                    </div>
+                    <a href="<?php echo esc_url($wa_catering_url); ?>" target="_blank" rel="noopener noreferrer"
+                        class="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold text-center transition-all flex items-center justify-center gap-2 shadow-sm">
+                        <span><?php esc_html_e('Cotizar por WhatsApp', '_wt'); ?></span>
+                        <?php echo wt_get_icon('chat', 'text-base'); ?>
+                    </a>
+                </div>
+            </div>
+        </section>
+
         <!-- Featured Products -->
         <?php
         $featured_ids = wc_get_featured_product_ids();
@@ -243,6 +337,10 @@ get_header(); ?>
                                         <?php esc_html_e('Lista para llevar', '_wt'); ?>
                                     </span>
                                 <?php endif; ?>
+                                <span class="absolute top-3 right-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm text-primary text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1 z-20 pointer-events-none border border-primary/20" style="top: 12px; right: 12px;">
+                                    <?php echo wt_get_icon('calendar_month', 'text-xs'); ?>
+                                    <span><?php esc_html_e('Acepta Reserva', '_wt'); ?></span>
+                                </span>
                                 <a href="<?php the_permalink(); ?>" class="absolute inset-0 z-10"></a>
                                 <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
                                 </div>
@@ -311,6 +409,10 @@ get_header(); ?>
                                         <?php esc_html_e('Lista para llevar', '_wt'); ?>
                                     </span>
                                 <?php endif; ?>
+                                <span class="absolute top-3 right-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm text-primary text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1 z-20 pointer-events-none border border-primary/20" style="top: 12px; right: 12px;">
+                                    <?php echo wt_get_icon('calendar_month', 'text-xs'); ?>
+                                    <span><?php esc_html_e('Acepta Reserva', '_wt'); ?></span>
+                                </span>
                                 <a href="<?php the_permalink(); ?>" class="absolute inset-0 z-10"></a>
                                 <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
                                 </div>

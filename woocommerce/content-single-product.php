@@ -849,10 +849,23 @@ if (post_password_required()) {
                         <!-- Botón Reservar con Anticipación -->
                         <div class="mt-2">
                             <button type="button"
-                                class="btn-abrir-reserva w-full flex items-center justify-center gap-2 border-2 border-primary/80 hover:border-primary text-primary hover:bg-primary/5 dark:hover:bg-primary/10 py-3 px-4 rounded-lg font-bold text-sm transition-all shadow-sm group">
+                                class="btn-abrir-reserva w-full flex items-center justify-center gap-2 border-2 border-primary/80 hover:border-primary text-primary hover:bg-primary/5 dark:hover:bg-primary/10 py-3.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm group">
                                 <?php echo wt_get_icon('calendar_month', 'text-lg group-hover:scale-110 transition-transform'); ?>
                                 <span><?php esc_html_e('Reservar con anticipación (Pagas 24h antes)', '_wt'); ?></span>
                             </button>
+                        </div>
+
+                        <?php
+                        $wa_number_prod = get_theme_mod('whatsapp_number', '+57 320 3769115');
+                        $wa_clean_prod = preg_replace('/[^0-9]/', '', $wa_number_prod);
+                        $wa_prod_url = 'https://wa.me/' . $wa_clean_prod . '?text=' . rawurlencode('Hola Heartmade, me interesa ' . get_the_title() . ' para un evento especial (+12 unidades).');
+                        ?>
+                        <div class="mt-1 text-center">
+                            <a href="<?php echo esc_url($wa_prod_url); ?>" target="_blank" rel="noopener noreferrer" 
+                               class="inline-flex items-center gap-1 text-[11px] text-secondary hover:text-emerald-600 transition-colors py-1">
+                                <span><?php esc_html_e('¿Evento especial o pedido mayor a 12 unidades?', '_wt'); ?></span>
+                                <strong class="font-semibold underline"><?php esc_html_e('Cotizar por WhatsApp', '_wt'); ?> &rarr;</strong>
+                            </a>
                         </div>
                     </div>
                 </form>
@@ -911,10 +924,18 @@ if (post_password_required()) {
                     <!-- Botón Reservar con Anticipación -->
                     <div class="mt-2">
                         <button type="button"
-                            class="btn-abrir-reserva w-full flex items-center justify-center gap-2 border-2 border-primary/80 hover:border-primary text-primary hover:bg-primary/5 dark:hover:bg-primary/10 py-3 px-4 rounded-lg font-bold text-sm transition-all shadow-sm group">
+                            class="btn-abrir-reserva w-full flex items-center justify-center gap-2 border-2 border-primary/80 hover:border-primary text-primary hover:bg-primary/5 dark:hover:bg-primary/10 py-3.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm group">
                             <?php echo wt_get_icon('calendar_month', 'text-lg group-hover:scale-110 transition-transform'); ?>
                             <span><?php esc_html_e('Reservar con anticipación (Pagas 24h antes)', '_wt'); ?></span>
                         </button>
+                    </div>
+
+                    <div class="mt-1 text-center">
+                        <a href="<?php echo esc_url($wa_prod_url); ?>" target="_blank" rel="noopener noreferrer" 
+                           class="inline-flex items-center gap-1 text-[11px] text-secondary hover:text-emerald-600 transition-colors py-1">
+                            <span><?php esc_html_e('¿Evento especial o pedido mayor a 12 unidades?', '_wt'); ?></span>
+                            <strong class="font-semibold underline"><?php esc_html_e('Cotizar por WhatsApp', '_wt'); ?> &rarr;</strong>
+                        </a>
                     </div>
                 </form>
             <?php endif; ?>
@@ -1762,9 +1783,34 @@ if (post_password_required()) {
             </div>
         </div>
 
-        <!-- Explicación amigable -->
-        <div class="p-4 bg-surface-container-low dark:bg-slate-800/60 rounded-2xl border border-outline-variant/20 mb-5 text-xs text-secondary dark:text-slate-300 leading-relaxed">
-            <p><strong><?php esc_html_e('¿Cómo funciona la reserva?', '_wt'); ?></strong> <?php esc_html_e('Elige el día de tu evento. Aseguramos tu cupo en el horno sin pago inicial. Tendrás hasta 24 horas antes de la entrega para transferir el valor por Nequi y encender los hornos.', '_wt'); ?></p>
+        <!-- Explicación amigable y políticas estilo Magnolia -->
+        <div class="space-y-3 mb-5">
+            <div class="p-4 bg-surface-container-low dark:bg-slate-800/60 rounded-2xl border border-outline-variant/20 text-xs text-secondary dark:text-slate-300 leading-relaxed space-y-2">
+                <div class="flex items-start gap-2">
+                    <span class="text-primary font-bold text-sm leading-none">✓</span>
+                    <p><strong><?php esc_html_e('Sin abono inicial:', '_wt'); ?></strong> <?php esc_html_e('Apartas tu cupo en el horno hoy sin pagar nada.', '_wt'); ?></p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="text-primary font-bold text-sm leading-none">✓</span>
+                    <p><strong><?php esc_html_e('Pago 24h antes por Nequi:', '_wt'); ?></strong> <?php esc_html_e('Transfieres el total a más tardar 24 horas antes de la fecha elegida para iniciar el horneado.', '_wt'); ?></p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="text-primary font-bold text-sm leading-none">✓</span>
+                    <p><strong><?php esc_html_e('Cupos limitados por día:', '_wt'); ?></strong> <?php esc_html_e('Máx. 12 tortas por día para garantizar calidad artesanal y horneado fresco.', '_wt'); ?></p>
+                </div>
+            </div>
+
+            <?php
+            $wa_number_modal = get_theme_mod('whatsapp_number', '+57 320 3769115');
+            $wa_clean_modal = preg_replace('/[^0-9]/', '', $wa_number_modal);
+            $wa_event_url = 'https://wa.me/' . $wa_clean_modal . '?text=' . rawurlencode('Hola Heartmade, deseo consultar disponibilidad para un evento especial o un pedido mayor a 12 tortas.');
+            ?>
+            <div class="px-3 py-2 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 rounded-xl flex items-center justify-between text-[11px] text-emerald-800 dark:text-emerald-300">
+                <span><?php esc_html_e('¿Necesitas más de 12 tortas o un evento especial?', '_wt'); ?></span>
+                <a href="<?php echo esc_url($wa_event_url); ?>" target="_blank" rel="noopener noreferrer" class="font-bold underline hover:text-emerald-950 flex items-center gap-1">
+                    <?php esc_html_e('WhatsApp', '_wt'); ?> &rarr;
+                </a>
+            </div>
         </div>
 
         <!-- Selector de fecha -->
