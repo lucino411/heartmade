@@ -93,9 +93,27 @@ if (post_password_required()) {
                 $thumbnails[] = $img['full_src'];
             }
 
-            // Get variation product to get the price
+            // Get variation product to get the price, weight, dimensions
             $variation_product = wc_get_product($v['variation_id']);
             $variation_price_html = $variation_product ? $variation_product->get_price_html() : '';
+
+            $v_weight = '';
+            if (!empty($v['weight_html'])) {
+                $v_weight = $v['weight_html'];
+            } elseif ($variation_product && $variation_product->get_weight()) {
+                $v_weight = wc_format_weight($variation_product->get_weight());
+            } elseif ($product->get_weight()) {
+                $v_weight = wc_format_weight($product->get_weight());
+            }
+
+            $v_dimensions = '';
+            if (!empty($v['dimensions_html'])) {
+                $v_dimensions = $v['dimensions_html'];
+            } elseif ($variation_product && $variation_product->has_dimensions()) {
+                $v_dimensions = wc_format_dimensions($variation_product->get_dimensions(false));
+            } elseif ($product->has_dimensions()) {
+                $v_dimensions = wc_format_dimensions($product->get_dimensions(false));
+            }
 
             $variations_image_map[] = array(
                 'attributes' => $normalized_attrs,
@@ -105,6 +123,8 @@ if (post_password_required()) {
                 'price' => $variation_price_html,
                 'price_html' => isset($v['price_html']) ? $v['price_html'] : '',
                 'description' => isset($v['variation_description']) ? $v['variation_description'] : '',
+                'weight' => $v_weight,
+                'dimensions' => $v_dimensions,
             );
         }
     }
@@ -1021,6 +1041,71 @@ if (post_password_required()) {
                                 <?php endif; ?>
                             </div>
 
+                        </div>
+                    <?php elseif ($key === 'additional_information'): ?>
+                        <div class="space-y-6">
+                            <?php if ($product->is_type('variable')): ?>
+                                <?php
+                                $initial_var = !empty($available_variations) ? $available_variations[0] : null;
+                                $initial_v_product = $initial_var ? wc_get_product($initial_var['variation_id']) : null;
+                                
+                                $init_weight = '';
+                                if ($initial_v_product && $initial_v_product->get_weight()) {
+                                    $init_weight = wc_format_weight($initial_v_product->get_weight());
+                                } elseif ($product->get_weight()) {
+                                    $init_weight = wc_format_weight($product->get_weight());
+                                }
+
+                                $init_dimensions = '';
+                                if ($initial_v_product && $initial_v_product->has_dimensions()) {
+                                    $init_dimensions = wc_format_dimensions($initial_v_product->get_dimensions(false));
+                                } elseif ($product->has_dimensions()) {
+                                    $init_dimensions = wc_format_dimensions($product->get_dimensions(false));
+                                }
+
+                                $product_attributes = $product->get_variation_attributes();
+                                ?>
+                                <table class="woocommerce-product-attributes shop_attributes" aria-label="<?php esc_attr_e('Product Details', 'woocommerce'); ?>">
+                                    <tr class="woocommerce-product-attributes-item woocommerce-product-attributes-item--weight" id="attr-row-weight" style="<?php echo empty($init_weight) ? 'display: none;' : ''; ?>">
+                                        <th class="woocommerce-product-attributes-item__label" scope="row"><?php esc_html_e('Peso', 'woocommerce'); ?></th>
+                                        <td class="woocommerce-product-attributes-item__value" id="attr-val-weight"><?php echo esc_html($init_weight); ?></td>
+                                    </tr>
+                                    <tr class="woocommerce-product-attributes-item woocommerce-product-attributes-item--dimensions" id="attr-row-dimensions" style="<?php echo empty($init_dimensions) ? 'display: none;' : ''; ?>">
+                                        <th class="woocommerce-product-attributes-item__label" scope="row"><?php esc_html_e('Dimensiones', 'woocommerce'); ?></th>
+                                        <td class="woocommerce-product-attributes-item__value" id="attr-val-dimensions"><?php echo wp_kses_post($init_dimensions); ?></td>
+                                    </tr>
+                                    <?php
+                                    if (!empty($product_attributes)):
+                                        foreach ($product_attributes as $attribute_name => $options):
+                                            $attr_slug = sanitize_title($attribute_name);
+                                            $attr_label = wc_attribute_label($attribute_name);
+                                            
+                                            $attr_val_display = '';
+                                            if ($initial_var && isset($initial_var['attributes']['attribute_' . $attr_slug])) {
+                                                $raw_val = $initial_var['attributes']['attribute_' . $attr_slug];
+                                                if (taxonomy_exists($attribute_name)) {
+                                                    $term = get_term_by('slug', $raw_val, $attribute_name);
+                                                    $attr_val_display = $term ? $term->name : $raw_val;
+                                                } else {
+                                                    $attr_val_display = apply_filters('woocommerce_variation_option_name', $raw_val, null, $attribute_name, $product);
+                                                }
+                                            }
+                                            ?>
+                                            <tr class="woocommerce-product-attributes-item woocommerce-product-attributes-item--attribute_<?php echo esc_attr($attr_slug); ?>" id="attr-row-<?php echo esc_attr($attr_slug); ?>" data-attribute="<?php echo esc_attr($attr_slug); ?>">
+                                                <th class="woocommerce-product-attributes-item__label" scope="row"><?php echo esc_html($attr_label); ?></th>
+                                                <td class="woocommerce-product-attributes-item__value" id="attr-val-<?php echo esc_attr($attr_slug); ?>"><?php echo esc_html($attr_val_display); ?></td>
+                                            </tr>
+                                        <?php endforeach;
+                                    endif;
+                                    ?>
+                                </table>
+                            <?php else: ?>
+                                <?php
+                                if (isset($product_tab['callback'])) {
+                                    call_user_func($product_tab['callback'], $key, $product_tab);
+                                }
+                                ?>
+                            <?php endif; ?>
                         </div>
                     <?php else: ?>
                         <div class="space-y-6">

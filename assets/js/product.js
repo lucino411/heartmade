@@ -250,6 +250,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 updateMainImageFromVariation();
                 updatePriceFromVariation();
                 updateDescriptionFromVariation(variation);
+                updateAdditionalInfoFromVariation(variation);
                 updateOptionStates();
             }, 80);
         }
@@ -326,6 +327,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     updateMainImageFromVariation();
                     updatePriceFromVariation();
                     updateDescriptionFromVariation();
+                    updateAdditionalInfoFromVariation();
                     updateOptionStates();
                 }, 80);
             }
@@ -438,6 +440,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 updateMainImageFromVariation();
                 updatePriceFromVariation();
                 updateDescriptionFromVariation();
+                updateAdditionalInfoFromVariation();
             });
         });
 
@@ -482,11 +485,58 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
+        function updateAdditionalInfoFromVariation(variationData) {
+            let variation = variationData || findVariationBySelection();
+            if (!variation) return;
+
+            // 1. Update Weight
+            const weightRow = document.getElementById('attr-row-weight');
+            const weightVal = document.getElementById('attr-val-weight');
+            if (weightRow && weightVal) {
+                const weight = variation.weight || '';
+                if (weight && weight.trim() !== '') {
+                    weightVal.textContent = weight;
+                    weightRow.style.display = '';
+                } else {
+                    weightRow.style.display = 'none';
+                }
+            }
+
+            // 2. Update Dimensions
+            const dimRow = document.getElementById('attr-row-dimensions');
+            const dimVal = document.getElementById('attr-val-dimensions');
+            if (dimRow && dimVal) {
+                const dimensions = variation.dimensions || '';
+                if (dimensions && dimensions.trim() !== '') {
+                    dimVal.innerHTML = dimensions;
+                    dimRow.style.display = '';
+                } else {
+                    dimRow.style.display = 'none';
+                }
+            }
+
+            // 3. Update Attribute exact selected values
+            const attrs = variation.attributes || {};
+            for (const key in attrs) {
+                const cleanKey = key.replace(/^attribute_/, '');
+                const valCell = document.getElementById('attr-val-' + cleanKey);
+                if (valCell) {
+                    const activeBtn = form.querySelector('.generic-option[data-attribute="' + cleanKey + '"].border-primary, .size-option[data-attribute="' + cleanKey + '"].border-primary, .color-option[data-attribute="' + cleanKey + '"].ring-primary');
+                    if (activeBtn) {
+                        valCell.textContent = activeBtn.getAttribute('data-value-label') || activeBtn.textContent.trim();
+                    } else {
+                        valCell.textContent = attrs[key];
+                    }
+                }
+            }
+        }
+
         const variationContainer = document.querySelector('.woocommerce-variation');
         if (variationContainer) {
             const observer = new MutationObserver(function (mutations) {
                 updatePriceFromVariation();
                 updateDescriptionFromVariation();
+                updateAdditionalInfoFromVariation();
             });
             observer.observe(variationContainer, { childList: true, subtree: true, characterData: true });
         }
@@ -496,6 +546,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 setTimeout(function () {
                     updatePriceFromVariation();
                     updateDescriptionFromVariation(variation);
+                    updateAdditionalInfoFromVariation(variation);
                 }, 50);
             });
 
@@ -517,6 +568,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 setTimeout(function () {
                     updatePriceFromVariation();
                     updateDescriptionFromVariation();
+                    updateAdditionalInfoFromVariation();
                 }, 50);
             });
         }
@@ -532,9 +584,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 updateMainImageFromVariation();
                 updatePriceFromVariation();
                 updateDescriptionFromVariation();
+                updateAdditionalInfoFromVariation();
                 updateOptionStates();
             } else {
                 updateDescriptionFromVariation();
+                updateAdditionalInfoFromVariation();
                 updateOptionStates();
             }
         }, 150);
