@@ -836,11 +836,22 @@ if (post_password_required()) {
                             <input type="hidden" name="add-to-cart" value="<?php echo absint($product->get_id()); ?>" />
                             <input type="hidden" name="product_id" value="<?php echo absint($product->get_id()); ?>" />
                             <input type="hidden" name="variation_id" class="variation_id" value="0" />
+                            <input type="hidden" name="is_reserva" class="input-is-reserva" value="0" />
+                            <input type="hidden" name="fecha_entrega_reserva" class="input-fecha-reserva" value="" />
 
                             <button type="button"
                                 class="flex items-center justify-center w-14 h-14 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn"
                                 data-product-id="<?php echo esc_attr($product->get_id()); ?>">
                                 <?php echo wt_get_icon('favorite', ''); ?>
+                            </button>
+                        </div>
+
+                        <!-- Botón Reservar con Anticipación -->
+                        <div class="mt-2">
+                            <button type="button"
+                                class="btn-abrir-reserva w-full flex items-center justify-center gap-2 border-2 border-primary/80 hover:border-primary text-primary hover:bg-primary/5 dark:hover:bg-primary/10 py-3 px-4 rounded-lg font-bold text-sm transition-all shadow-sm group">
+                                <?php echo wt_get_icon('calendar_month', 'text-lg group-hover:scale-110 transition-transform'); ?>
+                                <span><?php esc_html_e('Reservar con anticipación (Pagas 24h antes)', '_wt'); ?></span>
                             </button>
                         </div>
                     </div>
@@ -887,11 +898,22 @@ if (post_password_required()) {
 
                         <input type="hidden" name="add-to-cart" value="<?php echo absint($product->get_id()); ?>" />
                         <input type="hidden" name="product_id" value="<?php echo absint($product->get_id()); ?>" />
+                        <input type="hidden" name="is_reserva" class="input-is-reserva" value="0" />
+                        <input type="hidden" name="fecha_entrega_reserva" class="input-fecha-reserva" value="" />
 
                         <button type="button"
                             class="flex items-center justify-center w-14 h-14 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn"
                             data-product-id="<?php echo esc_attr($product->get_id()); ?>">
                             <?php echo wt_get_icon('favorite', ''); ?>
+                        </button>
+                    </div>
+
+                    <!-- Botón Reservar con Anticipación -->
+                    <div class="mt-2">
+                        <button type="button"
+                            class="btn-abrir-reserva w-full flex items-center justify-center gap-2 border-2 border-primary/80 hover:border-primary text-primary hover:bg-primary/5 dark:hover:bg-primary/10 py-3 px-4 rounded-lg font-bold text-sm transition-all shadow-sm group">
+                            <?php echo wt_get_icon('calendar_month', 'text-lg group-hover:scale-110 transition-transform'); ?>
+                            <span><?php esc_html_e('Reservar con anticipación (Pagas 24h antes)', '_wt'); ?></span>
                         </button>
                     </div>
                 </form>
@@ -1720,5 +1742,63 @@ if (post_password_required()) {
     });
 </script>
 -->
+
+<!-- Modal de Reserva con Anticipación -->
+<div id="modal-reserva" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-300">
+    <div class="relative w-full max-w-lg bg-surface dark:bg-slate-900 border border-outline-variant/30 dark:border-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8 transform scale-95 transition-transform duration-300 max-h-[90vh] overflow-y-auto">
+        <!-- Close button -->
+        <button type="button" id="btn-cerrar-reserva" class="absolute top-5 right-5 text-secondary hover:text-on-surface p-2 rounded-full hover:bg-surface-container transition-colors" aria-label="<?php esc_attr_e('Cerrar', '_wt'); ?>">
+            <?php echo wt_get_icon('close', 'text-xl'); ?>
+        </button>
+
+        <!-- Header -->
+        <div class="flex items-center gap-3.5 mb-5 pr-8">
+            <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-2xl flex-shrink-0">
+                <?php echo wt_get_icon('calendar_month', 'text-2xl'); ?>
+            </div>
+            <div>
+                <h3 class="font-headline-sm text-lg sm:text-xl font-bold text-on-surface"><?php esc_html_e('Reserva tu fecha especial', '_wt'); ?></h3>
+                <p class="text-xs text-secondary mt-0.5"><?php esc_html_e('Asegura el cupo de horneado en nuestra cocina', '_wt'); ?></p>
+            </div>
+        </div>
+
+        <!-- Explicación amigable -->
+        <div class="p-4 bg-surface-container-low dark:bg-slate-800/60 rounded-2xl border border-outline-variant/20 mb-5 text-xs text-secondary dark:text-slate-300 leading-relaxed">
+            <p><strong><?php esc_html_e('¿Cómo funciona la reserva?', '_wt'); ?></strong> <?php esc_html_e('Elige el día de tu evento. Aseguramos tu cupo en el horno sin pago inicial. Tendrás hasta 24 horas antes de la entrega para transferir el valor por Nequi y encender los hornos.', '_wt'); ?></p>
+        </div>
+
+        <!-- Selector de fecha -->
+        <div class="mb-5">
+            <label for="reserva-fecha-input" class="block text-xs font-bold uppercase tracking-wider text-secondary mb-2">
+                <?php esc_html_e('Fecha de entrega deseada:', '_wt'); ?>
+            </label>
+            <div class="relative">
+                <input type="date" id="reserva-fecha-input" 
+                    min="<?php echo esc_attr(date_i18n('Y-m-d', strtotime('+' . WT_RESERVA_MIN_DIAS . ' days'))); ?>" 
+                    max="<?php echo esc_attr(date_i18n('Y-m-d', strtotime('+' . WT_RESERVA_MAX_DIAS . ' days'))); ?>"
+                    class="w-full bg-surface-container-lowest text-on-surface rounded-xl py-3 px-4 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none font-medium text-sm transition-all" />
+            </div>
+            <p class="text-[11px] text-secondary mt-1.5 flex items-center justify-between">
+                <span><?php printf(esc_html__('Antelación mínima: %d días.', '_wt'), WT_RESERVA_MIN_DIAS); ?></span>
+                <span><?php printf(esc_html__('Hasta %d días en el futuro.', '_wt'), WT_RESERVA_MAX_DIAS); ?></span>
+            </p>
+        </div>
+
+        <!-- Feedback de disponibilidad (Cargando / Éxito / Alerta) -->
+        <div id="reserva-feedback" class="hidden mb-5 p-4 rounded-xl border text-xs transition-all"></div>
+
+        <!-- Botón de Confirmación dentro del modal -->
+        <div class="flex flex-col gap-2">
+            <button type="button" id="btn-confirmar-reserva" disabled
+                class="w-full py-3.5 px-6 rounded-xl bg-primary text-white font-bold text-sm shadow-md hover:bg-primary-container transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                <?php echo wt_get_icon('check_circle', 'text-lg'); ?>
+                <span id="btn-confirmar-reserva-text"><?php esc_html_e('Elige una fecha para reservar', '_wt'); ?></span>
+            </button>
+            <p class="text-[11px] text-center text-secondary">
+                <?php esc_html_e('Máximo 1 reserva activa por cliente en la web.', '_wt'); ?>
+            </p>
+        </div>
+    </div>
+</div>
 
 <?php do_action('woocommerce_after_single_product'); ?>

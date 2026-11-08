@@ -326,3 +326,144 @@ function wt_format_reserva_date($fecha) {
     $timestamp = strtotime($fecha . ' 12:00:00');
     return date_i18n('l, j \d\e F \d\e Y', $timestamp);
 }
+
+// ==========================================
+// 8. Integración con el Carrito de WooCommerce
+// ==========================================
+
+/**
+ * Captura los datos de reserva al añadir el producto al carrito
+ */
+add_filter('woocommerce_add_cart_item_data', 'wt_add_reserva_cart_item_data', 10, 3);
+function wt_add_reserva_cart_item_data($cart_item_data, $product_id, $variation_id) {
+    if (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1' && !empty($_POST['fecha_entrega_reserva'])) {
+        $fecha = sanitize_text_field(wp_unslash($_POST['fecha_entrega_reserva']));
+        $cart_item_data['is_reserva'] = true;
+        $cart_item_data['fecha_entrega_reserva'] = $fecha;
+        $cart_item_data['unique_key'] = md5(microtime() . rand());
+    }
+    return $cart_item_data;
+}
+
+/**
+ * Muestra la información de la reserva en el carrito y checkout
+ */
+add_filter('woocommerce_get_item_data', 'wt_display_reserva_item_data_in_cart', 10, 2);
+function wt_display_reserva_item_data_in_cart($item_data, $cart_item) {
+    if (!empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva'])) {
+        $item_data[] = array(
+            'key'     => __('Modalidad', '_wt'),
+            'value'   => '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary/10 text-primary">Reserva (Pagas 24h antes)</span>',
+            'display' => '',
+        );
+        $item_data[] = array(
+            'key'     => __('Fecha de entrega', '_wt'),
+            'value'   => '<strong>' . esc_html(wt_format_reserva_date($cart_item['fecha_entrega_reserva'])) . '</strong>',
+            'display' => '',
+        );
+    }
+    return $item_data;
+}
+
+/**
+ * Valida reglas de reserva antes de añadir al carrito
+ */
+add_filter('woocommerce_add_to_cart_validation', 'wt_validate_cart_reserva_rules', 10, 3);
+function wt_validate_cart_reserva_rules($passed, $product_id, $quantity) {
+    $is_new_reserva = !empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1';
+
+    if ($is_new_reserva) {
+        // 1. Verificar si el cliente ya tiene una reserva activa
+        $active = wt_customer_has_active_reserva();
+        if ($active['has_active']) {
+            wc_add_notice(
+                sprintf(
+                    __('Ya tienes una reserva activa programada para el %s. La web permite un máximo de 1 reserva por cliente. Si deseas pedidos adicionales, por favor contáctanos por WhatsApp.', '_wt'),
+                    wt_format_reserva_date($active['fecha_entrega'])
+                ),
+                'error'
+            );
+            return false;
+        }
+
+        // 2. Si el carrito ya tiene productos, vaciarlo para que la reserva sea única y dedicada
+        if (WC()->cart && !WC()->cart->is_empty()) {
+            WC()->cart->empty_cart();
+        }
+    } else {
+        // Si es compra normal y en el carrito había una reserva, se reemplaza por la compra normal
+        if (WC()->cart && !WC()->cart->is_empty()) {
+            foreach (WC()->cart->get_cart() as $cart_item) {
+                if (!empty($cart_item['is_reserva'])) {
+                    WC()->cart->empty_cart();
+                    break;
+                }
+            }
+        }
+    }
+
+    return $passed;
+}
+
+// ==========================================
+// 9. Guardar Metadatos y Estado en el Pedido
+// ==========================================
+
+/**
+ * Transfiere la fecha de reserva a cada línea de producto del pedido
+ */
+add_action('woocommerce_checkout_create_order_line_item', 'wt_add_reserva_to_order_line_item', 10, 4);
+function wt_add_reserva_to_order_line_item($item, $cart_item_key, $values, $order) {
+    if (!empty($values['is_reserva']) && !empty($values['fecha_entrega_reserva'])) {
+        $item->add_meta_data('_is_reserva', '1', true);
+        $item->add_meta_data('_fecha_entrega_reserva', $values['fecha_entrega_reserva'], true);
+        $item->add_meta_data(__('Fecha de entrega', '_wt'), wt_format_reserva_date($values['fecha_entrega_reserva']), true);
+        $item->add_meta_data(__('Modalidad', '_wt'), 'Reserva (Pagar 24h antes por Nequi)', true);
+    }
+}
+
+/**
+ * Si el pedido contiene una reserva, asigna el estado personalizado y metadatos globales
+ */
+add_action('woocommerce_checkout_create_order', 'wt_mark_order_as_reserva_if_applicable', 20, 2);
+function wt_mark_order_as_reserva_if_applicable($order, $data) {
+    $is_reserva = false;
+    $fecha_reserva = '';
+
+    if (WC()->cart) {
+        foreach (WC()->cart->get_cart() as $cart_item) {
+            if (!empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva'])) {
+                $is_reserva = true;
+                $fecha_reserva = $cart_item['fecha_entrega_reserva'];
+                break;
+            }
+        }
+    }
+
+    if ($is_reserva && !empty($fecha_reserva)) {
+        $order->update_meta_data('_is_reserva', '1');
+        $order->update_meta_data('_fecha_entrega_reserva', $fecha_reserva);
+        $order->set_status('wc-reserva', sprintf(__('Reserva programada para entrega el %s. Pago pendiente por Nequi 24 horas antes.', '_wt'), wt_format_reserva_date($fecha_reserva)));
+    }
+}
+
+/**
+ * Inyecta variables JS para el frontend en páginas de producto
+ */
+add_action('wp_enqueue_scripts', 'wt_enqueue_reserva_scripts', 25);
+function wt_enqueue_reserva_scripts() {
+    if (is_product()) {
+        wp_localize_script('wt-product', 'wt_reservas_data', array(
+            'ajax_url'   => admin_url('admin-ajax.php'),
+            'min_dias'   => WT_RESERVA_MIN_DIAS,
+            'max_dias'   => WT_RESERVA_MAX_DIAS,
+            'i18n'       => array(
+                'checking'    => __('Verificando cupos de horneado...', '_wt'),
+                'select_date' => __('Elige una fecha para reservar', '_wt'),
+                'confirm_btn' => __('Confirmar Reserva para el %s', '_wt'),
+            )
+        ));
+    }
+}
+
+

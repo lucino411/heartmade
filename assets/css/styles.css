@@ -3834,6 +3834,23 @@ header {
   z-index: 90 !important;
 }
 
+#modal-reserva {
+  z-index: 110 !important;
+}
+
+#modal-reserva.open {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+#modal-reserva.open > div {
+  transform: scale(1) !important;
+}
+
+.z-\[110\] {
+  z-index: 110;
+}
+
 a[href*="wa.me"] {
   z-index: 100 !important;
 }
