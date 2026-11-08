@@ -225,6 +225,7 @@ document.addEventListener('DOMContentLoaded', function () {
             setTimeout(function () {
                 updateMainImageFromVariation();
                 updatePriceFromVariation();
+                updateDescriptionFromVariation();
             }, 200);
         }
 
@@ -312,6 +313,7 @@ document.addEventListener('DOMContentLoaded', function () {
             select.addEventListener('change', function () {
                 updateMainImageFromVariation();
                 updatePriceFromVariation();
+                updateDescriptionFromVariation();
             });
         });
 
@@ -331,10 +333,36 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
+        function updateDescriptionFromVariation(variationData) {
+            const descContainer = document.getElementById('tab-description-content');
+            if (!descContainer) return;
+
+            let variation = variationData || findVariationBySelection();
+            let desc = '';
+
+            if (variation) {
+                if (variation.variation_description && variation.variation_description.trim() !== '') {
+                    desc = variation.variation_description;
+                } else if (variation.description && variation.description.trim() !== '') {
+                    desc = variation.description;
+                }
+            }
+
+            if (desc) {
+                descContainer.innerHTML = desc;
+            } else {
+                const defaultDesc = descContainer.getAttribute('data-default-description');
+                if (defaultDesc) {
+                    descContainer.innerHTML = defaultDesc;
+                }
+            }
+        }
+
         const variationContainer = document.querySelector('.woocommerce-variation');
         if (variationContainer) {
             const observer = new MutationObserver(function (mutations) {
                 updatePriceFromVariation();
+                updateDescriptionFromVariation();
             });
             observer.observe(variationContainer, { childList: true, subtree: true, characterData: true });
         }
@@ -343,6 +371,7 @@ document.addEventListener('DOMContentLoaded', function () {
             jQuery(document.body).on('found_variation', '.variations_form', function (event, variation) {
                 setTimeout(function () {
                     updatePriceFromVariation();
+                    updateDescriptionFromVariation(variation);
                 }, 50);
             });
 
@@ -351,11 +380,19 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (priceDisplay) {
                     priceDisplay.innerHTML = (typeof wt_product_params !== 'undefined') ? wt_product_params.default_price : '';
                 }
+                const descContainer = document.getElementById('tab-description-content');
+                if (descContainer) {
+                    const defaultDesc = descContainer.getAttribute('data-default-description');
+                    if (defaultDesc) {
+                        descContainer.innerHTML = defaultDesc;
+                    }
+                }
             });
 
             jQuery('.variations_form select').on('change', function () {
                 setTimeout(function () {
                     updatePriceFromVariation();
+                    updateDescriptionFromVariation();
                 }, 50);
             });
         }
@@ -382,7 +419,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             } else if (Object.keys(currentSelections).length > 0) {
                 updateMainImageFromVariation();
+                updateDescriptionFromVariation();
             }
+            updateDescriptionFromVariation();
             updateOptionStates();
         }, 200);
     }

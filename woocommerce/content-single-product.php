@@ -104,6 +104,7 @@ if (post_password_required()) {
                 'variation_id' => isset($v['variation_id']) ? (int) $v['variation_id'] : 0,
                 'price' => $variation_price_html,
                 'price_html' => isset($v['price_html']) ? $v['price_html'] : '',
+                'description' => isset($v['variation_description']) ? $v['variation_description'] : '',
             );
         }
     }
@@ -941,10 +942,46 @@ if (post_password_required()) {
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
                             <div class="md:col-span-2 space-y-6">
                                 <?php
+                                $default_desc = '';
                                 if (isset($product_tab['callback'])) {
+                                    ob_start();
                                     call_user_func($product_tab['callback'], $key, $product_tab);
+                                    $default_desc = ob_get_clean();
+                                }
+
+                                $initial_desc = '';
+                                if ($product->is_type('variable') && !empty($available_variations)) {
+                                    $default_attributes = $product->get_default_attributes();
+                                    if (!empty($default_attributes)) {
+                                        foreach ($available_variations as $v) {
+                                            $match = true;
+                                            foreach ($default_attributes as $def_key => $def_val) {
+                                                $attr_key = 'attribute_' . sanitize_title($def_key);
+                                                if (isset($v['attributes'][$attr_key]) && $v['attributes'][$attr_key] !== '' && $v['attributes'][$attr_key] !== $def_val) {
+                                                    $match = false;
+                                                    break;
+                                                }
+                                            }
+                                            if ($match && !empty($v['variation_description'])) {
+                                                $initial_desc = $v['variation_description'];
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    if (empty($initial_desc) && !empty($available_variations[0]['variation_description'])) {
+                                        $initial_desc = $available_variations[0]['variation_description'];
+                                    }
                                 }
                                 ?>
+                                <div id="tab-description-content" class="prose max-w-none text-slate-600 dark:text-slate-400 space-y-4" data-default-description="<?php echo esc_attr($default_desc); ?>">
+                                    <?php
+                                    if (!empty($initial_desc)) {
+                                        echo $initial_desc;
+                                    } else {
+                                        echo $default_desc;
+                                    }
+                                    ?>
+                                </div>
                             </div>
                             <div class="bg-slate-100 dark:bg-slate-900 p-8 rounded-xl flex flex-col gap-4 self-start">
                                 <h4 class="font-bold text-slate-900 dark:text-white uppercase text-xs tracking-widest">

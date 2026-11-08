@@ -408,7 +408,8 @@ function _wt_scripts()
 
     if (is_product()) {
         $product = wc_get_product( get_the_ID() );
-        wp_enqueue_script('wt-product', get_template_directory_uri() . '/assets/js/product.js', array('jquery'), _WT_VERSION, true);
+        $product_js_ver = file_exists(get_template_directory() . '/assets/js/product.js') ? filemtime(get_template_directory() . '/assets/js/product.js') : _WT_VERSION;
+        wp_enqueue_script('wt-product', get_template_directory_uri() . '/assets/js/product.js', array('jquery'), $product_js_ver, true);
         wp_localize_script('wt-product', 'wt_product_params', array(
             'default_price' => is_a( $product, 'WC_Product' ) ? $product->get_price_html() : '',
         ));
