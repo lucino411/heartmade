@@ -1024,6 +1024,11 @@ require get_template_directory() . '/inc/acf-contact.php';
 require get_template_directory() . '/inc/acf-blog.php';
 
 /**
+ * Sistema de Reservas y Pedidos Anticipados Heartmade.
+ */
+require get_template_directory() . '/inc/sistema-reservas-functions.php';
+
+/**
  * Register Partner Custom Post Type.
  * This is used as an alternative to the ACF Pro Repeater field for partner logos.
  */
