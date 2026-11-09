@@ -182,7 +182,7 @@ $summary_title = $is_reserva ? __('Resumen de la reserva', '_wt') : __('Resumen 
                 <div class="sticky top-24 space-y-6">
                     <div id="order_review_wrapper"
                         class="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
-                        <h2 id="order_review_heading" class="text-xl font-bold text-slate-900 dark:text-white mb-6">
+                        <h2 id="order_review_heading" class="text-xl font-bold text-slate-900 dark:text-white pb-3.5 border-b border-slate-100 dark:border-slate-800 mb-5">
                             <?php echo esc_html($summary_title); ?>
                         </h2>
 
