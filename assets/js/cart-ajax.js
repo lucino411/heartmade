@@ -402,12 +402,13 @@
                     $('#summary-title').text('Resumen de la reserva');
                     $('#btn-cart-proceed span').text('Finalizar Reserva');
                     $('#summary-normal-badge-bottom').addClass('hidden');
+                    $('#summary-reserva-badge-bottom').removeClass('hidden');
                 } else {
                     $targetBox.removeClass('opacity-60 is-inactive-group')
                               .addClass('border-slate-900 dark:border-slate-100 bg-white dark:bg-slate-900 shadow-md ring-2 ring-slate-900/10 is-active-group');
                     $('#summary-title').text('Resumen del pedido');
                     $('#btn-cart-proceed span').text('Comprar');
-                    $('#cart-summary-mode-banner').empty();
+                    $('#summary-reserva-badge-bottom').addClass('hidden');
                     if (hasBothGroups) {
                         $('#summary-normal-badge-bottom').removeClass('hidden');
                     } else {
@@ -436,24 +437,19 @@
                                 $('#btn-cart-proceed span').text(response.data.button_text);
                             }
                             
-                            // Actualizar banner informativo del resumen
-                            var $bannerContainer = $('#cart-summary-mode-banner');
+                            // Actualizar mensajes informativos bajo el total
                             var $bottomNormalBadge = $('#summary-normal-badge-bottom');
+                            var $bottomReservaBadge = $('#summary-reserva-badge-bottom');
                             var hasBoth = $('.cart-group-box').length > 1;
 
-                            if (response.data.is_reserva && response.data.reserva_date) {
-                                $bannerContainer.html(
-                                    '<div class="summary-reserva-badge p-4 bg-primary/[0.08] dark:bg-primary/20 border border-primary/30 rounded-xl mb-6">' +
-                                        '<div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">' +
-                                            '📅 <span>Tramitando Reserva</span>' +
-                                        '</div>' +
-                                        '<p class="text-sm font-bold text-on-surface">' + response.data.reserva_date + '</p>' +
-                                        '<p class="text-[11px] text-secondary mt-1.5 leading-snug">No pagas nada hoy. Cupo asegurado en horno. Se transfiere por Nequi 24 horas antes.</p>' +
-                                    '</div>'
-                                );
+                            if (response.data.is_reserva) {
+                                if (response.data.reserva_date) {
+                                    $('#summary-reserva-date-val').text(response.data.reserva_date);
+                                }
+                                $bottomReservaBadge.removeClass('hidden');
                                 $bottomNormalBadge.addClass('hidden');
                             } else {
-                                $bannerContainer.empty();
+                                $bottomReservaBadge.addClass('hidden');
                                 if (hasBoth) {
                                     $bottomNormalBadge.removeClass('hidden');
                                 } else {

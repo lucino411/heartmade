@@ -24,24 +24,6 @@ defined('ABSPATH') || exit;
         <?php echo esc_html(($active_group === 'reserva') ? __('Resumen de la reserva', '_wt') : __('Resumen del pedido', '_wt')); ?>
     </h2>
 
-    <!-- Tarjeta informativa de la modalidad activa (Estilo AliExpress) -->
-    <div id="cart-summary-mode-banner">
-        <?php if ($active_group === 'reserva' && !empty($groups['reserva_date'])): ?>
-            <div class="summary-reserva-badge p-4 bg-primary/[0.08] dark:bg-primary/20 border border-primary/30 rounded-xl mb-6">
-                <div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">
-                    <?php echo wt_get_icon('calendar_month', 'text-base'); ?>
-                    <span><?php esc_html_e('Tramitando Reserva', '_wt'); ?></span>
-                </div>
-                <p class="text-sm font-bold text-on-surface">
-                    <?php echo esc_html(wt_format_reserva_date($groups['reserva_date'])); ?>
-                </p>
-                <p class="text-[11px] text-secondary mt-1.5 leading-snug">
-                    <?php esc_html_e('No pagas nada hoy. Cupo asegurado en horno. Se transfiere por Nequi 24 horas antes.', '_wt'); ?>
-                </p>
-            </div>
-        <?php endif; ?>
-    </div>
-
     <div class="space-y-4 mb-8">
         <!-- Subtotal -->
         <div class="flex justify-between items-center cart-subtotal">
@@ -164,6 +146,19 @@ defined('ABSPATH') || exit;
                 <span class="font-bold text-on-surface block"><?php esc_html_e('Tramitando Compra Inmediata', '_wt'); ?></span>
                 <span class="text-[11px] text-secondary"><?php esc_html_e('Productos listos para entrega habitual. Tu reserva sigue guardada en el carrito.', '_wt'); ?></span>
             </div>
+        </div>
+
+        <div id="summary-reserva-badge-bottom" class="<?php echo ($active_group === 'reserva' && !empty($groups['reserva_date'])) ? '' : 'hidden'; ?> mt-4 p-4 bg-primary/[0.08] dark:bg-primary/20 border border-primary/30 rounded-xl">
+            <div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">
+                <?php echo wt_get_icon('calendar_month', 'text-base'); ?>
+                <span><?php esc_html_e('Tramitando Reserva', '_wt'); ?></span>
+            </div>
+            <p class="text-sm font-bold text-on-surface" id="summary-reserva-date-val">
+                <?php echo esc_html(wt_format_reserva_date($groups['reserva_date'])); ?>
+            </p>
+            <p class="text-[11px] text-secondary mt-1.5 leading-snug">
+                <?php esc_html_e('No pagas nada hoy. Cupo asegurado en horno. Se transfiere por Nequi 24 horas antes.', '_wt'); ?>
+            </p>
         </div>
 
         <?php do_action('woocommerce_cart_totals_after_order_total'); ?>
