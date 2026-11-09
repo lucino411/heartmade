@@ -140,23 +140,23 @@ defined('ABSPATH') || exit;
             </span>
         </div>
 
-        <div id="summary-normal-badge-bottom" class="<?php echo ($groups['both'] && $active_group === 'normal') ? '' : 'hidden'; ?> mt-4 p-3.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-xl text-xs flex items-start gap-2.5">
-            <span class="text-base leading-none">🛍️</span>
-            <div class="leading-relaxed">
-                <span class="font-bold text-on-surface block text-xs"><?php esc_html_e('Tramitando Compra Inmediata', '_wt'); ?></span>
-                <span class="text-[11px] text-secondary"><?php esc_html_e('Productos listos para entrega habitual. Tu reserva sigue guardada en el carrito.', '_wt'); ?></span>
+        <div id="summary-normal-badge-bottom" class="<?php echo ($groups['both'] && $active_group === 'normal') ? '' : 'hidden'; ?> mt-4 p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-xl flex items-start gap-3">
+            <span class="text-xl leading-none">🛍️</span>
+            <div class="leading-normal">
+                <span class="font-bold text-on-surface block text-sm"><?php esc_html_e('Tramitando Compra Inmediata', '_wt'); ?></span>
+                <span class="text-xs sm:text-sm text-secondary mt-0.5 block"><?php esc_html_e('Productos listos para entrega habitual. Tu reserva sigue guardada en el carrito.', '_wt'); ?></span>
             </div>
         </div>
 
-        <div id="summary-reserva-badge-bottom" class="<?php echo ($active_group === 'reserva' && !empty($groups['reserva_date'])) ? '' : 'hidden'; ?> mt-4 p-3.5 bg-primary/[0.04] dark:bg-primary/[0.08] border border-primary/20 rounded-xl">
-            <div class="flex items-center gap-1.5 text-primary font-bold text-[11px] uppercase tracking-wider mb-1">
+        <div id="summary-reserva-badge-bottom" class="<?php echo ($active_group === 'reserva' && !empty($groups['reserva_date'])) ? '' : 'hidden'; ?> mt-4 p-4 bg-primary/[0.04] dark:bg-primary/[0.08] border border-primary/20 rounded-xl">
+            <div class="flex items-center gap-1.5 text-primary font-bold text-xs uppercase tracking-wider mb-1">
                 <?php echo wt_get_icon('calendar_month', 'text-sm'); ?>
                 <span><?php esc_html_e('Tramitando Reserva', '_wt'); ?></span>
             </div>
-            <p class="text-sm font-bold text-on-surface" id="summary-reserva-date-val">
+            <p class="text-base font-bold text-on-surface" id="summary-reserva-date-val">
                 <?php echo esc_html(wt_format_reserva_date($groups['reserva_date'])); ?>
             </p>
-            <p class="text-[11px] text-secondary mt-1 leading-relaxed">
+            <p class="text-xs sm:text-sm text-secondary mt-1 leading-normal">
                 <?php esc_html_e('No pagas nada hoy. Cupo asegurado en horno. Se transfiere por Nequi 24 horas antes.', '_wt'); ?>
             </p>
         </div>
@@ -173,13 +173,13 @@ defined('ABSPATH') || exit;
     <?php if (wc_coupons_enabled()) { ?>
         <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 promo-code-section">
             <label for="coupon_code"
-                class="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-2"><?php esc_html_e('¿Tienes un código de descuento?', '_wt'); ?></label>
+                class="block text-xs sm:text-sm font-bold text-secondary uppercase tracking-wider mb-2"><?php esc_html_e('¿Tienes un código de descuento?', '_wt'); ?></label>
             <div class="flex gap-2">
                 <input type="text" name="coupon_code"
-                    class="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary h-10 transition-all"
+                    class="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary h-11 transition-all"
                     id="coupon_code" value="" placeholder="<?php esc_attr_e('Ingresar código', '_wt'); ?>" />
                 <button type="submit"
-                    class="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors h-10 text-on-surface button"
+                    class="px-5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors h-11 text-on-surface button"
                     name="apply_coupon"
                     value="<?php esc_attr_e('Apply coupon', 'woocommerce'); ?>"><?php esc_html_e('Aplicar', '_wt'); ?></button>
             </div>
@@ -189,7 +189,7 @@ defined('ABSPATH') || exit;
 
     <!-- Trust Icons -->
     <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
-        <div class="flex items-center justify-center gap-2 text-xs font-medium text-secondary/80 bg-slate-50 dark:bg-slate-800/40 py-2.5 px-4 rounded-xl border border-slate-100 dark:border-slate-800/80">
+        <div class="flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-secondary/80 bg-slate-50 dark:bg-slate-800/40 py-2.5 px-4 rounded-xl border border-slate-100 dark:border-slate-800/80">
             <?php echo wt_get_icon('local_shipping', 'text-primary text-base'); ?>
             <span><?php esc_html_e('Envío gratis en compras seleccionadas', '_wt'); ?></span>
         </div>

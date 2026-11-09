@@ -513,10 +513,10 @@ function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'norm
                     $product_name = mb_convert_case($product_name, MB_CASE_TITLE, 'UTF-8');
 
                     if (!$product_permalink) {
-                        echo wp_kses_post('<p class="text-on-surface font-bold text-sm sm:text-base leading-snug">' . $product_name . '</p>');
+                        echo wp_kses_post('<p class="text-on-surface font-bold text-base sm:text-lg leading-snug">' . $product_name . '</p>');
                     } else {
                         echo wp_kses_post(sprintf(
-                            '<a href="%s" class="text-on-surface font-bold text-sm sm:text-base hover:text-primary transition-colors leading-snug line-clamp-2">%s</a>',
+                            '<a href="%s" class="text-on-surface font-bold text-base sm:text-lg hover:text-primary transition-colors leading-snug line-clamp-2">%s</a>',
                             esc_url($product_permalink),
                             $product_name
                         ));
@@ -551,7 +551,7 @@ function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'norm
                     if (!empty($item_data)) {
                         echo '<div class="flex flex-wrap gap-1.5 mt-1.5 cart-item-variations">';
                         foreach ($item_data as $data_str) {
-                            echo '<span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 text-[11px] font-medium text-secondary">';
+                            echo '<span class="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 text-xs sm:text-sm font-medium text-secondary">';
                             echo esc_html($data_str);
                             echo '</span>';
                         }
@@ -562,7 +562,7 @@ function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'norm
             </div>
         </td>
 
-        <td class="px-3 sm:px-4 py-4 sm:py-5 text-secondary text-sm font-medium product-price" data-title="<?php esc_attr_e('Price', 'woocommerce'); ?>">
+        <td class="px-3 sm:px-4 py-4 sm:py-5 text-secondary text-sm sm:text-base font-medium product-price" data-title="<?php esc_attr_e('Price', 'woocommerce'); ?>">
             <?php echo apply_filters('woocommerce_cart_item_price', WC()->cart->get_product_price($_product), $cart_item, $cart_item_key); ?>
         </td>
 
@@ -592,7 +592,7 @@ function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'norm
             ?>
         </td>
 
-        <td class="px-3 sm:px-4 py-4 sm:py-5 text-right text-on-surface font-bold text-sm sm:text-base product-subtotal" data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>" data-cart-key="<?php echo esc_attr($cart_item_key); ?>">
+        <td class="px-3 sm:px-4 py-4 sm:py-5 text-right text-on-surface font-bold text-base sm:text-lg product-subtotal" data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>" data-cart-key="<?php echo esc_attr($cart_item_key); ?>">
             <?php echo apply_filters('woocommerce_cart_item_subtotal', WC()->cart->get_product_subtotal($_product, $cart_item['quantity']), $cart_item, $cart_item_key); ?>
         </td>
 

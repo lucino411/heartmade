@@ -12,12 +12,15 @@ defined('ABSPATH') || exit;
 
 do_action('woocommerce_before_cart'); ?>
 
-<div class="flex flex-wrap items-center gap-2 py-3 text-xs text-secondary/70">
-    <a class="font-medium hover:text-primary transition-colors"
-        href="<?php echo esc_url(home_url('/')); ?>"><?php esc_html_e('Home', '_wt'); ?></a>
-    <span>/</span>
-    <span class="text-on-surface font-semibold"><?php esc_html_e('Carrito de compras', '_wt'); ?></span>
-</div>
+<nav class="flex flex-wrap gap-2 py-4 mb-2 items-center" aria-label="<?php esc_attr_e('Breadcrumb', 'woocommerce'); ?>">
+    <a class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal hover:text-primary transition-colors" href="<?php echo esc_url(home_url('/')); ?>">
+        <?php esc_html_e('Home', 'woocommerce'); ?>
+    </a>
+    <span class="text-slate-400 text-sm font-medium leading-normal">/</span>
+    <span class="text-slate-900 dark:text-white text-sm font-medium leading-normal">
+        <?php esc_html_e('Carrito de compras', '_wt'); ?>
+    </span>
+</nav>
 
 <?php
 $groups = function_exists('wt_get_cart_groups') ? wt_get_cart_groups() : array('both' => false, 'has_normal' => true, 'has_reserva' => false);
@@ -26,11 +29,11 @@ $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart
 
 <?php if ($groups['both']): ?>
 <!-- Mensajito general superior estilo AliExpress -->
-<div class="mb-8 p-4 sm:p-4.5 rounded-2xl bg-amber-500/[0.08] dark:bg-amber-500/[0.12] border border-amber-300/60 dark:border-amber-700/50 text-amber-950 dark:text-amber-200 flex items-center gap-3.5 shadow-xs">
-    <div class="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/60 flex items-center justify-center flex-shrink-0 text-base">
+<div class="mb-8 p-4 sm:p-5 rounded-2xl bg-amber-500/[0.08] dark:bg-amber-500/[0.12] border border-amber-300/60 dark:border-amber-700/50 text-amber-950 dark:text-amber-200 flex items-center gap-3.5 shadow-xs">
+    <div class="w-9 h-9 rounded-full bg-amber-100 dark:bg-amber-900/60 flex items-center justify-center flex-shrink-0 text-lg">
         💡
     </div>
-    <div class="text-xs sm:text-sm leading-relaxed">
+    <div class="text-sm sm:text-base leading-relaxed">
         <strong class="font-bold text-amber-950 dark:text-amber-100"><?php esc_html_e('Tienes productos para hoy y pedidos en reserva:', '_wt'); ?></strong>
         <span class="text-amber-900/90 dark:text-amber-200/90 ml-1"><?php esc_html_e('Selecciona con el botón circular qué pedido deseas tramitar. Los demás productos quedarán guardados en tu bolsa para tu próxima compra.', '_wt'); ?></span>
     </div>
@@ -52,11 +55,11 @@ $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart
                             <h2 class="text-on-surface text-xl sm:text-2xl font-bold tracking-tight">
                                 <?php echo esc_html($groups['both'] ? __('Carrito de compras (Pagar ya)', '_wt') : __('Carrito de compras', '_wt')); ?>
                             </h2>
-                            <p class="text-xs text-secondary mt-0.5">
+                            <p class="text-sm text-secondary mt-1">
                                 <?php esc_html_e('Productos listos para entrega inmediata o recogida hoy.', '_wt'); ?>
                             </p>
                         </div>
-                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">
+                        <span class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">
                             <?php printf(_n('%d artículo en tu bolsa', '%d artículos en tu bolsa', $groups['normal_count'], '_wt'), $groups['normal_count']); ?>
                         </span>
                     </div>
@@ -65,12 +68,12 @@ $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-separate border-spacing-y-3 woocommerce-cart-form__contents" cellspacing="0">
                                 <thead>
-                                    <tr class="text-secondary/70 text-[11px] font-semibold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/80">
-                                        <th class="px-3 sm:px-4 py-2 font-semibold"><?php esc_html_e('Product', 'woocommerce'); ?></th>
-                                        <th class="px-3 sm:px-4 py-2 font-semibold"><?php esc_html_e('Price', 'woocommerce'); ?></th>
-                                        <th class="px-3 sm:px-4 py-2 font-semibold text-center"><?php esc_html_e('Quantity', 'woocommerce'); ?></th>
-                                        <th class="px-3 sm:px-4 py-2 font-semibold text-right"><?php esc_html_e('Total', 'woocommerce'); ?></th>
-                                        <th class="px-3 sm:px-4 py-2"></th>
+                                    <tr class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-semibold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/80">
+                                        <th class="px-3 sm:px-4 py-3 font-semibold"><?php esc_html_e('Product', 'woocommerce'); ?></th>
+                                        <th class="px-3 sm:px-4 py-3 font-semibold"><?php esc_html_e('Price', 'woocommerce'); ?></th>
+                                        <th class="px-3 sm:px-4 py-3 font-semibold text-center"><?php esc_html_e('Quantity', 'woocommerce'); ?></th>
+                                        <th class="px-3 sm:px-4 py-3 font-semibold text-right"><?php esc_html_e('Total', 'woocommerce'); ?></th>
+                                        <th class="px-3 sm:px-4 py-3"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -97,17 +100,17 @@ $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart
                                     <?php esc_html_e('Carrito de Reservas', '_wt'); ?>
                                 </h2>
                                 <?php if (!empty($groups['reserva_date'])): ?>
-                                <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1.5">
+                                <span class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1.5">
                                     <?php echo wt_get_icon('calendar_month', 'text-xs'); ?>
                                     <span><?php echo esc_html(wt_format_reserva_date($groups['reserva_date'])); ?></span>
                                 </span>
                                 <?php endif; ?>
                             </div>
-                            <p class="text-xs text-secondary mt-0.5">
+                            <p class="text-sm text-secondary mt-1">
                                 <?php esc_html_e('Cupo apartado en horno. No pagas nada hoy; cancelas 24 horas antes por Nequi.', '_wt'); ?>
                             </p>
                         </div>
-                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">
+                        <span class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">
                             <?php printf(_n('%d artículo en reserva', '%d artículos en reserva', $groups['reserva_count'], '_wt'), $groups['reserva_count']); ?>
                         </span>
                     </div>
@@ -116,12 +119,12 @@ $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-separate border-spacing-y-3 woocommerce-cart-form__contents" cellspacing="0">
                                 <thead>
-                                    <tr class="text-secondary/70 text-[11px] font-semibold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/80">
-                                        <th class="px-3 sm:px-4 py-2 font-semibold"><?php esc_html_e('Product', 'woocommerce'); ?></th>
-                                        <th class="px-3 sm:px-4 py-2 font-semibold"><?php esc_html_e('Price', 'woocommerce'); ?></th>
-                                        <th class="px-3 sm:px-4 py-2 font-semibold text-center"><?php esc_html_e('Quantity', 'woocommerce'); ?></th>
-                                        <th class="px-3 sm:px-4 py-2 font-semibold text-right"><?php esc_html_e('Total', 'woocommerce'); ?></th>
-                                        <th class="px-3 sm:px-4 py-2"></th>
+                                    <tr class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-semibold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/80">
+                                        <th class="px-3 sm:px-4 py-3 font-semibold"><?php esc_html_e('Product', 'woocommerce'); ?></th>
+                                        <th class="px-3 sm:px-4 py-3 font-semibold"><?php esc_html_e('Price', 'woocommerce'); ?></th>
+                                        <th class="px-3 sm:px-4 py-3 font-semibold text-center"><?php esc_html_e('Quantity', 'woocommerce'); ?></th>
+                                        <th class="px-3 sm:px-4 py-3 font-semibold text-right"><?php esc_html_e('Total', 'woocommerce'); ?></th>
+                                        <th class="px-3 sm:px-4 py-3"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
