@@ -8,7 +8,7 @@
 get_header();
 ?>
 
-<main class="flex-1 px-4 md:px-20 py-8 max-w-[1400px] mx-auto w-full">
+<main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-10 max-w-[1400px] mx-auto w-full">
     <?php
     while (have_posts()):
         the_post();

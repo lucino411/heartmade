@@ -479,22 +479,22 @@ function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'norm
     }
     $product_permalink = apply_filters('woocommerce_cart_item_permalink', $_product->is_visible() ? $_product->get_permalink($cart_item) : '', $cart_item, $cart_item_key);
     ?>
-    <tr class="woocommerce-cart-form__cart-item bg-white dark:bg-slate-900/50 rounded-xl transition-shadow hover:shadow-sm <?php echo esc_attr(apply_filters('woocommerce_cart_item_class', 'cart_item', $cart_item, $cart_item_key)); ?>">
-        <td class="px-4 py-6 rounded-l-xl product-name" data-title="<?php esc_attr_e('Product', 'woocommerce'); ?>">
-            <div class="flex items-center gap-3.5">
+    <tr class="woocommerce-cart-form__cart-item bg-white dark:bg-slate-900/50 rounded-xl transition-shadow hover:shadow-xs <?php echo esc_attr(apply_filters('woocommerce_cart_item_class', 'cart_item', $cart_item, $cart_item_key)); ?>">
+        <td class="px-3 sm:px-4 py-4 sm:py-5 rounded-l-xl product-name" data-title="<?php esc_attr_e('Product', 'woocommerce'); ?>">
+            <div class="flex items-center gap-3 sm:gap-3.5">
                 <?php if ($show_radio): ?>
-                    <label class="flex items-center justify-center cursor-pointer flex-shrink-0 p-1 -ml-1">
+                    <label class="flex items-center justify-center cursor-pointer flex-shrink-0 mr-0.5">
                         <input type="radio" 
                             name="wt_cart_group_select" 
                             value="<?php echo esc_attr($group_type); ?>" 
                             <?php checked($is_active); ?> 
-                            class="w-5 h-5 text-primary border-slate-300 focus:ring-primary radio-cart-group cursor-pointer">
+                            class="w-4.5 h-4.5 text-primary border-slate-300 focus:ring-primary focus:ring-offset-1 radio-cart-group cursor-pointer transition-all">
                     </label>
                 <?php endif; ?>
 
-                <div class="h-24 w-24 flex-shrink-0 bg-center bg-no-repeat bg-cover rounded-lg bg-slate-100 dark:bg-slate-800">
+                <div class="w-20 h-20 sm:w-22 sm:h-22 flex-shrink-0 rounded-xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-2xs bg-slate-50 dark:bg-slate-800/60">
                     <?php
-                    $thumbnail = apply_filters('woocommerce_cart_item_thumbnail', $_product->get_image(), $cart_item, $cart_item_key);
+                    $thumbnail = apply_filters('woocommerce_cart_item_thumbnail', $_product->get_image('woocommerce_thumbnail', array('class' => 'w-full h-full object-cover')), $cart_item, $cart_item_key);
                     if (!$product_permalink) {
                         echo $thumbnail;
                     } else {
@@ -502,7 +502,7 @@ function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'norm
                     }
                     ?>
                 </div>
-                <div>
+                <div class="min-w-0 flex-1">
                     <?php
                     if ($_product->is_type('variation') && $_product->get_parent_id()) {
                         $parent_product = wc_get_product($_product->get_parent_id());
@@ -513,10 +513,10 @@ function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'norm
                     $product_name = mb_convert_case($product_name, MB_CASE_TITLE, 'UTF-8');
 
                     if (!$product_permalink) {
-                        echo wp_kses_post('<p class="text-[#0d141b] dark:text-slate-50 font-bold text-lg">' . $product_name . '</p>');
+                        echo wp_kses_post('<p class="text-on-surface font-bold text-sm sm:text-base leading-snug">' . $product_name . '</p>');
                     } else {
                         echo wp_kses_post(sprintf(
-                            '<a href="%s" class="text-[#0d141b] dark:text-slate-50 font-bold text-lg hover:text-primary transition-colors">%s</a>',
+                            '<a href="%s" class="text-on-surface font-bold text-sm sm:text-base hover:text-primary transition-colors leading-snug line-clamp-2">%s</a>',
                             esc_url($product_permalink),
                             $product_name
                         ));
@@ -549,8 +549,12 @@ function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'norm
                     }
 
                     if (!empty($item_data)) {
-                        echo '<div class="text-secondary/80 font-label-md text-sm mt-1 mb-2 cart-item-variations">';
-                        echo esc_html(implode(' | ', $item_data));
+                        echo '<div class="flex flex-wrap gap-1.5 mt-1.5 cart-item-variations">';
+                        foreach ($item_data as $data_str) {
+                            echo '<span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 text-[11px] font-medium text-secondary">';
+                            echo esc_html($data_str);
+                            echo '</span>';
+                        }
                         echo '</div>';
                     }
                     ?>
@@ -558,11 +562,11 @@ function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'norm
             </div>
         </td>
 
-        <td class="px-4 py-6 text-[#0d141b] dark:text-slate-50 font-medium product-price" data-title="<?php esc_attr_e('Price', 'woocommerce'); ?>">
+        <td class="px-3 sm:px-4 py-4 sm:py-5 text-secondary text-sm font-medium product-price" data-title="<?php esc_attr_e('Price', 'woocommerce'); ?>">
             <?php echo apply_filters('woocommerce_cart_item_price', WC()->cart->get_product_price($_product), $cart_item, $cart_item_key); ?>
         </td>
 
-        <td class="px-4 py-6 product-quantity" data-title="<?php esc_attr_e('Quantity', 'woocommerce'); ?>">
+        <td class="px-3 sm:px-4 py-4 sm:py-5 text-center product-quantity" data-title="<?php esc_attr_e('Quantity', 'woocommerce'); ?>">
             <?php
             if ($_product->is_sold_individually()) {
                 $min_quantity = 1;
@@ -588,16 +592,16 @@ function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'norm
             ?>
         </td>
 
-        <td class="px-4 py-6 text-right text-[#0d141b] dark:text-slate-50 font-bold product-subtotal" data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>" data-cart-key="<?php echo esc_attr($cart_item_key); ?>">
+        <td class="px-3 sm:px-4 py-4 sm:py-5 text-right text-on-surface font-bold text-sm sm:text-base product-subtotal" data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>" data-cart-key="<?php echo esc_attr($cart_item_key); ?>">
             <?php echo apply_filters('woocommerce_cart_item_subtotal', WC()->cart->get_product_subtotal($_product, $cart_item['quantity']), $cart_item, $cart_item_key); ?>
         </td>
 
-        <td class="px-4 py-6 rounded-r-xl text-right product-remove">
+        <td class="px-3 sm:px-4 py-4 sm:py-5 rounded-r-xl text-right product-remove">
             <?php
             echo apply_filters(
                 'woocommerce_cart_item_remove_link',
                 sprintf(
-                    '<a href="%s" class="text-[#4c739a] hover:text-red-500 transition-colors" aria-label="%s" data-product_id="%s" data-product_sku="%s">' . wt_get_icon('delete', '') . '</a>',
+                    '<a href="%s" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all" aria-label="%s" data-product_id="%s" data-product_sku="%s">' . wt_get_icon('delete', 'text-lg') . '</a>',
                     esc_url(wc_get_cart_remove_url($cart_item_key)),
                     esc_attr(sprintf(__('Remove %s from cart', 'woocommerce'), wp_strip_all_tags($product_name))),
                     esc_attr($product_id),

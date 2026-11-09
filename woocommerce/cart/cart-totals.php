@@ -20,15 +20,15 @@ defined('ABSPATH') || exit;
     $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart_group() : 'normal';
     ?>
 
-    <h2 class="text-[#0d141b] dark:text-white text-2xl font-bold mb-4" id="summary-title">
+    <h2 class="text-on-surface text-lg sm:text-xl font-bold tracking-tight pb-3 border-b border-slate-100 dark:border-slate-800 mb-5" id="summary-title">
         <?php echo esc_html(($active_group === 'reserva') ? __('Resumen de la reserva', '_wt') : __('Resumen del pedido', '_wt')); ?>
     </h2>
 
-    <div class="space-y-4 mb-8">
+    <div class="space-y-3.5 mb-6">
         <!-- Subtotal -->
         <div class="flex justify-between items-center cart-subtotal">
-            <span class="text-[#4c739a] font-medium"><?php esc_html_e('Subtotal', 'woocommerce'); ?></span>
-            <span class="text-[#0d141b] dark:text-slate-50 font-bold" id="summary-subtotal-val"
+            <span class="text-secondary text-sm font-medium"><?php esc_html_e('Subtotal', 'woocommerce'); ?></span>
+            <span class="text-on-surface font-semibold text-sm sm:text-base" id="summary-subtotal-val"
                 data-title="<?php esc_attr_e('Subtotal', 'woocommerce'); ?>">
                 <?php
                 if ($groups['both']) {
@@ -44,8 +44,8 @@ defined('ABSPATH') || exit;
         <?php foreach (WC()->cart->get_coupons() as $code => $coupon): ?>
             <div
                 class="flex justify-between items-center cart-discount coupon-<?php echo esc_attr(sanitize_title($code)); ?>">
-                <span class="text-[#4c739a] font-medium"><?php wc_cart_totals_coupon_label($coupon); ?></span>
-                <span class="text-[#0d141b] dark:text-slate-50 font-bold"
+                <span class="text-secondary text-sm font-medium"><?php wc_cart_totals_coupon_label($coupon); ?></span>
+                <span class="text-on-surface font-semibold text-sm sm:text-base"
                     data-title="<?php echo esc_attr(wc_cart_totals_coupon_label($coupon, false)); ?>"><?php wc_cart_totals_coupon_html($coupon); ?></span>
             </div>
         <?php endforeach; ?>
@@ -54,7 +54,7 @@ defined('ABSPATH') || exit;
         <?php if (WC()->cart->needs_shipping() && WC()->cart->show_shipping()): ?>
             <?php do_action('woocommerce_cart_totals_before_shipping'); ?>
             <div class="flex justify-between items-center shipping">
-                <span class="text-[#4c739a] font-medium"><?php esc_html_e('Envío', '_wt'); ?></span>
+                <span class="text-secondary text-sm font-medium"><?php esc_html_e('Envío', '_wt'); ?></span>
                 <?php
                 $packages = WC()->shipping->get_packages();
                 foreach ($packages as $i => $package) {
@@ -62,7 +62,7 @@ defined('ABSPATH') || exit;
                     $methods = $package['rates'];
                     foreach ($methods as $method) {
                         if ($chosen_method === $method->id || (empty($chosen_method) && $i === 0)) {
-                            echo '<span class="text-[#0d141b] dark:text-slate-50 font-bold">' . wc_price($method->cost) . '</span>';
+                            echo '<span class="text-on-surface font-semibold text-sm sm:text-base">' . wc_price($method->cost) . '</span>';
                             break;
                         }
                     }
@@ -72,8 +72,8 @@ defined('ABSPATH') || exit;
             <?php do_action('woocommerce_cart_totals_after_shipping'); ?>
         <?php elseif (WC()->cart->needs_shipping() && 'yes' === get_option('woocommerce_enable_shipping_calc')): ?>
             <div class="flex justify-between items-center shipping">
-                <span class="text-[#4c739a] font-medium"><?php esc_html_e('Estimated Shipping', 'woocommerce'); ?></span>
-                <span class="text-[#4c739a] font-medium italic"
+                <span class="text-secondary text-sm font-medium"><?php esc_html_e('Estimated Shipping', 'woocommerce'); ?></span>
+                <span class="text-secondary text-sm font-medium italic"
                     data-title="<?php esc_attr_e('Shipping', 'woocommerce'); ?>"><?php esc_html_e('Calculated at checkout', '_wt'); ?></span>
             </div>
         <?php endif; ?>
@@ -81,8 +81,8 @@ defined('ABSPATH') || exit;
         <!-- Fees -->
         <?php foreach (WC()->cart->get_fees() as $fee): ?>
             <div class="flex justify-between items-center fee">
-                <span class="text-[#4c739a] font-medium"><?php echo esc_html($fee->name); ?></span>
-                <span class="text-[#0d141b] dark:text-slate-50 font-bold"
+                <span class="text-secondary text-sm font-medium"><?php echo esc_html($fee->name); ?></span>
+                <span class="text-on-surface font-semibold text-sm sm:text-base"
                     data-title="<?php echo esc_attr($fee->name); ?>"><?php wc_cart_totals_fee_html($fee); ?></span>
             </div>
         <?php endforeach; ?>
@@ -103,8 +103,8 @@ defined('ABSPATH') || exit;
                     ?>
                     <div class="flex justify-between items-center tax-rate tax-rate-<?php echo esc_attr(sanitize_title($code)); ?>">
                         <span
-                            class="text-[#4c739a] font-medium"><?php echo esc_html($tax->label) . $estimated_text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-                        <span class="text-[#0d141b] dark:text-slate-50 font-bold"
+                            class="text-secondary text-sm font-medium"><?php echo esc_html($tax->label) . $estimated_text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+                        <span class="text-on-surface font-semibold text-sm sm:text-base"
                             data-title="<?php echo esc_attr($tax->label); ?>"><?php echo wp_kses_post($tax->formatted_amount); ?></span>
                     </div>
                     <?php
@@ -113,8 +113,8 @@ defined('ABSPATH') || exit;
                 ?>
                 <div class="flex justify-between items-center tax-total">
                     <span
-                        class="text-[#4c739a] font-medium"><?php echo esc_html(WC()->countries->tax_or_vat()) . $estimated_text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-                    <span class="text-[#0d141b] dark:text-slate-50 font-bold"
+                        class="text-secondary text-sm font-medium"><?php echo esc_html(WC()->countries->tax_or_vat()) . $estimated_text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+                    <span class="text-on-surface font-semibold text-sm sm:text-base"
                         data-title="<?php echo esc_attr(WC()->countries->tax_or_vat()); ?>"><?php wc_cart_totals_taxes_total_html(); ?></span>
                 </div>
                 <?php
@@ -125,10 +125,10 @@ defined('ABSPATH') || exit;
         <?php do_action('woocommerce_cart_totals_before_order_total'); ?>
 
         <!-- Total -->
-        <div class="pt-4 border-t border-[#e7edf3] dark:border-slate-800 flex justify-between items-center order-total">
+        <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex justify-between items-baseline order-total">
             <span
-                class="text-[#0d141b] dark:text-white text-xl font-black"><?php esc_html_e('Total', 'woocommerce'); ?></span>
-            <span class="text-[#0d141b] dark:text-white text-2xl font-black" id="summary-total-val"
+                class="text-on-surface text-base sm:text-lg font-bold"><?php esc_html_e('Total', 'woocommerce'); ?></span>
+            <span class="text-on-surface text-2xl font-black tracking-tight" id="summary-total-val"
                 data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>">
                 <?php
                 if ($groups['both']) {
@@ -140,23 +140,23 @@ defined('ABSPATH') || exit;
             </span>
         </div>
 
-        <div id="summary-normal-badge-bottom" class="<?php echo ($groups['both'] && $active_group === 'normal') ? '' : 'hidden'; ?> mt-4 p-3.5 bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-secondary flex items-start gap-2.5">
-            <span class="text-base">🛍️</span>
-            <div>
-                <span class="font-bold text-on-surface block"><?php esc_html_e('Tramitando Compra Inmediata', '_wt'); ?></span>
+        <div id="summary-normal-badge-bottom" class="<?php echo ($groups['both'] && $active_group === 'normal') ? '' : 'hidden'; ?> mt-4 p-3.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-xl text-xs flex items-start gap-2.5">
+            <span class="text-base leading-none">🛍️</span>
+            <div class="leading-relaxed">
+                <span class="font-bold text-on-surface block text-xs"><?php esc_html_e('Tramitando Compra Inmediata', '_wt'); ?></span>
                 <span class="text-[11px] text-secondary"><?php esc_html_e('Productos listos para entrega habitual. Tu reserva sigue guardada en el carrito.', '_wt'); ?></span>
             </div>
         </div>
 
-        <div id="summary-reserva-badge-bottom" class="<?php echo ($active_group === 'reserva' && !empty($groups['reserva_date'])) ? '' : 'hidden'; ?> mt-4 p-4 bg-primary/[0.08] dark:bg-primary/20 border border-primary/30 rounded-xl">
-            <div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">
-                <?php echo wt_get_icon('calendar_month', 'text-base'); ?>
+        <div id="summary-reserva-badge-bottom" class="<?php echo ($active_group === 'reserva' && !empty($groups['reserva_date'])) ? '' : 'hidden'; ?> mt-4 p-3.5 bg-primary/[0.04] dark:bg-primary/[0.08] border border-primary/20 rounded-xl">
+            <div class="flex items-center gap-1.5 text-primary font-bold text-[11px] uppercase tracking-wider mb-1">
+                <?php echo wt_get_icon('calendar_month', 'text-sm'); ?>
                 <span><?php esc_html_e('Tramitando Reserva', '_wt'); ?></span>
             </div>
             <p class="text-sm font-bold text-on-surface" id="summary-reserva-date-val">
                 <?php echo esc_html(wt_format_reserva_date($groups['reserva_date'])); ?>
             </p>
-            <p class="text-[11px] text-secondary mt-1.5 leading-snug">
+            <p class="text-[11px] text-secondary mt-1 leading-relaxed">
                 <?php esc_html_e('No pagas nada hoy. Cupo asegurado en horno. Se transfiere por Nequi 24 horas antes.', '_wt'); ?>
             </p>
         </div>
@@ -171,34 +171,28 @@ defined('ABSPATH') || exit;
 
     <!-- Promo Code Section -->
     <?php if (wc_coupons_enabled()) { ?>
-        <div class="mt-8 promo-code-section">
+        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 promo-code-section">
             <label for="coupon_code"
-                class="block text-xs font-bold text-[#4c739a] uppercase tracking-wider mb-2"><?php esc_html_e('Have a promo code?', '_wt'); ?></label>
+                class="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-2"><?php esc_html_e('¿Tienes un código de descuento?', '_wt'); ?></label>
             <div class="flex gap-2">
                 <input type="text" name="coupon_code"
-                    class="flex-1 bg-background-light dark:bg-slate-800 border-none rounded-lg px-4 text-sm focus:ring-1 focus:ring-primary h-10"
-                    id="coupon_code" value="" placeholder="<?php esc_attr_e('Enter code', '_wt'); ?>" />
+                    class="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary h-10 transition-all"
+                    id="coupon_code" value="" placeholder="<?php esc_attr_e('Ingresar código', '_wt'); ?>" />
                 <button type="submit"
-                    class="px-4 py-2 border border-[#cfdbe7] dark:border-slate-700 rounded-lg text-sm font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors h-10 button"
+                    class="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors h-10 text-on-surface button"
                     name="apply_coupon"
-                    value="<?php esc_attr_e('Apply coupon', 'woocommerce'); ?>"><?php esc_html_e('Apply', 'woocommerce'); ?></button>
+                    value="<?php esc_attr_e('Apply coupon', 'woocommerce'); ?>"><?php esc_html_e('Aplicar', '_wt'); ?></button>
             </div>
             <?php do_action('woocommerce_cart_coupon'); ?>
         </div>
     <?php } ?>
 
     <!-- Trust Icons -->
-    <div class="mt-8 pt-8 border-t border-[#e7edf3] dark:border-slate-800 flex justify-center gap-4">
-        <div class="flex flex-col items-center gap-2 text-center">
-            <?php echo wt_get_icon('local_shipping', 'text-primary'); ?>
-            <span
-                class="text-[10px] font-bold text-[#4c739a] uppercase"><?php esc_html_e('Envío gratis', '_wt'); ?></span>
+    <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-center justify-center gap-2 text-xs font-medium text-secondary/80 bg-slate-50 dark:bg-slate-800/40 py-2.5 px-4 rounded-xl border border-slate-100 dark:border-slate-800/80">
+            <?php echo wt_get_icon('local_shipping', 'text-primary text-base'); ?>
+            <span><?php esc_html_e('Envío gratis en compras seleccionadas', '_wt'); ?></span>
         </div>
-        <!-- <div class="flex flex-col items-center gap-2 text-center">
-            <?php echo wt_get_icon('verified_user', 'text-primary'); ?>
-            <span
-                class="text-[10px] font-bold text-[#4c739a] uppercase"><?php // esc_html_e('2-Year Warranty', '_wt'); ?></span>
-        </div> -->
     </div>
 
     <?php do_action('woocommerce_after_cart_totals'); ?>
