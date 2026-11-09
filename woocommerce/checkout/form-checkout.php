@@ -19,6 +19,9 @@ if (!$checkout->is_registration_enabled() && $checkout->is_registration_required
     return;
 }
 
+$is_reserva = function_exists('wt_cart_has_reserva') && wt_cart_has_reserva();
+$page_title = $is_reserva ? __('Finalizar Reserva', '_wt') : __('Finalizar compra', '_wt');
+$summary_title = $is_reserva ? __('Resumen de la reserva', '_wt') : __('Resumen del pedido', '_wt');
 ?>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 not-prose">
@@ -141,14 +144,14 @@ if (!$checkout->is_registration_enabled() && $checkout->is_registration_required
                 href="<?php echo esc_url(wc_get_cart_url()); ?>"><?php esc_html_e('Carrito', '_wt'); ?></a>
             <?php echo wt_get_icon('chevron_right', 'text-sm opacity-30'); ?>
             <span
-                class="font-bold text-slate-900 dark:text-white uppercase tracking-widest text-[11px]"><?php esc_html_e('Finalizar compra', '_wt'); ?></span>
+                class="font-bold text-slate-900 dark:text-white uppercase tracking-widest text-[11px]"><?php echo esc_html($page_title); ?></span>
         </div>
 
         <div class="flex flex-col lg:flex-row gap-12">
             <!-- Left Column: Checkout Form -->
             <div class="flex-1 min-w-0 space-y-12">
                 <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-                    <?php esc_html_e('Finalizar compra', '_wt'); ?>
+                    <?php echo esc_html($page_title); ?>
                 </h1>
 
                 <?php if ($checkout->get_checkout_fields()): ?>
@@ -180,7 +183,7 @@ if (!$checkout->is_registration_enabled() && $checkout->is_registration_required
                     <div id="order_review_wrapper"
                         class="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
                         <h2 id="order_review_heading" class="text-xl font-bold text-slate-900 dark:text-white mb-6">
-                            <?php esc_html_e('Resumen del pedido', '_wt'); ?>
+                            <?php echo esc_html($summary_title); ?>
                         </h2>
 
                         <?php do_action('woocommerce_checkout_before_order_review'); ?>

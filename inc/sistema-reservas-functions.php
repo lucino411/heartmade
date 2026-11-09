@@ -890,35 +890,6 @@ function wt_checkout_template_hierarchy($template) {
 }
 
 /**
- * Renderiza el banner informativo de Reserva en el Checkout
- */
-add_action('woocommerce_before_checkout_form', 'wt_render_checkout_reserva_banner', 5);
-function wt_render_checkout_reserva_banner() {
-    $fecha_reserva = wt_cart_has_reserva();
-    if (!$fecha_reserva) {
-        return;
-    }
-    ?>
-    <div class="mb-8 p-5 sm:p-6 bg-primary/[0.07] dark:bg-primary/20 border-2 border-primary/40 rounded-2xl flex items-start gap-4">
-        <div class="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center text-2xl flex-shrink-0 shadow-md">
-            <?php echo wt_get_icon('calendar_month', 'text-2xl'); ?>
-        </div>
-        <div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary text-white mb-1.5">
-                <span><?php esc_html_e('Finalizando Pedido en Reserva', '_wt'); ?></span>
-            </div>
-            <h3 class="text-base sm:text-lg font-bold text-on-surface">
-                <?php printf(esc_html__('Fecha de entrega de tu pedido: %s', '_wt'), wt_format_reserva_date($fecha_reserva)); ?>
-            </h3>
-            <p class="text-xs text-secondary mt-1 max-w-2xl leading-relaxed">
-                <?php esc_html_e('Tu reserva aparta el cupo de horneado en nuestra cocina. Te enviaremos un correo con el recordatorio y datos de Nequi para realizar el pago 24 horas antes de la entrega.', '_wt'); ?>
-            </p>
-        </div>
-    </div>
-    <?php
-}
-
-/**
  * Validación estricta al procesar el Checkout:
  * Si es una reserva, comprueba que el cliente no tenga ya una reserva activa.
  */
