@@ -386,6 +386,10 @@
                 var $allBoxes = $('.cart-group-box');
                 var $targetBox = $('.cart-group-box[data-group="' + selectedGroup + '"]');
 
+                // Sincronizar todos los radios de fila del mismo grupo
+                $('.radio-cart-group[value="' + selectedGroup + '"]').prop('checked', true);
+                $('.radio-cart-group[value!="' + selectedGroup + '"]').prop('checked', false);
+
                 // 1. Efecto visual inmediato
                 $allBoxes.removeClass('border-slate-900 border-primary shadow-md ring-2 ring-slate-900/10 ring-primary/20 is-active-group')
                          .addClass('border-slate-200 dark:border-slate-800 opacity-60 is-inactive-group');

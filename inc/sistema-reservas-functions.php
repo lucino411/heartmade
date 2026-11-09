@@ -469,7 +469,7 @@ function wt_mark_order_as_reserva_if_applicable($order, $data) {
 /**
  * Renderiza una fila de producto en la tabla del carrito (Compartida por grupos estilo AliExpress)
  */
-function wt_render_cart_item_row($cart_item_key, $cart_item) {
+function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'normal', $show_radio = false, $is_active = true) {
     $_product = apply_filters('woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key);
     $product_id = apply_filters('woocommerce_cart_item_product_id', $cart_item['product_id'], $cart_item, $cart_item_key);
     $product_name = apply_filters('woocommerce_cart_item_name', $_product->get_name(), $cart_item, $cart_item_key);
@@ -481,7 +481,17 @@ function wt_render_cart_item_row($cart_item_key, $cart_item) {
     ?>
     <tr class="woocommerce-cart-form__cart-item bg-white dark:bg-slate-900/50 rounded-xl transition-shadow hover:shadow-sm <?php echo esc_attr(apply_filters('woocommerce_cart_item_class', 'cart_item', $cart_item, $cart_item_key)); ?>">
         <td class="px-4 py-6 rounded-l-xl product-name" data-title="<?php esc_attr_e('Product', 'woocommerce'); ?>">
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3.5">
+                <?php if ($show_radio): ?>
+                    <label class="flex items-center justify-center cursor-pointer flex-shrink-0 p-1 -ml-1">
+                        <input type="radio" 
+                            name="wt_cart_group_select" 
+                            value="<?php echo esc_attr($group_type); ?>" 
+                            <?php checked($is_active); ?> 
+                            class="w-5 h-5 text-primary border-slate-300 focus:ring-primary radio-cart-group cursor-pointer">
+                    </label>
+                <?php endif; ?>
+
                 <div class="h-24 w-24 flex-shrink-0 bg-center bg-no-repeat bg-cover rounded-lg bg-slate-100 dark:bg-slate-800">
                     <?php
                     $thumbnail = apply_filters('woocommerce_cart_item_thumbnail', $_product->get_image(), $cart_item, $cart_item_key);
