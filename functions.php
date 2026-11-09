@@ -624,6 +624,9 @@ function wt_add_to_cart_fragments($fragments)
     $fragments['#side-cart-status'] = '<div id="side-cart-status" class="hidden" data-items-count="' . WC()->cart->get_cart_contents_count() . '"></div>';
     $fragments['#header-cart-count'] = '<div id="header-cart-count">' . wt_render_header_cart_count() . '</div>';
     $fragments['.woocommerce-notices-wrapper'] = '<div class="woocommerce-notices-wrapper">' . wc_print_notices(true) . '</div>';
+    if (function_exists('wt_render_cart_both_groups_banner')) {
+        $fragments['#cart-both-groups-banner-wrapper'] = wt_render_cart_both_groups_banner();
+    }
 
     return $fragments;
 }

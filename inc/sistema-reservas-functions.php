@@ -849,6 +849,33 @@ function wt_cart_has_reserva() {
 }
 
 /**
+ * Renderiza el contenedor y banner estilo AliExpress cuando coexisten productos normales y en reserva
+ */
+function wt_render_cart_both_groups_banner($groups = null) {
+    if ($groups === null && function_exists('wt_get_cart_groups')) {
+        $groups = wt_get_cart_groups();
+    }
+    ob_start();
+    ?>
+    <div id="cart-both-groups-banner-wrapper">
+        <?php if (!empty($groups['both'])): ?>
+        <!-- Mensajito general superior estilo AliExpress -->
+        <div id="cart-both-groups-banner" class="mb-8 p-4 sm:p-5 rounded-2xl bg-amber-500/[0.08] dark:bg-amber-500/[0.12] border border-amber-300/60 dark:border-amber-700/50 text-amber-950 dark:text-amber-200 flex items-center gap-3.5 shadow-xs">
+            <div class="w-9 h-9 rounded-full bg-amber-100 dark:bg-amber-900/60 flex items-center justify-center flex-shrink-0 text-lg">
+                💡
+            </div>
+            <div class="text-sm sm:text-base leading-relaxed">
+                <strong class="font-bold text-amber-950 dark:text-amber-100"><?php esc_html_e('Tienes productos para hoy y pedidos en reserva:', '_wt'); ?></strong>
+                <span class="text-amber-900/90 dark:text-amber-200/90 ml-1"><?php esc_html_e('Selecciona con el botón circular qué pedido deseas tramitar. Los demás productos quedarán guardados en tu bolsa para tu próxima compra.', '_wt'); ?></span>
+            </div>
+        </div>
+        <?php endif; ?>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+
+/**
  * Renderiza el banner informativo de Reserva en el Checkout
  */
 add_action('woocommerce_before_checkout_form', 'wt_render_checkout_reserva_banner', 5);

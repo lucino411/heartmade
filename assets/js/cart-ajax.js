@@ -110,10 +110,52 @@
             }
         };
 
+        // Sincronizar visibilidad del banner de doble grupo (AliExpress) y selectores
+        function syncCartGroupsBanner() {
+            var $normalItems = $('.cart-section-normal .cart_item');
+            var $reservaItems = $('.cart-section-reserva .cart_item');
+            var hasNormal = $normalItems.length > 0;
+            var hasReserva = $reservaItems.length > 0;
+            var hasBoth = hasNormal && hasReserva;
+
+            var $bannerWrapper = $('#cart-both-groups-banner-wrapper');
+            var $banner = $('#cart-both-groups-banner');
+
+            if (!hasBoth) {
+                if ($banner.length) {
+                    $banner.stop(true, true).slideUp(150, function() {
+                        $(this).remove();
+                    });
+                }
+                $bannerWrapper.empty();
+
+                // Remover selectores circulares si ya no coexisten ambos grupos
+                $('.radio-cart-group').closest('label').remove();
+
+                // Restaurar opacidad si el grupo restante estaba inactivo
+                $('.cart-group-box').removeClass('opacity-70 opacity-60 is-inactive-group');
+
+                // Ocultar badges de doble grupo bajo el total
+                $('#summary-normal-badge-bottom').addClass('hidden');
+                if (!hasReserva) {
+                    $('#summary-reserva-badge-bottom').addClass('hidden');
+                }
+            }
+        }
+
         // Standard WooCommerce fragment refresh events
-        $body.on('removed_from_cart updated_cart_totals added_to_cart updated_wc_div', function () {
+        $body.on('removed_from_cart updated_cart_totals added_to_cart updated_wc_div item_removed_from_classic_cart wc_fragments_refreshed', function () {
             updateLayout();
+            syncCartGroupsBanner();
         });
+
+        // Al remover ítem mediante llamada AJAX de WooCommerce, forzar actualización del contador del header
+        $body.on('item_removed_from_classic_cart removed_from_cart updated_wc_div', function () {
+            $(document.body).trigger('wc_fragment_refresh');
+        });
+
+        // Chequeo inicial
+        syncCartGroupsBanner();
 
         // Show success notification on add to cart
         $body.on('added_to_cart', function () {
