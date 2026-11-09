@@ -39,14 +39,6 @@ defined('ABSPATH') || exit;
                     <?php esc_html_e('No pagas nada hoy. Cupo asegurado en horno. Se transfiere por Nequi 24 horas antes.', '_wt'); ?>
                 </p>
             </div>
-        <?php elseif ($groups['both'] && $active_group === 'normal'): ?>
-            <div class="summary-normal-badge p-3.5 bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl mb-6 text-xs text-secondary flex items-start gap-2.5">
-                <span class="text-base">🛍️</span>
-                <div>
-                    <span class="font-bold text-on-surface block"><?php esc_html_e('Tramitando Compra Inmediata', '_wt'); ?></span>
-                    <span class="text-[11px] text-secondary"><?php esc_html_e('Productos listos para entrega habitual. Tu reserva sigue guardada en el carrito.', '_wt'); ?></span>
-                </div>
-            </div>
         <?php endif; ?>
     </div>
 
@@ -166,10 +158,12 @@ defined('ABSPATH') || exit;
             </span>
         </div>
 
-        <div id="summary-reserva-paytoday" class="<?php echo ($active_group === 'reserva') ? '' : 'hidden'; ?> mt-2 text-right">
-            <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full inline-block">
-                <?php esc_html_e('Total a pagar hoy: $0 (Pagas 24h antes)', '_wt'); ?>
-            </span>
+        <div id="summary-normal-badge-bottom" class="<?php echo ($groups['both'] && $active_group === 'normal') ? '' : 'hidden'; ?> mt-4 p-3.5 bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-secondary flex items-start gap-2.5">
+            <span class="text-base">🛍️</span>
+            <div>
+                <span class="font-bold text-on-surface block"><?php esc_html_e('Tramitando Compra Inmediata', '_wt'); ?></span>
+                <span class="text-[11px] text-secondary"><?php esc_html_e('Productos listos para entrega habitual. Tu reserva sigue guardada en el carrito.', '_wt'); ?></span>
+            </div>
         </div>
 
         <?php do_action('woocommerce_cart_totals_after_order_total'); ?>

@@ -394,18 +394,25 @@
                 $allBoxes.removeClass('border-slate-900 border-primary shadow-md ring-2 ring-slate-900/10 ring-primary/20 is-active-group')
                          .addClass('border-slate-200 dark:border-slate-800 opacity-60 is-inactive-group');
 
+                var hasBothGroups = $('.cart-group-box').length > 1;
+
                 if (selectedGroup === 'reserva') {
                     $targetBox.removeClass('opacity-60 is-inactive-group')
                               .addClass('border-primary bg-primary/[0.03] dark:bg-primary/[0.08] shadow-md ring-2 ring-primary/20 is-active-group');
                     $('#summary-title').text('Resumen de la reserva');
                     $('#btn-cart-proceed span').text('Finalizar Reserva');
-                    $('#summary-reserva-paytoday').removeClass('hidden');
+                    $('#summary-normal-badge-bottom').addClass('hidden');
                 } else {
                     $targetBox.removeClass('opacity-60 is-inactive-group')
                               .addClass('border-slate-900 dark:border-slate-100 bg-white dark:bg-slate-900 shadow-md ring-2 ring-slate-900/10 is-active-group');
                     $('#summary-title').text('Resumen del pedido');
                     $('#btn-cart-proceed span').text('Comprar');
-                    $('#summary-reserva-paytoday').addClass('hidden');
+                    $('#cart-summary-mode-banner').empty();
+                    if (hasBothGroups) {
+                        $('#summary-normal-badge-bottom').removeClass('hidden');
+                    } else {
+                        $('#summary-normal-badge-bottom').addClass('hidden');
+                    }
                 }
 
                 // 2. Notificar al servidor vía AJAX para actualizar sesión y fragmentos de WooCommerce
@@ -431,6 +438,9 @@
                             
                             // Actualizar banner informativo del resumen
                             var $bannerContainer = $('#cart-summary-mode-banner');
+                            var $bottomNormalBadge = $('#summary-normal-badge-bottom');
+                            var hasBoth = $('.cart-group-box').length > 1;
+
                             if (response.data.is_reserva && response.data.reserva_date) {
                                 $bannerContainer.html(
                                     '<div class="summary-reserva-badge p-4 bg-primary/[0.08] dark:bg-primary/20 border border-primary/30 rounded-xl mb-6">' +
@@ -441,16 +451,14 @@
                                         '<p class="text-[11px] text-secondary mt-1.5 leading-snug">No pagas nada hoy. Cupo asegurado en horno. Se transfiere por Nequi 24 horas antes.</p>' +
                                     '</div>'
                                 );
+                                $bottomNormalBadge.addClass('hidden');
                             } else {
-                                $bannerContainer.html(
-                                    '<div class="summary-normal-badge p-3.5 bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl mb-6 text-xs text-secondary flex items-start gap-2.5">' +
-                                        '<span class="text-base">🛍️</span>' +
-                                        '<div>' +
-                                            '<span class="font-bold text-on-surface block">Tramitando Compra Inmediata</span>' +
-                                            '<span class="text-[11px] text-secondary">Productos listos para entrega habitual. Tu reserva sigue guardada en el carrito.</span>' +
-                                        '</div>' +
-                                    '</div>'
-                                );
+                                $bannerContainer.empty();
+                                if (hasBoth) {
+                                    $bottomNormalBadge.removeClass('hidden');
+                                } else {
+                                    $bottomNormalBadge.addClass('hidden');
+                                }
                             }
                         }
                     }
