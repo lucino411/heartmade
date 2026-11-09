@@ -99,13 +99,31 @@ if ( $show_downloads ) {
 
 	<?php
 	remove_action( 'woocommerce_order_details_after_order_table', 'woocommerce_order_again_button' );
-	if ( $order->has_status( apply_filters( 'woocommerce_valid_order_statuses_for_order_again', array( 'completed' ) ) ) ) {
+	$has_order_again = $order->has_status( apply_filters( 'woocommerce_valid_order_statuses_for_order_again', array( 'completed' ) ) );
+	if ( $has_order_again || ! empty( $actions ) ) {
 		?>
-		<div class="mt-8 flex justify-end">
-			<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'order_again', $order->get_id(), wc_get_cart_url() ), 'woocommerce-order_again' ) ); ?>" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-on-primary font-bold text-sm transition-transform hover:scale-105 shadow-sm hover:shadow-md">
-				<?php echo wt_get_icon('shopping_cart', 'text-[20px]'); ?>
-				<?php esc_html_e( 'Volver a pedirlo', '_wt' ); ?>
-			</a>
+		<div class="mt-8 flex flex-wrap justify-end gap-3 items-center">
+			<?php if ( ! empty( $actions ) ) : ?>
+				<?php foreach ( $actions as $key => $action ) : ?>
+					<?php if ( 'cancel' === $key ) : ?>
+						<a href="<?php echo esc_url( $action['url'] ); ?>" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 font-bold text-sm hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all shadow-xs" onclick="return confirm('<?php echo esc_js( __( '¿Estás seguro de que deseas cancelar esta reserva? Esta acción liberará tu cupo en el horno.', '_wt' ) ); ?>');">
+							<?php echo wt_get_icon('close', 'text-base'); ?>
+							<?php echo esc_html( $action['name'] ); ?>
+						</a>
+					<?php else : ?>
+						<a href="<?php echo esc_url( $action['url'] ); ?>" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-on-surface font-bold text-sm hover:bg-slate-200 transition-all">
+							<?php echo esc_html( $action['name'] ); ?>
+						</a>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			<?php endif; ?>
+
+			<?php if ( $has_order_again ) : ?>
+				<a href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'order_again', $order->get_id(), wc_get_cart_url() ), 'woocommerce-order_again' ) ); ?>" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-sm transition-transform hover:scale-105 shadow-sm hover:shadow-md">
+					<?php echo wt_get_icon('shopping_cart', 'text-[20px]'); ?>
+					<?php esc_html_e( 'Volver a pedirlo', '_wt' ); ?>
+				</a>
+			<?php endif; ?>
 		</div>
 		<?php
 	}

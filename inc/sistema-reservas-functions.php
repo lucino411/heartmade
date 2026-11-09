@@ -833,7 +833,7 @@ function wt_render_cart_reserva_banner() {
                     <?php printf(esc_html__('Fecha de entrega programada: %s', '_wt'), wt_format_reserva_date($fecha_reserva)); ?>
                 </h3>
                 <p class="text-xs text-secondary mt-1 max-w-xl">
-                    <?php esc_html_e('No debes pagar nada en este momento. Tu cupo de horneado en cocina está apartado. El valor total se cancela por Nequi 24 horas antes de la entrega para hornear tu pedido fresco.', '_wt'); ?>
+                    <?php esc_html_e('No debes pagar nada en este momento. Tu cupo de horneado en cocina está apartado. El valor total se paga por Nequi 24 horas antes de la entrega para hornear tu pedido fresco.', '_wt'); ?>
                 </p>
             </div>
         </div>
@@ -1131,6 +1131,88 @@ function wt_reserva_email_heading_filter($heading, $order) {
     }
     return $heading;
 }
+
+// ==========================================
+// 14. Cancelación de Reservas por el Cliente
+// ==========================================
+
+/**
+ * Permite que WooCommerce reconozca el estado 'reserva' como cancelable por el cliente,
+ * siempre que falten al menos 24 horas para la fecha de entrega.
+ */
+add_filter('woocommerce_valid_order_statuses_for_cancel', 'wt_valid_order_statuses_for_cancel', 10, 2);
+function wt_valid_order_statuses_for_cancel($statuses, $order = null) {
+    if (!is_array($statuses)) {
+        $statuses = array('pending', 'failed');
+    }
+
+    if ($order instanceof WC_Order && $order->get_status() === 'reserva') {
+        $fecha_reserva = $order->get_meta('_fecha_entrega_reserva');
+        if ($fecha_reserva) {
+            $entrega_ts = strtotime($fecha_reserva . ' 00:00:00');
+            $ahora = current_time('timestamp');
+            // Solo cancelable si faltan al menos 24 horas antes del día de entrega
+            if (($entrega_ts - $ahora) >= (24 * HOUR_IN_SECONDS)) {
+                $statuses[] = 'reserva';
+            }
+        } else {
+            $statuses[] = 'reserva';
+        }
+    }
+
+    return array_unique($statuses);
+}
+
+/**
+ * Muestra y personaliza la acción "Cancelar Reserva" en Mi Cuenta > Pedidos
+ */
+add_filter('woocommerce_my_account_my_orders_actions', 'wt_filter_reserva_my_account_order_actions', 10, 2);
+function wt_filter_reserva_my_account_order_actions($actions, $order) {
+    if (!$order instanceof WC_Order) {
+        return $actions;
+    }
+
+    if ($order->get_status() === 'reserva') {
+        $fecha_reserva = $order->get_meta('_fecha_entrega_reserva');
+        $cancelable = true;
+
+        if ($fecha_reserva) {
+            $entrega_ts = strtotime($fecha_reserva . ' 00:00:00');
+            $ahora = current_time('timestamp');
+            if (($entrega_ts - $ahora) < (24 * HOUR_IN_SECONDS)) {
+                $cancelable = false;
+            }
+        }
+
+        if ($cancelable) {
+            $actions['cancel'] = array(
+                'url'  => $order->get_cancel_order_url(wc_get_account_endpoint_url('orders')),
+                'name' => __('Cancelar Reserva', '_wt'),
+            );
+        } else {
+            unset($actions['cancel']);
+        }
+    }
+
+    return $actions;
+}
+
+/**
+ * Nota en el pedido y confirmación cuando una reserva es cancelada
+ */
+add_action('woocommerce_order_status_reserva_to_cancelled', 'wt_on_reserva_cancelled_note', 10, 2);
+function wt_on_reserva_cancelled_note($order_id, $order) {
+    if ($order instanceof WC_Order) {
+        $fecha = $order->get_meta('_fecha_entrega_reserva');
+        if ($fecha) {
+            $order->add_order_note(sprintf(
+                __('Reserva cancelada por el cliente. El cupo de horneado para el %s ha sido liberado automáticamente.', '_wt'),
+                wt_format_reserva_date($fecha)
+            ));
+        }
+    }
+}
+
 
 
 

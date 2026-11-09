@@ -107,7 +107,7 @@ $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart
                                 <?php endif; ?>
                             </div>
                             <p class="text-sm text-secondary mt-1">
-                                <?php esc_html_e('Cupo apartado en horno. No pagas nada hoy; cancelas 24 horas antes por Nequi.', '_wt'); ?>
+                                <?php esc_html_e('Cupo apartado en horno. No pagas nada hoy; pagas 24 horas antes por Nequi.', '_wt'); ?>
                             </p>
                         </div>
                         <span class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">
