@@ -876,6 +876,20 @@ function wt_render_cart_both_groups_banner($groups = null) {
 }
 
 /**
+ * Asigna la plantilla especializada page-finalizar-compra.php a la página de Checkout
+ */
+add_filter('template_include', 'wt_checkout_template_hierarchy', 99);
+function wt_checkout_template_hierarchy($template) {
+    if (function_exists('is_checkout') && is_checkout()) {
+        $checkout_tpl = locate_template('page-finalizar-compra.php');
+        if ($checkout_tpl) {
+            return $checkout_tpl;
+        }
+    }
+    return $template;
+}
+
+/**
  * Renderiza el banner informativo de Reserva en el Checkout
  */
 add_action('woocommerce_before_checkout_form', 'wt_render_checkout_reserva_banner', 5);
