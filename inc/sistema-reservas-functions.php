@@ -849,49 +849,6 @@ function wt_cart_has_reserva() {
 }
 
 /**
- * Renderiza el banner informativo de Reserva en la página del Carrito
- */
-add_action('woocommerce_before_cart', 'wt_render_cart_reserva_banner', 5);
-function wt_render_cart_reserva_banner() {
-    $groups = wt_get_cart_groups();
-    // Si ambos grupos existen, no mostramos el banner global para no confundir con el selector estilo AliExpress
-    if ($groups['both']) {
-        return;
-    }
-
-    $fecha_reserva = wt_cart_has_reserva();
-    if (!$fecha_reserva) {
-        return;
-    }
-    ?>
-    <div class="mb-8 p-5 sm:p-6 bg-primary/[0.07] dark:bg-primary/20 border-2 border-primary/40 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div class="flex items-start gap-4">
-            <div class="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center text-2xl flex-shrink-0 shadow-md">
-                <?php echo wt_get_icon('calendar_month', 'text-2xl'); ?>
-            </div>
-            <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary text-white mb-1.5">
-                    <span><?php esc_html_e('Modalidad: Pedido en Reserva', '_wt'); ?></span>
-                </div>
-                <h3 class="text-base sm:text-lg font-bold text-on-surface">
-                    <?php printf(esc_html__('Fecha de entrega programada: %s', '_wt'), wt_format_reserva_date($fecha_reserva)); ?>
-                </h3>
-                <p class="text-xs text-secondary mt-1 max-w-xl">
-                    <?php esc_html_e('No debes pagar nada en este momento. Tu cupo de horneado en cocina está apartado. El valor total se paga por Nequi 24 horas antes de la entrega para hornear tu pedido fresco.', '_wt'); ?>
-                </p>
-            </div>
-        </div>
-        <div class="flex-shrink-0">
-            <a href="<?php echo esc_url(wc_get_checkout_url()); ?>" class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary-container transition-all shadow-sm">
-                <span><?php esc_html_e('Finalizar Reserva', '_wt'); ?></span>
-                <?php echo wt_get_icon('arrow_forward', 'text-xs'); ?>
-            </a>
-        </div>
-    </div>
-    <?php
-}
-
-/**
  * Renderiza el banner informativo de Reserva en el Checkout
  */
 add_action('woocommerce_before_checkout_form', 'wt_render_checkout_reserva_banner', 5);
