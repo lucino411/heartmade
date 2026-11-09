@@ -847,10 +847,10 @@ if (post_password_required()) {
                         </div>
 
                         <!-- Botón Reservar con Anticipación -->
-                        <div class="mt-2">
+                        <div class="mt-2.5">
                             <button type="button"
-                                class="btn-abrir-reserva w-full flex items-center justify-center gap-2 border-2 border-primary/80 hover:border-primary text-primary hover:bg-primary/5 dark:hover:bg-primary/10 py-3.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm group">
-                                <?php echo wt_get_icon('calendar_month', 'text-lg group-hover:scale-110 transition-transform'); ?>
+                                class="btn-abrir-reserva w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-4 rounded-lg font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] group cursor-pointer">
+                                <?php echo wt_get_icon('calendar_month', 'text-lg md:text-xl text-white group-hover:scale-110 transition-transform'); ?>
                                 <span><?php esc_html_e('Reservar con anticipación (Pagas 24h antes)', '_wt'); ?></span>
                             </button>
                         </div>
@@ -922,10 +922,10 @@ if (post_password_required()) {
                     </div>
 
                     <!-- Botón Reservar con Anticipación -->
-                    <div class="mt-2">
+                    <div class="mt-2.5">
                         <button type="button"
-                            class="btn-abrir-reserva w-full flex items-center justify-center gap-2 border-2 border-primary/80 hover:border-primary text-primary hover:bg-primary/5 dark:hover:bg-primary/10 py-3.5 px-4 rounded-lg font-bold text-sm transition-all shadow-sm group">
-                            <?php echo wt_get_icon('calendar_month', 'text-lg group-hover:scale-110 transition-transform'); ?>
+                            class="btn-abrir-reserva w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-4 rounded-lg font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] group cursor-pointer">
+                            <?php echo wt_get_icon('calendar_month', 'text-lg md:text-xl text-white group-hover:scale-110 transition-transform'); ?>
                             <span><?php esc_html_e('Reservar con anticipación (Pagas 24h antes)', '_wt'); ?></span>
                         </button>
                     </div>
