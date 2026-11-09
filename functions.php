@@ -3733,29 +3733,86 @@ function wt_add_delivery_date_field($checkout) {
     // Obtenemos la fecha de hoy para el atributo HTML "min" (bloquea fechas pasadas en el navegador)
     $today = date('Y-m-d');
     
-    woocommerce_form_field('delivery_date', array(
-        'type'          => 'date',
-        'class'         => array('form-row-first'),
-        'label'         => __('Fecha deseada', '_wt'),
-        'required'      => true,
-        'custom_attributes' => array(
-            'min' => $today
-        )
-    ), $checkout->get_value('delivery_date'));
+    // Comprobar si el pedido actual corresponde a una reserva con fecha predefinida
+    $fecha_reserva = function_exists('wt_cart_has_reserva') ? wt_cart_has_reserva() : false;
 
-    woocommerce_form_field('delivery_time', array(
-        'type'          => 'select',
-        'class'         => array('form-row-last'),
-        'label'         => __('Horario de entrega', '_wt'),
-        'required'      => true,
-        'options'       => array(
-            ''                     => __('Selecciona una fecha primero', '_wt'),
-            '8:00 AM - 10:00 AM'   => '8:00 AM - 10:00 AM',
-            '10:00 AM - 12:00 PM'  => '10:00 AM - 12:00 PM',
-            '12:00 PM - 2:00 PM'   => '12:00 PM - 2:00 PM',
-            '2:00 PM - 5:00 PM'    => '2:00 PM - 5:00 PM'
-        )
-    ), $checkout->get_value('delivery_time'));
+    if ($fecha_reserva) {
+        // En modalidad reserva: mostramos la fecha ya elegida de forma clara y bloqueada
+        $fecha_formateada = function_exists('wt_format_reserva_date') ? wt_format_reserva_date($fecha_reserva) : $fecha_reserva;
+        ?>
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <?php esc_html_e('Fecha de entrega seleccionada', '_wt'); ?> <abbr class="required text-rose-500" title="<?php esc_attr_e('obligatorio', '_wt'); ?>">*</abbr>
+            </label>
+            <div class="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">📅</span>
+                    <span class="font-bold text-slate-900 dark:text-white capitalize sm:text-base text-sm">
+                        <?php echo esc_html($fecha_formateada); ?>
+                    </span>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50">
+                    ✓ <?php esc_html_e('Fijada en la reserva', '_wt'); ?>
+                </span>
+            </div>
+            <input type="hidden" name="delivery_date" id="delivery_date" value="<?php echo esc_attr($fecha_reserva); ?>" />
+        </div>
+        <?php
+
+        // Opciones de horario habilitadas según el día de la semana de la fecha de reserva
+        $timestamp_reserva = strtotime($fecha_reserva . ' 12:00:00');
+        $dia_semana = (int) date('w', $timestamp_reserva);
+
+        if ($dia_semana === 6) { // Sábado (8 AM - 12 PM)
+            $time_options = array(
+                ''                    => __('Selecciona un horario', '_wt'),
+                '8:00 AM - 10:00 AM'  => '8:00 AM - 10:00 AM',
+                '10:00 AM - 12:00 PM' => '10:00 AM - 12:00 PM',
+            );
+        } else { // Lunes a Viernes (8 AM - 5 PM)
+            $time_options = array(
+                ''                    => __('Selecciona un horario', '_wt'),
+                '8:00 AM - 10:00 AM'  => '8:00 AM - 10:00 AM',
+                '10:00 AM - 12:00 PM' => '10:00 AM - 12:00 PM',
+                '12:00 PM - 2:00 PM'  => '12:00 PM - 2:00 PM',
+                '2:00 PM - 5:00 PM'   => '2:00 PM - 5:00 PM',
+            );
+        }
+
+        woocommerce_form_field('delivery_time', array(
+            'type'        => 'select',
+            'class'       => array('form-row-last'),
+            'label'       => __('Horario de entrega', '_wt'),
+            'required'    => true,
+            'options'     => $time_options,
+        ), $checkout->get_value('delivery_time'));
+
+    } else {
+        // En compras normales (Pagar ya): selector de fecha habitual
+        woocommerce_form_field('delivery_date', array(
+            'type'          => 'date',
+            'class'         => array('form-row-first'),
+            'label'         => __('Fecha deseada', '_wt'),
+            'required'      => true,
+            'custom_attributes' => array(
+                'min' => $today
+            )
+        ), $checkout->get_value('delivery_date'));
+
+        woocommerce_form_field('delivery_time', array(
+            'type'          => 'select',
+            'class'         => array('form-row-last'),
+            'label'         => __('Horario de entrega', '_wt'),
+            'required'      => true,
+            'options'       => array(
+                ''                     => __('Selecciona una fecha primero', '_wt'),
+                '8:00 AM - 10:00 AM'   => '8:00 AM - 10:00 AM',
+                '10:00 AM - 12:00 PM'  => '10:00 AM - 12:00 PM',
+                '12:00 PM - 2:00 PM'   => '12:00 PM - 2:00 PM',
+                '2:00 PM - 5:00 PM'    => '2:00 PM - 5:00 PM'
+            )
+        ), $checkout->get_value('delivery_time'));
+    }
     
     echo '<div class="clear"></div>';
     
@@ -3765,19 +3822,21 @@ function wt_add_delivery_date_field($checkout) {
     jQuery(document).ready(function($) {
         var $dateField = $('#delivery_date');
         var $timeSelect = $('#delivery_time');
+        var isReserva = <?php echo $fecha_reserva ? 'true' : 'false'; ?>;
         
-        // Disable the time field initially if no date is set
-        if (!$dateField.val()) {
-            $timeSelect.empty().append('<option value="">Selecciona una fecha primero</option>');
+        // Si no es reserva y no hay fecha seleccionada, deshabilitar selector de hora
+        if (!isReserva && !$dateField.val()) {
+            $timeSelect.empty().append('<option value="">' + <?php echo json_encode(__('Selecciona una fecha primero', '_wt')); ?> + '</option>');
             $timeSelect.prop('disabled', true);
         }
         
         $dateField.on('change', function() {
             var dateVal = $(this).val();
+            var prevTime = $timeSelect.val();
             $timeSelect.empty();
             
             if (!dateVal) {
-                $timeSelect.append('<option value="">Selecciona una fecha primero</option>');
+                $timeSelect.append('<option value="">' + <?php echo json_encode(__('Selecciona una fecha primero', '_wt')); ?> + '</option>');
                 $timeSelect.prop('disabled', true);
                 return;
             }
@@ -3789,23 +3848,27 @@ function wt_add_delivery_date_field($checkout) {
             if (day === 0) { // Sunday
                 alert('Lo sentimos, no realizamos entregas los días Domingo. Por favor selecciona otra fecha.');
                 $(this).val('');
-                $timeSelect.append('<option value="">Selecciona una fecha primero</option>');
+                $timeSelect.append('<option value="">' + <?php echo json_encode(__('Selecciona una fecha primero', '_wt')); ?> + '</option>');
                 $timeSelect.prop('disabled', true);
             } else if (day === 6) { // Saturday
-                $timeSelect.append('<option value="">Selecciona un horario</option>');
+                $timeSelect.append('<option value="">' + <?php echo json_encode(__('Selecciona un horario', '_wt')); ?> + '</option>');
                 $timeSelect.append('<option value="8:00 AM - 10:00 AM">8:00 AM - 10:00 AM</option>');
                 $timeSelect.append('<option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM</option>');
             } else { // Mon-Fri
-                $timeSelect.append('<option value="">Selecciona un horario</option>');
+                $timeSelect.append('<option value="">' + <?php echo json_encode(__('Selecciona un horario', '_wt')); ?> + '</option>');
                 $timeSelect.append('<option value="8:00 AM - 10:00 AM">8:00 AM - 10:00 AM</option>');
                 $timeSelect.append('<option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM</option>');
                 $timeSelect.append('<option value="12:00 PM - 2:00 PM">12:00 PM - 2:00 PM</option>');
                 $timeSelect.append('<option value="2:00 PM - 5:00 PM">2:00 PM - 5:00 PM</option>');
             }
+
+            if (prevTime) {
+                $timeSelect.val(prevTime);
+            }
         });
         
-        // Trigger on load in case the form is reloaded with a selected value
-        if ($dateField.val()) {
+        // Disparar en carga si hay valor previo y no es reserva (las opciones de reserva ya vienen precargadas por PHP)
+        if ($dateField.val() && !isReserva) {
             $dateField.trigger('change');
         }
     });
@@ -3843,7 +3906,9 @@ function wt_save_delivery_date_field($order_id) {
         update_post_meta($order_id, 'Fecha de entrega', sanitize_text_field($_POST['delivery_date']));
     }
     if (!empty($_POST['delivery_time'])) {
-        update_post_meta($order_id, 'Hora de entrega', sanitize_text_field($_POST['delivery_time']));
+        $hora = sanitize_text_field($_POST['delivery_time']);
+        update_post_meta($order_id, 'Hora de entrega', $hora);
+        update_post_meta($order_id, '_hora_entrega_reserva', $hora);
     }
 }
 

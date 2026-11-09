@@ -839,8 +839,8 @@ function wt_cart_has_reserva() {
             return false;
         }
         $active_group = wt_get_active_cart_group();
-        // Si estamos en el carrito y el grupo seleccionado es normal, no consideramos reserva activa
-        if (is_cart() && $active_group !== 'reserva') {
+        // Si estamos en el carrito o checkout y el grupo seleccionado es normal, no consideramos reserva activa
+        if ((is_cart() || is_checkout()) && $active_group !== 'reserva') {
             return false;
         }
         return !empty($groups['reserva_date']) ? $groups['reserva_date'] : false;
@@ -1051,6 +1051,11 @@ function wt_render_order_reserva_admin_metabox($order) {
         <p style="margin:5px 0; font-size:13px; color:#1e293b;">
             <strong>📅 Fecha de entrega programada:</strong> <?php echo esc_html($fecha_formateada); ?>
         </p>
+        <?php if ($hora = $order->get_meta('Hora de entrega')): ?>
+        <p style="margin:5px 0; font-size:13px; color:#1e293b;">
+            <strong>⏰ Horario de entrega:</strong> <?php echo esc_html($hora); ?>
+        </p>
+        <?php endif; ?>
         <p style="margin:5px 0; font-size:13px; color:#1e293b;">
             <strong>⏰ Fecha límite de pago por Nequi:</strong> <?php echo esc_html($fecha_limite); ?>
         </p>
@@ -1078,11 +1083,15 @@ function wt_add_reserva_info_to_email($order, $sent_to_admin, $plain_text) {
 
     $fecha_formateada = wt_format_reserva_date($fecha);
     $fecha_limite = date_i18n('l, j \d\e F', strtotime($fecha . ' -1 day'));
+    $hora_entrega = $order->get_meta('Hora de entrega');
 
     if ($plain_text) {
         echo "\n" . "========================================\n";
         echo "DATOS DE TU RESERVA HEARTMADE\n";
         echo "Fecha de entrega: " . $fecha_formateada . "\n";
+        if (!empty($hora_entrega)) {
+            echo "Horario de entrega: " . $hora_entrega . "\n";
+        }
         echo "Fecha límite de pago (24h antes): " . $fecha_limite . "\n";
         echo "Instrucciones: Recuerda transferir por Nequi antes de la fecha límite y enviar el comprobante a nuestro WhatsApp para iniciar el horneado de tu pedido fresco.\n";
         echo "========================================\n\n";
@@ -1095,6 +1104,11 @@ function wt_add_reserva_info_to_email($order, $sent_to_admin, $plain_text) {
             <p style="margin: 5px 0; font-size: 14px; color: #1f2937;">
                 <strong>Fecha de entrega programada:</strong> <?php echo esc_html($fecha_formateada); ?>
             </p>
+            <?php if (!empty($hora_entrega)): ?>
+            <p style="margin: 5px 0; font-size: 14px; color: #1f2937;">
+                <strong>Horario de entrega:</strong> <?php echo esc_html($hora_entrega); ?>
+            </p>
+            <?php endif; ?>
             <p style="margin: 5px 0; font-size: 14px; color: #1f2937;">
                 <strong>Fecha límite de pago (24 horas antes):</strong> <?php echo esc_html($fecha_limite); ?>
             </p>
