@@ -705,6 +705,7 @@ function wt_ajax_switch_cart_group() {
 
     wp_send_json_success(array(
         'active_group'     => $group,
+        'summary_title'    => ($group === 'reserva') ? __('Resumen de la reserva', '_wt') : __('Resumen del pedido', '_wt'),
         'subtotal_html'    => wc_price($subtotal),
         'items_count'      => $count,
         'button_text'      => ($group === 'reserva') ? __('Finalizar Reserva', '_wt') : __('Comprar', '_wt'),

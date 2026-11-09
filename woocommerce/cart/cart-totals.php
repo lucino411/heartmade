@@ -20,7 +20,9 @@ defined('ABSPATH') || exit;
     $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart_group() : 'normal';
     ?>
 
-    <h2 class="text-[#0d141b] dark:text-white text-2xl font-bold mb-4"><?php esc_html_e('Order Summary', '_wt'); ?></h2>
+    <h2 class="text-[#0d141b] dark:text-white text-2xl font-bold mb-4" id="summary-title">
+        <?php echo esc_html(($active_group === 'reserva') ? __('Resumen de la reserva', '_wt') : __('Resumen del pedido', '_wt')); ?>
+    </h2>
 
     <!-- Tarjeta informativa de la modalidad activa (Estilo AliExpress) -->
     <div id="cart-summary-mode-banner">

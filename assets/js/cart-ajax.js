@@ -397,11 +397,13 @@
                 if (selectedGroup === 'reserva') {
                     $targetBox.removeClass('opacity-60 is-inactive-group')
                               .addClass('border-primary bg-primary/[0.03] dark:bg-primary/[0.08] shadow-md ring-2 ring-primary/20 is-active-group');
+                    $('#summary-title').text('Resumen de la reserva');
                     $('#btn-cart-proceed span').text('Finalizar Reserva');
                     $('#summary-reserva-paytoday').removeClass('hidden');
                 } else {
                     $targetBox.removeClass('opacity-60 is-inactive-group')
                               .addClass('border-slate-900 dark:border-slate-100 bg-white dark:bg-slate-900 shadow-md ring-2 ring-slate-900/10 is-active-group');
+                    $('#summary-title').text('Resumen del pedido');
                     $('#btn-cart-proceed span').text('Comprar');
                     $('#summary-reserva-paytoday').addClass('hidden');
                 }
@@ -418,6 +420,9 @@
                     },
                     success: function(response) {
                         if (response.success && response.data) {
+                            if (response.data.summary_title) {
+                                $('#summary-title').text(response.data.summary_title);
+                            }
                             $('#summary-subtotal-val').html(response.data.subtotal_html);
                             $('#summary-total-val').html(response.data.subtotal_html);
                             if (response.data.button_text) {
