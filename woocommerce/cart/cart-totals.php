@@ -31,7 +31,7 @@ defined('ABSPATH') || exit;
             <span class="text-on-surface font-semibold text-sm sm:text-base" id="summary-subtotal-val"
                 data-title="<?php esc_attr_e('Subtotal', 'woocommerce'); ?>">
                 <?php
-                if ($groups['both']) {
+                if (!empty($groups['both'])) {
                     echo wc_price(($active_group === 'reserva') ? $groups['reserva_subtotal'] : $groups['normal_subtotal']);
                 } else {
                     wc_cart_totals_subtotal_html();
@@ -131,7 +131,7 @@ defined('ABSPATH') || exit;
             <span class="text-on-surface text-2xl font-black tracking-tight" id="summary-total-val"
                 data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>">
                 <?php
-                if ($groups['both']) {
+                if (!empty($groups['both'])) {
                     echo wc_price(($active_group === 'reserva') ? $groups['reserva_subtotal'] : $groups['normal_subtotal']);
                 } else {
                     wc_cart_totals_order_total_html();
@@ -140,7 +140,7 @@ defined('ABSPATH') || exit;
             </span>
         </div>
 
-        <div id="summary-normal-badge-bottom" class="<?php echo ($groups['both'] && $active_group === 'normal') ? '' : 'hidden'; ?> mt-4 p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-xl flex items-start gap-3">
+        <div id="summary-normal-badge-bottom" class="<?php echo (!empty($groups['both']) && $active_group === 'normal') ? '' : 'hidden'; ?> mt-4 p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-xl flex items-start gap-3">
             <span class="text-xl leading-none">🛍️</span>
             <div class="leading-normal">
                 <span class="font-bold text-on-surface block text-sm"><?php esc_html_e('Tramitando Compra Inmediata', '_wt'); ?></span>

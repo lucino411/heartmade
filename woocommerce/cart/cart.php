@@ -27,9 +27,9 @@ $groups = function_exists('wt_get_cart_groups') ? wt_get_cart_groups() : array('
 $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart_group() : 'normal';
 ?>
 
-<?php if ($groups['both']): ?>
+<?php if (!empty($groups['both'])): ?>
 <!-- Mensajito general superior estilo AliExpress -->
-<div class="mb-8 p-4 sm:p-5 rounded-2xl bg-amber-500/[0.08] dark:bg-amber-500/[0.12] border border-amber-300/60 dark:border-amber-700/50 text-amber-950 dark:text-amber-200 flex items-center gap-3.5 shadow-xs">
+<div id="cart-both-groups-banner" class="mb-8 p-4 sm:p-5 rounded-2xl bg-amber-500/[0.08] dark:bg-amber-500/[0.12] border border-amber-300/60 dark:border-amber-700/50 text-amber-950 dark:text-amber-200 flex items-center gap-3.5 shadow-xs">
     <div class="w-9 h-9 rounded-full bg-amber-100 dark:bg-amber-900/60 flex items-center justify-center flex-shrink-0 text-lg">
         💡
     </div>
@@ -53,7 +53,7 @@ $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart
                     <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-slate-200/80 dark:border-slate-800 mb-5">
                         <div>
                             <h2 class="text-on-surface text-xl sm:text-2xl font-bold tracking-tight">
-                                <?php echo esc_html($groups['both'] ? __('Carrito de compras (Pagar ya)', '_wt') : __('Carrito de compras', '_wt')); ?>
+                                <?php echo esc_html(!empty($groups['both']) ? __('Carrito de compras (Pagar ya)', '_wt') : __('Carrito de compras', '_wt')); ?>
                             </h2>
                             <p class="text-sm text-secondary mt-1">
                                 <?php esc_html_e('Productos listos para entrega inmediata o recogida hoy.', '_wt'); ?>
@@ -79,7 +79,7 @@ $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart
                                 <tbody>
                                     <?php
                                     foreach ($groups['normal_items'] as $cart_item_key => $cart_item) {
-                                        wt_render_cart_item_row($cart_item_key, $cart_item, 'normal', $groups['both'], $active_group === 'normal');
+                                        wt_render_cart_item_row($cart_item_key, $cart_item, 'normal', !empty($groups['both']), $active_group === 'normal');
                                     }
                                     ?>
                                 </tbody>
@@ -130,7 +130,7 @@ $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart
                                 <tbody>
                                     <?php
                                     foreach ($groups['reserva_items'] as $cart_item_key => $cart_item) {
-                                        wt_render_cart_item_row($cart_item_key, $cart_item, 'reserva', $groups['both'], $active_group === 'reserva');
+                                        wt_render_cart_item_row($cart_item_key, $cart_item, 'reserva', !empty($groups['both']), $active_group === 'reserva');
                                     }
                                     ?>
                                 </tbody>

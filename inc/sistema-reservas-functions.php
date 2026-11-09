@@ -470,13 +470,14 @@ function wt_mark_order_as_reserva_if_applicable($order, $data) {
  * Renderiza una fila de producto en la tabla del carrito (Compartida por grupos estilo AliExpress)
  */
 function wt_render_cart_item_row($cart_item_key, $cart_item, $group_type = 'normal', $show_radio = false, $is_active = true) {
-    $_product = apply_filters('woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key);
-    $product_id = apply_filters('woocommerce_cart_item_product_id', $cart_item['product_id'], $cart_item, $cart_item_key);
-    $product_name = apply_filters('woocommerce_cart_item_name', $_product->get_name(), $cart_item, $cart_item_key);
+    $_product = apply_filters('woocommerce_cart_item_product', $cart_item['data'] ?? null, $cart_item, $cart_item_key);
 
-    if (!$_product || !$_product->exists() || $cart_item['quantity'] <= 0 || !apply_filters('woocommerce_cart_item_visible', true, $cart_item, $cart_item_key)) {
+    if (!$_product || !is_object($_product) || !$_product->exists() || empty($cart_item['quantity']) || $cart_item['quantity'] <= 0 || !apply_filters('woocommerce_cart_item_visible', true, $cart_item, $cart_item_key)) {
         return;
     }
+
+    $product_id = apply_filters('woocommerce_cart_item_product_id', $cart_item['product_id'], $cart_item, $cart_item_key);
+    $product_name = apply_filters('woocommerce_cart_item_name', $_product->get_name(), $cart_item, $cart_item_key);
     $product_permalink = apply_filters('woocommerce_cart_item_permalink', $_product->is_visible() ? $_product->get_permalink($cart_item) : '', $cart_item, $cart_item_key);
     ?>
     <tr class="woocommerce-cart-form__cart-item bg-white dark:bg-slate-900/50 rounded-xl transition-shadow hover:shadow-xs <?php echo esc_attr(apply_filters('woocommerce_cart_item_class', 'cart_item', $cart_item, $cart_item_key)); ?>">
@@ -630,7 +631,33 @@ function wt_get_cart_groups() {
     $reserva_subtotal = 0;
 
     if (function_exists('WC') && WC()->cart) {
-        foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
+        $cart_contents = WC()->cart->get_cart();
+        foreach ($cart_contents as $cart_item_key => $cart_item) {
+            // Validar y asegurar hidratación de $_product
+            $_product = isset($cart_item['data']) && is_object($cart_item['data']) ? $cart_item['data'] : null;
+
+            if (!$_product || !$_product->exists()) {
+                $prod_id = !empty($cart_item['variation_id']) ? $cart_item['variation_id'] : ($cart_item['product_id'] ?? 0);
+                if ($prod_id) {
+                    $_product = wc_get_product($prod_id);
+                    if ($_product && $_product->exists()) {
+                        WC()->cart->cart_contents[$cart_item_key]['data'] = $_product;
+                        $cart_item['data'] = $_product;
+                    }
+                }
+            }
+
+            // Si el producto sigue sin existir o la cantidad es inválida, purgar ítem fantasma de la sesión
+            if (!$_product || !is_object($_product) || !$_product->exists() || empty($cart_item['quantity']) || $cart_item['quantity'] <= 0) {
+                WC()->cart->remove_cart_item($cart_item_key);
+                continue;
+            }
+
+            // Verificar visibilidad del ítem
+            if (!apply_filters('woocommerce_cart_item_visible', true, $cart_item, $cart_item_key)) {
+                continue;
+            }
+
             $line_total = isset($cart_item['line_total']) ? floatval($cart_item['line_total']) : 0;
             if (!empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva'])) {
                 $reserva_items[$cart_item_key] = $cart_item;
@@ -645,10 +672,13 @@ function wt_get_cart_groups() {
         }
     }
 
+    $has_normal = !empty($normal_items);
+    $has_reserva = !empty($reserva_items);
+
     return array(
-        'has_normal'       => !empty($normal_items),
-        'has_reserva'      => !empty($reserva_items),
-        'both'             => (!empty($normal_items) && !empty($reserva_items)),
+        'has_normal'       => $has_normal,
+        'has_reserva'      => $has_reserva,
+        'both'             => ($has_normal && $has_reserva),
         'normal_items'     => $normal_items,
         'reserva_items'    => $reserva_items,
         'normal_count'     => count($normal_items),
@@ -752,6 +782,13 @@ function wt_handle_checkout_cart_parking() {
         $parked = WC()->session->get('wt_parked_cart_items');
         if (!empty($parked) && is_array($parked)) {
             foreach ($parked as $key => $cart_item) {
+                // Rehidratar explícitamente el objeto WC_Product al restaurar desde la sesión
+                if (empty($cart_item['data']) || !is_object($cart_item['data']) || !$cart_item['data']->exists()) {
+                    $prod_id = !empty($cart_item['variation_id']) ? $cart_item['variation_id'] : ($cart_item['product_id'] ?? 0);
+                    if ($prod_id) {
+                        $cart_item['data'] = wc_get_product($prod_id);
+                    }
+                }
                 WC()->cart->cart_contents[$key] = $cart_item;
             }
             WC()->cart->set_session();
@@ -770,6 +807,12 @@ function wt_restore_parked_items_after_order_processed($order_id, $posted_data, 
     $parked = WC()->session->get('wt_parked_cart_items');
     if (!empty($parked) && is_array($parked)) {
         foreach ($parked as $key => $cart_item) {
+            if (empty($cart_item['data']) || !is_object($cart_item['data']) || !$cart_item['data']->exists()) {
+                $prod_id = !empty($cart_item['variation_id']) ? $cart_item['variation_id'] : ($cart_item['product_id'] ?? 0);
+                if ($prod_id) {
+                    $cart_item['data'] = wc_get_product($prod_id);
+                }
+            }
             WC()->cart->cart_contents[$key] = $cart_item;
         }
         WC()->cart->set_session();
@@ -790,16 +833,17 @@ function wt_cart_has_reserva() {
         }
     }
     if (function_exists('WC') && WC()->cart) {
+        $groups = wt_get_cart_groups();
+        // Si no hay productos de reserva válidos, retornar false
+        if (!$groups['has_reserva']) {
+            return false;
+        }
         $active_group = wt_get_active_cart_group();
         // Si estamos en el carrito y el grupo seleccionado es normal, no consideramos reserva activa
         if (is_cart() && $active_group !== 'reserva') {
             return false;
         }
-        foreach (WC()->cart->get_cart() as $cart_item) {
-            if (!empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva'])) {
-                return $cart_item['fecha_entrega_reserva'];
-            }
-        }
+        return !empty($groups['reserva_date']) ? $groups['reserva_date'] : false;
     }
     return false;
 }
