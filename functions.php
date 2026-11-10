@@ -478,7 +478,12 @@ add_action('wp_enqueue_scripts', '_wt_scripts');
 function wt_render_side_cart()
 {
     ob_start();
-    if (WC()->cart->is_empty()): ?>
+    $cart_contents = (function_exists('WC') && WC()->cart) ? WC()->cart->get_cart() : array();
+    $cart_items = array_filter($cart_contents, function($item) {
+        return empty($item['is_direct_checkout']) && empty($item['is_buy_now']) && empty($item['is_reserva']);
+    });
+
+    if (empty($cart_items)): ?>
         <div class="flex flex-col items-center justify-center py-12 px-5 text-center">
             <?php echo wt_get_icon('shopping_cart', 'text-4xl text-slate-200 mb-4'); ?>
             <p class="text-xs font-bold text-slate-400 uppercase tracking-widest leading-relaxed">
@@ -500,7 +505,10 @@ function wt_render_side_cart()
             <div class="py-2 px-3">
                 <div class="flow-root">
                     <ul class="-my-2 divide-y divide-[#e7edf3] dark:divide-slate-800" role="list">
-                        <?php foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item):
+                        <?php 
+                        $side_subtotal = 0;
+                        foreach ($cart_items as $cart_item_key => $cart_item):
+                            $side_subtotal += isset($cart_item['line_total']) ? floatval($cart_item['line_total']) : 0;
                             $_product = apply_filters('woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key);
 
                             if ($_product && $_product->exists() && $cart_item['quantity'] > 0 && apply_filters('woocommerce_cart_item_visible', true, $cart_item, $cart_item_key)):
@@ -578,7 +586,7 @@ function wt_render_side_cart()
                         <?php esc_html_e('TOTAL', '_wt'); ?>
                     </span>
                     <div class="text-base font-black text-[#d23435] dark:text-rose-400">
-                        <?php wc_cart_totals_subtotal_html(); ?>
+                        <?php echo wc_price($side_subtotal); ?>
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium mb-3">
@@ -598,15 +606,32 @@ function wt_render_side_cart()
 }
 
 /**
+ * Devuelve el número de artículos reales del carrito persistente (excluye compras directas y reservas)
+ */
+function wt_get_persistent_cart_count()
+{
+    $count = 0;
+    if (function_exists('WC') && WC()->cart) {
+        foreach (WC()->cart->get_cart() as $item) {
+            if (empty($item['is_direct_checkout']) && empty($item['is_buy_now']) && empty($item['is_reserva'])) {
+                $count += isset($item['quantity']) ? intval($item['quantity']) : 1;
+            }
+        }
+    }
+    return $count;
+}
+
+/**
  * Render the header cart count inner content
  */
 function wt_render_header_cart_count()
 {
     ob_start();
-    if (WC()->cart->get_cart_contents_count() > 0): ?>
+    $count = wt_get_persistent_cart_count();
+    if ($count > 0): ?>
         <span
-            class="absolute top-1 right-0.5 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white dark:border-background-dark">
-            <?php echo WC()->cart->get_cart_contents_count(); ?>
+            class="absolute -top-1 -right-2 bg-primary text-on-primary text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
+            <?php echo $count; ?>
         </span>
     <?php endif;
     return ob_get_clean();
@@ -617,13 +642,11 @@ function wt_render_header_cart_count()
  */
 function wt_add_to_cart_fragments($fragments)
 {
+    $count = wt_get_persistent_cart_count();
     $fragments['#side-cart-wrapper'] = '<div id="side-cart-wrapper">' . wt_render_side_cart() . '</div>';
-    $fragments['#side-cart-status'] = '<div id="side-cart-status" class="hidden" data-items-count="' . WC()->cart->get_cart_contents_count() . '"></div>';
+    $fragments['#side-cart-status'] = '<div id="side-cart-status" class="hidden" data-items-count="' . $count . '"></div>';
     $fragments['#header-cart-count'] = '<div id="header-cart-count">' . wt_render_header_cart_count() . '</div>';
     $fragments['.woocommerce-notices-wrapper'] = '<div class="woocommerce-notices-wrapper">' . wc_print_notices(true) . '</div>';
-    if (function_exists('wt_render_cart_both_groups_banner')) {
-        $fragments['#cart-both-groups-banner-wrapper'] = wt_render_cart_both_groups_banner();
-    }
 
     return $fragments;
 }

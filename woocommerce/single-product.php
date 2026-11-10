@@ -13,7 +13,8 @@ if (!defined('ABSPATH')) {
 get_header('shop'); ?>
 
 <?php
-$cart_has_items = !WC()->cart->is_empty();
+$cart_count = function_exists('wt_get_persistent_cart_count') ? wt_get_persistent_cart_count() : (!WC()->cart->is_empty() ? WC()->cart->get_cart_contents_count() : 0);
+$cart_has_items = $cart_count > 0;
 ?>
 
 <main class="max-w-[1200px] mx-auto w-full px-4 py-8 transition-all duration-300 <?php echo $cart_has_items ? 'has-persistent-cart' : ''; ?>" id="single-product-main">
@@ -31,7 +32,7 @@ $cart_has_items = !WC()->cart->is_empty();
         <div id="side-cart-wrapper">
             <?php echo wt_render_side_cart(); ?>
         </div>
-        <div id="side-cart-status" class="hidden" data-items-count="<?php echo WC()->cart->get_cart_contents_count(); ?>"></div>
+        <div id="side-cart-status" class="hidden" data-items-count="<?php echo $cart_count; ?>"></div>
     </aside>
 </main>
 

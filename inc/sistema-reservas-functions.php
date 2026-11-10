@@ -336,14 +336,21 @@ function wt_format_reserva_date($fecha) {
  */
 add_filter('woocommerce_add_cart_item_data', 'wt_add_reserva_cart_item_data', 10, 3);
 function wt_add_reserva_cart_item_data($cart_item_data, $product_id, $variation_id) {
+    $is_buy_now = !empty($_POST['wt_buy_now']) && $_POST['wt_buy_now'] == '1';
     $is_reserva_request = (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') || (!empty($_POST['wt_reserva_now']) && $_POST['wt_reserva_now'] == '1');
-    if ($is_reserva_request) {
+
+    if ($is_buy_now) {
+        $cart_item_data['is_buy_now'] = true;
+        $cart_item_data['is_direct_checkout'] = true;
+        $cart_item_data['unique_key'] = md5(microtime() . rand());
+    } elseif ($is_reserva_request) {
         $cart_item_data['is_reserva'] = true;
+        $cart_item_data['is_direct_checkout'] = true;
+        $cart_item_data['unique_key'] = md5(microtime() . rand());
         if (!empty($_POST['fecha_entrega_reserva'])) {
             $fecha = sanitize_text_field(wp_unslash($_POST['fecha_entrega_reserva']));
             $cart_item_data['fecha_entrega_reserva'] = $fecha;
         }
-        $cart_item_data['unique_key'] = md5(microtime() . rand());
     }
     return $cart_item_data;
 }
@@ -771,119 +778,87 @@ add_action('template_redirect', 'wt_handle_checkout_cart_parking', 5);
 function wt_handle_checkout_cart_parking() {
     if (!function_exists('WC') || !WC()->cart || !WC()->session) return;
 
-    // Al entrar al Checkout: aislar solo los productos del grupo seleccionado o del "Comprar ahora" / "Reservar directa"
+    // CASO 1: En Checkout (no página de gracias) -> Asegurar aislamiento del producto directo
     if (is_checkout() && !is_order_received_page()) {
-        $buy_now_key = WC()->session->get('wt_buy_now_item_key');
-        $reserva_key = WC()->session->get('wt_reserva_item_key');
-        $active_group = WC()->session->get('wt_active_cart_group');
+        $direct_key = WC()->session->get('wt_direct_checkout_key') 
+            ?: (WC()->session->get('wt_buy_now_item_key') ?: WC()->session->get('wt_reserva_item_key'));
 
-        // Determinar el target según la intención activa explícita
-        $target_key = null;
-        if ($active_group === 'reserva' && $reserva_key) {
-            $target_key = $reserva_key;
-        } elseif ($active_group === 'normal' && $buy_now_key) {
-            $target_key = $buy_now_key;
-        } else {
-            $target_key = $reserva_key ?: $buy_now_key;
-        }
-
-        if ($target_key && isset(WC()->cart->get_cart()[$target_key])) {
-            // Aislar ÚNICAMENTE el producto objetivo directo
+        if ($direct_key && isset(WC()->cart->get_cart()[$direct_key])) {
             $parked = array();
             foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
-                if ($cart_item_key !== $target_key) {
+                if ($cart_item_key !== $direct_key) {
                     $parked[$cart_item_key] = $cart_item;
                     WC()->cart->remove_cart_item($cart_item_key);
                 }
             }
             if (!empty($parked)) {
-                $prev_parked = WC()->session->get('wt_parked_cart_items') ?: array();
-                WC()->session->set('wt_parked_cart_items', array_merge($prev_parked, $parked));
+                $prev_backup = WC()->session->get('wt_persistent_cart_backup') ?: array();
+                WC()->session->set('wt_persistent_cart_backup', array_merge($prev_backup, $parked));
             }
 
-            // Sincronizar el grupo activo exactamente con el producto aislado
-            $target_item = WC()->cart->get_cart()[$target_key];
+            $target_item = WC()->cart->get_cart()[$direct_key];
             if (!empty($target_item['is_reserva'])) {
                 WC()->session->set('wt_active_cart_group', 'reserva');
             } else {
                 WC()->session->set('wt_active_cart_group', 'normal');
             }
-        } else {
-            // Limpiar claves huérfanas si el ítem ya no existe en el carrito
-            if ($buy_now_key && !isset(WC()->cart->get_cart()[$buy_now_key])) {
-                WC()->session->__unset('wt_buy_now_item_key');
-            }
-            if ($reserva_key && !isset(WC()->cart->get_cart()[$reserva_key])) {
-                WC()->session->__unset('wt_reserva_item_key');
-            }
 
-            // Flujo estándar de grupos (coexistencia normal vs reserva)
-            $groups = wt_get_cart_groups();
-            if ($groups['both']) {
-                $active = wt_get_active_cart_group();
-                $parked = array();
+            WC()->cart->calculate_totals();
+        }
+        return;
+    }
 
-                foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
-                    $is_reserva = !empty($cart_item['is_reserva']);
-                    // Si el activo es normal, aparcar reservas; si el activo es reserva, aparcar normales
-                    if (($active === 'normal' && $is_reserva) || ($active === 'reserva' && !$is_reserva)) {
-                        $parked[$cart_item_key] = $cart_item;
-                        WC()->cart->remove_cart_item($cart_item_key);
-                    }
-                }
-
-                if (!empty($parked)) {
-                    WC()->session->set('wt_parked_cart_items', $parked);
-                }
-            }
+    // CASO 2: Fuera de Checkout (Carrito, Tienda, Home, Producto, Página de Gracias, etc.)
+    // El carrito persistente solo pertenece a "Añadir al carrito".
+    // Purgar de inmediato cualquier producto temporal de "Comprar ahora" o "Reservar" y restaurar el carrito real.
+    $has_direct_item = false;
+    foreach (WC()->cart->get_cart() as $cart_key => $cart_item) {
+        if (!empty($cart_item['is_direct_checkout']) || !empty($cart_item['is_buy_now']) || !empty($cart_item['is_reserva'])) {
+            WC()->cart->remove_cart_item($cart_key);
+            $has_direct_item = true;
         }
     }
 
-    // Al regresar a la página de Carrito: asegurar que no haya reservas y restaurar compras normales aparcadas
-    if (is_cart()) {
-        WC()->session->__unset('wt_buy_now_item_key');
-        WC()->session->__unset('wt_reserva_item_key');
-        WC()->session->set('wt_active_cart_group', 'normal');
-
-        // Purgar cualquier producto en reserva huérfano del carrito regular
-        if (WC()->cart) {
-            foreach (WC()->cart->get_cart() as $cart_key => $cart_item) {
-                if (!empty($cart_item['is_reserva'])) {
-                    WC()->cart->remove_cart_item($cart_key);
+    $backup = WC()->session->get('wt_persistent_cart_backup') ?: WC()->session->get('wt_parked_cart_items');
+    if (!empty($backup) && is_array($backup)) {
+        foreach ($backup as $key => $cart_item) {
+            if (empty($cart_item['data']) || !is_object($cart_item['data']) || !$cart_item['data']->exists()) {
+                $prod_id = !empty($cart_item['variation_id']) ? $cart_item['variation_id'] : ($cart_item['product_id'] ?? 0);
+                if ($prod_id) {
+                    $cart_item['data'] = wc_get_product($prod_id);
                 }
             }
+            WC()->cart->cart_contents[$key] = $cart_item;
         }
-
-        $parked = WC()->session->get('wt_parked_cart_items');
-        if (!empty($parked) && is_array($parked)) {
-            foreach ($parked as $key => $cart_item) {
-                // Rehidratar explícitamente el objeto WC_Product al restaurar desde la sesión
-                if (empty($cart_item['data']) || !is_object($cart_item['data']) || !$cart_item['data']->exists()) {
-                    $prod_id = !empty($cart_item['variation_id']) ? $cart_item['variation_id'] : ($cart_item['product_id'] ?? 0);
-                    if ($prod_id) {
-                        $cart_item['data'] = wc_get_product($prod_id);
-                    }
-                }
-                WC()->cart->cart_contents[$key] = $cart_item;
-            }
-            WC()->session->__unset('wt_parked_cart_items');
-        }
+        WC()->session->__unset('wt_persistent_cart_backup');
+        WC()->session->__unset('wt_parked_cart_items');
+        WC()->cart->set_session();
+        WC()->cart->calculate_totals();
+    } elseif ($has_direct_item) {
         WC()->cart->set_session();
         WC()->cart->calculate_totals();
     }
+
+    WC()->session->__unset('wt_direct_checkout_key');
+    WC()->session->__unset('wt_buy_now_item_key');
+    WC()->session->__unset('wt_reserva_item_key');
+    WC()->session->set('wt_active_cart_group', 'normal');
 }
 
 /**
- * Restaura los productos aparcados una vez finalizado el pedido para que queden en el carrito
+ * Restaura el carrito persistente una vez finalizado el pedido de compra directa / reserva
  */
 add_action('woocommerce_checkout_order_processed', 'wt_restore_parked_items_after_order_processed', 10, 3);
 function wt_restore_parked_items_after_order_processed($order_id, $posted_data, $order) {
     if (!function_exists('WC') || !WC()->session) return;
+    WC()->session->__unset('wt_direct_checkout_key');
     WC()->session->__unset('wt_buy_now_item_key');
     WC()->session->__unset('wt_reserva_item_key');
-    $parked = WC()->session->get('wt_parked_cart_items');
-    if (!empty($parked) && is_array($parked)) {
-        foreach ($parked as $key => $cart_item) {
+    WC()->session->set('wt_active_cart_group', 'normal');
+
+    $backup = WC()->session->get('wt_persistent_cart_backup') ?: WC()->session->get('wt_parked_cart_items');
+    if (!empty($backup) && is_array($backup)) {
+        foreach ($backup as $key => $cart_item) {
             if (empty($cart_item['data']) || !is_object($cart_item['data']) || !$cart_item['data']->exists()) {
                 $prod_id = !empty($cart_item['variation_id']) ? $cart_item['variation_id'] : ($cart_item['product_id'] ?? 0);
                 if ($prod_id) {
@@ -894,26 +869,47 @@ function wt_restore_parked_items_after_order_processed($order_id, $posted_data, 
         }
         WC()->cart->set_session();
         WC()->cart->calculate_totals();
+        WC()->session->__unset('wt_persistent_cart_backup');
         WC()->session->__unset('wt_parked_cart_items');
     }
 }
 
 /**
- * Captura y redirección para el botón "Comprar ahora" y "Reservar ahora" estilo AliExpress
+ * Captura y aislamiento para "Comprar ahora" y "Reservar": no modifican el carrito persistente
  */
 add_action('woocommerce_add_to_cart', 'wt_handle_buy_now_session', 20, 6);
 function wt_handle_buy_now_session($cart_item_key, $product_id, $quantity, $variation_id, $variation, $cart_item_data) {
-    if (!empty($_POST['wt_buy_now']) && $_POST['wt_buy_now'] == '1') {
-        if (function_exists('WC') && WC()->session) {
-            WC()->session->set('wt_buy_now_item_key', $cart_item_key);
-            WC()->session->__unset('wt_reserva_item_key');
-            WC()->session->set('wt_active_cart_group', 'normal');
-        }
-    } elseif ((!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') || (!empty($_POST['wt_reserva_now']) && $_POST['wt_reserva_now'] == '1')) {
-        if (function_exists('WC') && WC()->session) {
-            WC()->session->set('wt_reserva_item_key', $cart_item_key);
-            WC()->session->__unset('wt_buy_now_item_key');
-            WC()->session->set('wt_active_cart_group', 'reserva');
+    $is_buy_now = !empty($cart_item_data['is_buy_now']) || (!empty($_POST['wt_buy_now']) && $_POST['wt_buy_now'] == '1');
+    $is_reserva = !empty($cart_item_data['is_reserva']) || (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') || (!empty($_POST['wt_reserva_now']) && $_POST['wt_reserva_now'] == '1');
+
+    if ($is_buy_now || $is_reserva) {
+        if (function_exists('WC') && WC()->session && WC()->cart) {
+            // Respaldar cualquier producto que estaba previamente en el carrito regular
+            $existing_items = array();
+            foreach (WC()->cart->get_cart() as $key => $item) {
+                if ($key !== $cart_item_key && empty($item['is_direct_checkout'])) {
+                    $existing_items[$key] = $item;
+                    WC()->cart->remove_cart_item($key);
+                }
+            }
+            if (!empty($existing_items)) {
+                $prev_backup = WC()->session->get('wt_persistent_cart_backup') ?: array();
+                WC()->session->set('wt_persistent_cart_backup', array_merge($prev_backup, $existing_items));
+            }
+
+            WC()->session->set('wt_direct_checkout_key', $cart_item_key);
+
+            if ($is_reserva) {
+                WC()->session->set('wt_reserva_item_key', $cart_item_key);
+                WC()->session->__unset('wt_buy_now_item_key');
+                WC()->session->set('wt_active_cart_group', 'reserva');
+            } else {
+                WC()->session->set('wt_buy_now_item_key', $cart_item_key);
+                WC()->session->__unset('wt_reserva_item_key');
+                WC()->session->set('wt_active_cart_group', 'normal');
+            }
+
+            WC()->cart->calculate_totals();
         }
     }
 }

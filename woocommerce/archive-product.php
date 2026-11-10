@@ -232,14 +232,17 @@ get_header('shop');
             ?>
         </section>
 
+        <?php
+        $side_count = function_exists('wt_get_persistent_cart_count') ? wt_get_persistent_cart_count() : (!WC()->cart->is_empty() ? WC()->cart->get_cart_contents_count() : 0);
+        ?>
         <aside
-            class="flex-shrink-0 border-l border-[#e7edf3] dark:border-slate-800 bg-white dark:bg-background-dark w-full lg:w-40 sticky top-20 h-fit <?php echo WC()->cart->is_empty() ? 'hidden' : ''; ?>"
+            class="flex-shrink-0 border-l border-[#e7edf3] dark:border-slate-800 bg-white dark:bg-background-dark w-full lg:w-40 sticky top-20 h-fit <?php echo ($side_count === 0) ? 'hidden' : ''; ?>"
             id="persistent-cart">
             <div id="side-cart-wrapper">
                 <?php echo wt_render_side_cart(); ?>
             </div>
             <div id="side-cart-status" class="hidden"
-                data-items-count="<?php echo WC()->cart->get_cart_contents_count(); ?>"></div>
+                data-items-count="<?php echo $side_count; ?>"></div>
         </aside>
     </div>
 </main>
