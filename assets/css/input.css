@@ -1118,7 +1118,57 @@ footer .footer-menu-links a:hover {
     font-weight: 600;
 }
 
-/* Ocultar el carrito lateral persistente en móvil para el single product */
+/* ============================================================
+   Carrito lateral persistente en Single Product pegado a la derecha (Estilo Amazon / AliExpress)
+   ============================================================ */
+#persistent-cart.hidden {
+    display: none !important;
+}
+
+@media (min-width: 1024px) {
+    .single-product #persistent-cart:not(.hidden) {
+        position: fixed !important;
+        right: 0 !important;
+        top: 7.5rem !important;
+        width: 13.5rem !important;
+        max-height: calc(100vh - 8.5rem) !important;
+        overflow-y: auto !important;
+        z-index: 40 !important;
+        background-color: #ffffff !important;
+        border-left: 1px solid #e2e8f0 !important;
+        border-top: 1px solid #e2e8f0 !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        border-top-left-radius: 1rem !important;
+        border-bottom-left-radius: 1rem !important;
+        box-shadow: -4px 6px 25px -4px rgba(0, 0, 0, 0.08) !important;
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease !important;
+    }
+    .dark .single-product #persistent-cart:not(.hidden) {
+        background-color: #0f172a !important;
+        border-color: #1e293b !important;
+        box-shadow: -4px 6px 25px -4px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    /* Scrollbar sutil para el panel */
+    .single-product #persistent-cart::-webkit-scrollbar {
+        width: 4px;
+    }
+    .single-product #persistent-cart::-webkit-scrollbar-thumb {
+        background-color: #cbd5e1;
+        border-radius: 4px;
+    }
+
+    /* Espaciado de seguridad en pantallas intermedias para que nunca tape los botones */
+    .single-product #single-product-main.has-persistent-cart {
+        padding-right: 14.5rem !important;
+    }
+    @media (min-width: 1536px) {
+        .single-product #single-product-main.has-persistent-cart {
+            padding-right: 1rem !important;
+        }
+    }
+}
+
 @media (max-width: 1023px) {
     .single-product #persistent-cart {
         display: none !important;

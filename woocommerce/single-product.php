@@ -12,8 +12,12 @@ if (!defined('ABSPATH')) {
 
 get_header('shop'); ?>
 
-<main class="<?php echo WC()->cart->is_empty() ? 'max-w-[1200px]' : 'max-w-[1500px]'; ?> mx-auto w-full px-4 py-8 transition-all duration-300 flex flex-col lg:flex-row gap-8 items-start" id="single-product-main">
-    <div class="flex-1 w-full">
+<?php
+$cart_has_items = !WC()->cart->is_empty();
+?>
+
+<main class="max-w-[1200px] mx-auto w-full px-4 py-8 transition-all duration-300 <?php echo $cart_has_items ? 'has-persistent-cart' : ''; ?>" id="single-product-main">
+    <div class="w-full">
         <?php while (have_posts()): ?>
             <?php the_post(); ?>
 
@@ -22,8 +26,8 @@ get_header('shop'); ?>
         <?php endwhile; // end of the loop. ?>
     </div>
 
-    <!-- Cart Sidebar -->
-    <aside class="flex-shrink-0 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark w-full lg:w-40 sticky top-24 h-fit <?php echo WC()->cart->is_empty() ? 'hidden' : ''; ?>" id="persistent-cart">
+    <!-- Cart Sidebar Pegado al Borde Derecho (Estilo Amazon / AliExpress) -->
+    <aside class="bg-white dark:bg-background-dark <?php echo !$cart_has_items ? 'hidden' : ''; ?>" id="persistent-cart">
         <div id="side-cart-wrapper">
             <?php echo wt_render_side_cart(); ?>
         </div>

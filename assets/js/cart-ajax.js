@@ -89,13 +89,13 @@
                 const isShopPage = $main.closest('#shop-content-wrapper').length > 0;
 
                 if (isSingleProduct) {
-                    // Single product page - match shop page proportions
+                    // Single product page - cart is docked to the right edge (Amazon / AliExpress)
                     if (isEmpty) {
                         $cart.addClass('hidden');
-                        $main.removeClass('max-w-[1500px]').addClass('max-w-[1200px]');
+                        $main.removeClass('has-persistent-cart');
                     } else {
                         $cart.removeClass('hidden');
-                        $main.removeClass('max-w-[1200px]').addClass('max-w-[1500px]');
+                        $main.addClass('has-persistent-cart');
                     }
                 } else {
                     // Shop/archive page - use these classes
