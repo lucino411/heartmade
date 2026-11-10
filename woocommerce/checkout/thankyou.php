@@ -32,11 +32,14 @@ $order = !empty($order) ? $order : false;
             $fecha_pago_limite = date_i18n('l, j \d\e F', strtotime($fecha_reserva . ' -1 day'));
         ?>
             <div class="text-center mb-10">
-                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 text-primary mb-6">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 text-primary mb-4">
                     <?php echo wt_get_icon('calendar_month', '!text-5xl'); ?>
                 </div>
-                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-primary text-white mb-3">
-                    <?php esc_html_e('¡Reserva confirmada con éxito!', '_wt'); ?>
+                <div class="flex justify-center mb-4">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm sm:text-base font-bold bg-primary text-white shadow-xs">
+                        <?php echo wt_get_icon('check_circle', 'text-base sm:text-lg text-white'); ?>
+                        <?php esc_html_e('¡Reserva confirmada con éxito!', '_wt'); ?>
+                    </span>
                 </div>
                 <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
                     <?php esc_html_e('Tu cupo de horneado ha sido apartado', '_wt'); ?>
