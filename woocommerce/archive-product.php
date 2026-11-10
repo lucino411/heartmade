@@ -68,20 +68,20 @@ get_header('shop');
                     <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <div>
                             <span class="text-primary text-xs font-black uppercase tracking-[0.2em] mb-2 block">
-                                <?php esc_html_e('Selección Dulce', '_wt'); ?>
+                                <?php esc_html_e('Entrega Inmediata', '_wt'); ?>
                             </span>
                             <h1
                                 class="text-3xl md:text-5xl font-black text-slate-900 dark:text-white uppercase leading-none letter-spacing-[-0.05em]">
-                                <?php esc_html_e('Productos Destacados', '_wt'); ?>
+                                <?php esc_html_e('Listas para llevar', '_wt'); ?>
                             </h1>
                             <p class="text-[#4c739a] dark:text-slate-400 mt-4 max-w-lg text-sm md:text-base">
-                                <?php esc_html_e('Nuestras recetas más aclamadas, horneadas con amor y el máximo detalle para acompañar cada una de tus celebraciones.', '_wt'); ?>
+                                <?php esc_html_e('Tortas y creaciones artesanales listas hoy para despacho o recogida inmediata.', '_wt'); ?>
                             </p>
                         </div>
                         <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>"
                             class="flex items-center gap-2 px-6 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all text-sm font-bold group/btn">
                             <?php echo wt_get_icon('close', 'text-sm group-hover/btn:rotate-90 transition-transform'); ?>
-                            <?php esc_html_e('Clear Filter', '_wt'); ?>
+                            <?php esc_html_e('Ver todo el catálogo', '_wt'); ?>
                         </a>
                     </div>
                 </div>
