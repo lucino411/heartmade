@@ -573,17 +573,18 @@ function wt_render_side_cart()
             </div>
 
             <div class="border-t border-[#e7edf3] dark:border-slate-800 px-3 py-3 bg-slate-50/50 dark:bg-slate-900/50">
-                <div class="flex justify-between font-bold text-[#0d141b] dark:text-white mb-1">
-                    <p class="capitalize tracking-tight text-slate-500 text-[0.9rem]">
-                        <?php esc_html_e('Total', '_wt'); ?>
-                    </p>
-                    <div class="text-[0.9rem] text-rose-500">
+                <div class="flex justify-between items-baseline mb-1.5">
+                    <span class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                        <?php esc_html_e('TOTAL', '_wt'); ?>
+                    </span>
+                    <div class="text-base font-black text-[#d23435] dark:text-rose-400">
                         <?php wc_cart_totals_subtotal_html(); ?>
                     </div>
                 </div>
-                <p class="text-[0.6rem] text-slate-400 mb-3 uppercase font-medium tracking-wider">
-                    <?php esc_html_e('Envío Gratis', '_wt'); ?>
-                </p>
+                <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium mb-3">
+                    <?php echo wt_get_icon('local_shipping', 'text-base text-slate-400'); ?>
+                    <span><?php esc_html_e('Envío gratis', '_wt'); ?></span>
+                </div>
                 <div class="flex flex-col gap-1.5">
                     <a href="<?php echo esc_url(wc_get_cart_url()); ?>"
                         class="w-full h-10 bg-[#d23435] text-white text-[0.85rem] font-bold rounded-md hover:bg-[#b8292a] transition-all flex items-center justify-center uppercase tracking-wider shadow-md shadow-[#d23435]/15">

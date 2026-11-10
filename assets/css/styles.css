@@ -3182,20 +3182,12 @@ input:where([type='file']):focus {
   line-height: 1;
 }
 
-.text-\[0\.6rem\] {
-  font-size: 0.6rem;
-}
-
 .text-\[0\.85rem\] {
   font-size: 0.85rem;
 }
 
 .text-\[0\.95rem\] {
   font-size: 0.95rem;
-}
-
-.text-\[0\.9rem\] {
-  font-size: 0.9rem;
 }
 
 .text-\[10px\] {
@@ -3417,6 +3409,11 @@ input:where([type='file']):focus {
 .text-\[\#4c739a\] {
   --tw-text-opacity: 1;
   color: rgb(76 115 154 / var(--tw-text-opacity, 1));
+}
+
+.text-\[\#d23435\] {
+  --tw-text-opacity: 1;
+  color: rgb(210 52 53 / var(--tw-text-opacity, 1));
 }
 
 .text-\[\#ffdad8\] {
