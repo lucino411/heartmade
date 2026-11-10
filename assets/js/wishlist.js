@@ -1,5 +1,7 @@
 (function () {
     const WISHLIST_KEY = 'heartmade_wishlist';
+    const PATH_FILLED = 'm480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Z';
+    const PATH_OUTLINE = 'm480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Zm0-108q96-86 158-147.5t98-107q36-45.5 50-81t14-70.5q0-60-40-100t-100-40q-47 0-87 26.5T518-680h-76q-15-41-55-67.5T300-774q-60 0-100 40t-40 100q0 35 14 70.5t50 81q36 45.5 98 107T480-228Zm0-273Z';
 
     function getWishlist() {
         const stored = localStorage.getItem(WISHLIST_KEY);
@@ -21,7 +23,7 @@
         document.cookie = name + "=" + (value || "") + expires + "; path=/";
     }
 
-    function toggleWishlist(productId) {
+    function toggleWishlist(productId, btn) {
         let wishlist = getWishlist();
         const index = wishlist.indexOf(productId);
         let message = '';
@@ -36,6 +38,23 @@
 
         saveWishlist(wishlist);
         updateButtons();
+
+        // Animate card removal if currently viewing the wishlist page
+        if (index > -1 && btn && window.location.search.includes('view=wishlist')) {
+            const card = btn.closest('.product, .group.flex-col, .flex-col.gap-3') || btn.closest('#products-grid > *');
+            if (card) {
+                card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    card.remove();
+                    const remaining = document.querySelectorAll('#products-grid .product, #products-grid > .group, #products-grid > div');
+                    if (remaining.length === 0) {
+                        window.location.reload();
+                    }
+                }, 300);
+            }
+        }
 
         // Toastr notification
         if (typeof toastr !== 'undefined') {
@@ -61,10 +80,13 @@
         // Update product grid buttons
         document.querySelectorAll('.wishlist-btn').forEach(btn => {
             const productId = btn.getAttribute('data-product-id');
+            const path = btn.querySelector('svg path');
             if (wishlist.includes(productId)) {
                 btn.classList.add('is-active');
+                if (path) path.setAttribute('d', PATH_FILLED);
             } else {
                 btn.classList.remove('is-active');
+                if (path) path.setAttribute('d', PATH_OUTLINE);
             }
         });
 
@@ -92,7 +114,7 @@
             if (btn) {
                 e.preventDefault();
                 const productId = btn.getAttribute('data-product-id');
-                toggleWishlist(productId);
+                toggleWishlist(productId, btn);
             }
         });
 

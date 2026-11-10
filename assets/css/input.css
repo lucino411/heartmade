@@ -477,11 +477,12 @@ header {
 
 /* Wishlist Styles */
 .wishlist-btn.is-active {
-    color: #f43f5e !important;
+    color: #e11d48 !important;
 }
 
-.wishlist-btn.is-active span {
-    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+.wishlist-btn.is-active svg {
+    color: #e11d48 !important;
+    fill: #e11d48 !important;
 }
 
 /* WooCommerce AJAX Loop Styles */
