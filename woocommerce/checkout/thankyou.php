@@ -310,7 +310,7 @@ $order = !empty($order) ? $order : false;
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>"
                 class="w-full sm:w-auto px-8 py-3 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20">
-                <?php esc_html_e('Volver a la tienda', '_wt'); ?>
+                <?php esc_html_e('Ver más productos', '_wt'); ?>
             </a>
         </div>
 
@@ -335,7 +335,7 @@ $order = !empty($order) ? $order : false;
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>"
                 class="w-full sm:w-auto px-8 py-3 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20">
-                <?php esc_html_e('Volver a la tienda', '_wt'); ?>
+                <?php esc_html_e('Ver más productos', '_wt'); ?>
             </a>
         </div>
 

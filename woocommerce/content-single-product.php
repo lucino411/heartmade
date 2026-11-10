@@ -31,7 +31,7 @@ if (post_password_required()) {
         </a>
         <span class="text-slate-400 text-sm font-medium leading-normal">/</span>
         <a class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal hover:text-primary transition-colors" href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>">
-            <?php esc_html_e('Tienda', '_wt'); ?>
+            <?php esc_html_e('Productos', '_wt'); ?>
         </a>
         <?php
         $breadcrumb_terms = wc_get_product_terms($product->get_id(), 'product_cat', array('orderby' => 'parent', 'order' => 'DESC'));

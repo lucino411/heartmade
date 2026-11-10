@@ -194,7 +194,7 @@ do_action('woocommerce_before_account_orders', $has_orders); ?>
         <a href="<?php echo esc_url(apply_filters('woocommerce_return_to_shop_redirect', wc_get_page_permalink('shop'))); ?>"
             class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white font-bold text-sm shadow-md hover:bg-primary/90 transition-all active:scale-95">
             <?php echo wt_get_icon('storefront', 'text-lg'); ?>
-            <span><?php esc_html_e('Ir a la tienda', '_wt'); ?></span>
+            <span><?php esc_html_e('Ver productos', '_wt'); ?></span>
         </a>
     </div>
 

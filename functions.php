@@ -322,7 +322,8 @@ function _wt_translate_menu_item_title_es($title, $item, $args, $depth)
     }
     $map = array(
         'Home' => 'Inicio',
-        'Shop' => 'Tienda',
+        'Shop' => 'Productos',
+        'Tienda' => 'Productos',
         'Cart' => 'Carrito',
         'My Account' => 'Mi cuenta',
         'Checkout' => 'Finalizar compra',
@@ -3482,16 +3483,32 @@ function wt_add_simple_product_attributes_to_cart($item_data, $cart_item) {
 }
 
 /**
- * Traduce globalmente "Shop" a "Tienda" en las migas de pan (breadcrumbs)
+ * Traduce globalmente "Shop" o "Tienda" a "Productos" en las migas de pan (breadcrumbs)
  */
 add_filter('woocommerce_get_breadcrumb', function($crumbs, $breadcrumb) {
+    $shop_id = wc_get_page_id('shop');
+    $shop_url = $shop_id ? untrailingslashit(get_permalink($shop_id)) : '';
+
     foreach($crumbs as &$crumb) {
-        if ($crumb[0] === 'Shop') {
-            $crumb[0] = 'Tienda';
+        $text = strtolower(trim($crumb[0]));
+        $crumb_url = isset($crumb[1]) ? untrailingslashit($crumb[1]) : '';
+
+        if ($text === 'shop' || $text === 'tienda' || ($shop_url && $crumb_url === $shop_url)) {
+            $crumb[0] = __('Productos', '_wt');
         }
     }
     return $crumbs;
-}, 10, 2);
+}, 20, 2);
+
+/**
+ * Traduce globalmente el título de página de WooCommerce de "Tienda" a "Productos"
+ */
+add_filter('woocommerce_page_title', function($title) {
+    if (is_shop() || strcasecmp($title, 'Tienda') === 0 || strcasecmp($title, 'Shop') === 0) {
+        return __('Productos', '_wt');
+    }
+    return $title;
+}, 20);
 
 /**
  * Ocultar "Marcas" (product_brand) nativo de WooCommerce de forma segura

@@ -44,7 +44,7 @@ defined('ABSPATH') || exit;
         <!-- CTA Button -->
         <div class="mt-10">
             <a class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-lg shadow-primary/20 transition-all active:scale-95" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>">
-                <?php esc_html_e('Volver a la tienda', 'woocommerce'); ?>
+                <?php esc_html_e('Ver productos', '_wt'); ?>
                 <?php echo wt_get_icon('arrow_right_alt', 'ml-2 text-xl'); ?>
             </a>
         </div>

@@ -49,9 +49,9 @@ get_header('shop');
                                     $cat_names[] = $term->name;
                                 }
                             }
-                            echo esc_html(!empty($cat_names) ? implode(', ', $cat_names) : woocommerce_page_title(false));
+                            echo esc_html(!empty($cat_names) ? implode(', ', $cat_names) : (is_shop() ? __('Productos', '_wt') : woocommerce_page_title(false)));
                         } else {
-                            echo esc_html(woocommerce_page_title(false));
+                            echo esc_html(is_shop() ? __('Productos', '_wt') : woocommerce_page_title(false));
                         }
                         ?>
                     </h1>
@@ -108,7 +108,7 @@ get_header('shop');
                         <a href="<?php echo esc_url(get_permalink(wc_get_page_id('shop'))); ?>"
                             class="flex items-center gap-2 px-6 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all text-sm font-bold group/btn">
                             <?php echo wt_get_icon('close', 'text-sm group-hover/btn:rotate-90 transition-transform'); ?>
-                            <?php esc_html_e('Back to Shop', '_wt'); ?>
+                            <?php esc_html_e('Volver a productos', '_wt'); ?>
                         </a>
                     </div>
                 </div>
