@@ -75,7 +75,18 @@
             }, 10);
         });
 
+        // Sincronizar altura real del header para posicionar el carrito lateral bajo él
+        const syncHeaderHeight = () => {
+            const header = document.querySelector('header');
+            if (header) {
+                document.documentElement.style.setProperty('--site-header-height', header.offsetHeight + 'px');
+            }
+        };
+        syncHeaderHeight();
+        $(window).on('resize', syncHeaderHeight);
+
         const updateLayout = () => {
+            syncHeaderHeight();
             const $status = $('#side-cart-status');
             const $cart = $('#persistent-cart');
             const $main = $('main');

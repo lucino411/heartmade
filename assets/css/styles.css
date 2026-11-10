@@ -1763,6 +1763,10 @@ input:where([type='file']):focus {
           user-select: none;
 }
 
+.resize {
+  resize: both;
+}
+
 .scroll-mt-24 {
   scroll-margin-top: 6rem;
 }
@@ -5119,6 +5123,10 @@ footer .footer-menu-links a:hover {
    Carrito lateral persistente en Single Product pegado a la derecha (Estilo Amazon / AliExpress)
    ============================================================ */
 
+:root {
+  --site-header-height: 145px;
+}
+
 #persistent-cart.hidden {
   display: none !important;
 }
@@ -5127,9 +5135,9 @@ footer .footer-menu-links a:hover {
   .single-product #persistent-cart:not(.hidden) {
     position: fixed !important;
     right: 0 !important;
-    top: 7.5rem !important;
+    top: calc(var(--site-header-height, 145px) + 0.75rem) !important;
     width: 13.5rem !important;
-    max-height: calc(100vh - 8.5rem) !important;
+    max-height: calc(100vh - var(--site-header-height, 145px) - 1.5rem) !important;
     overflow-y: auto !important;
     z-index: 40 !important;
     background-color: #ffffff !important;
@@ -5140,6 +5148,11 @@ footer .footer-menu-links a:hover {
     border-bottom-left-radius: 1rem !important;
     box-shadow: -4px 6px 25px -4px rgba(0, 0, 0, 0.08) !important;
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease !important;
+  }
+
+  body.admin-bar.single-product #persistent-cart:not(.hidden) {
+    top: calc(var(--site-header-height, 145px) + 32px + 0.75rem) !important;
+    max-height: calc(100vh - var(--site-header-height, 145px) - 32px - 1.5rem) !important;
   }
 
   .dark .single-product #persistent-cart:not(.hidden) {
