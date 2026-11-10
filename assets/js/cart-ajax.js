@@ -121,37 +121,9 @@
             }
         };
 
-        // Sincronizar visibilidad del banner de doble grupo (AliExpress) y selectores
+        // Sincronización de grupos del carrito (limpieza legacy)
         function syncCartGroupsBanner() {
-            var $normalItems = $('.cart-section-normal .cart_item');
-            var $reservaItems = $('.cart-section-reserva .cart_item');
-            var hasNormal = $normalItems.length > 0;
-            var hasReserva = $reservaItems.length > 0;
-            var hasBoth = hasNormal && hasReserva;
-
-            var $bannerWrapper = $('#cart-both-groups-banner-wrapper');
-            var $banner = $('#cart-both-groups-banner');
-
-            if (!hasBoth) {
-                if ($banner.length) {
-                    $banner.stop(true, true).slideUp(150, function() {
-                        $(this).remove();
-                    });
-                }
-                $bannerWrapper.empty();
-
-                // Remover selectores circulares si ya no coexisten ambos grupos
-                $('.radio-cart-group').closest('label').remove();
-
-                // Restaurar opacidad si el grupo restante estaba inactivo
-                $('.cart-group-box').removeClass('opacity-70 opacity-60 is-inactive-group');
-
-                // Ocultar badges de doble grupo bajo el total
-                $('#summary-normal-badge-bottom').addClass('hidden');
-                if (!hasReserva) {
-                    $('#summary-reserva-badge-bottom').addClass('hidden');
-                }
-            }
+            // No-op en carrito unificado
         }
 
         // Standard WooCommerce fragment refresh events
@@ -439,99 +411,7 @@
                 });
             }
 
-            // ==========================================
-            // Manejador AliExpress: Alternar Grupo de Carrito (Normal vs Reserva)
-            // ==========================================
-            $(document).on('change', '.radio-cart-group', function() {
-                var selectedGroup = $(this).val();
-                var $allBoxes = $('.cart-group-box');
-                var $targetBox = $('.cart-group-box[data-group="' + selectedGroup + '"]');
 
-                // Sincronizar todos los radios de fila del mismo grupo
-                $('.radio-cart-group[value="' + selectedGroup + '"]').prop('checked', true);
-                $('.radio-cart-group[value!="' + selectedGroup + '"]').prop('checked', false);
-
-                // 1. Efecto visual inmediato
-                $allBoxes.removeClass('border-slate-900 border-primary shadow-md ring-2 ring-slate-900/10 ring-primary/20 is-active-group')
-                         .addClass('border-slate-200 dark:border-slate-800 opacity-60 is-inactive-group');
-
-                var hasBothGroups = $('.cart-group-box').length > 1;
-
-                if (selectedGroup === 'reserva') {
-                    $targetBox.removeClass('opacity-60 is-inactive-group')
-                              .addClass('border-primary bg-primary/[0.03] dark:bg-primary/[0.08] shadow-md ring-2 ring-primary/20 is-active-group');
-                    $('#summary-title').text('Resumen de la reserva');
-                    $('#btn-cart-proceed span').text('Finalizar Reserva');
-                    $('#summary-normal-badge-bottom').addClass('hidden');
-                    $('#summary-reserva-badge-bottom').removeClass('hidden');
-                } else {
-                    $targetBox.removeClass('opacity-60 is-inactive-group')
-                              .addClass('border-slate-900 dark:border-slate-100 bg-white dark:bg-slate-900 shadow-md ring-2 ring-slate-900/10 is-active-group');
-                    $('#summary-title').text('Resumen del pedido');
-                    $('#btn-cart-proceed span').text('Comprar');
-                    $('#summary-reserva-badge-bottom').addClass('hidden');
-                    if (hasBothGroups) {
-                        $('#summary-normal-badge-bottom').removeClass('hidden');
-                    } else {
-                        $('#summary-normal-badge-bottom').addClass('hidden');
-                    }
-                }
-
-                // 2. Notificar al servidor vía AJAX para actualizar sesión y fragmentos de WooCommerce
-                var ajaxUrl = (typeof wt_cart_params !== 'undefined' && wt_cart_params.ajax_url) ? wt_cart_params.ajax_url : '/wp-admin/admin-ajax.php';
-
-                $.ajax({
-                    type: 'POST',
-                    url: ajaxUrl,
-                    data: {
-                        action: 'wt_switch_cart_group',
-                        group: selectedGroup
-                    },
-                    success: function(response) {
-                        if (response.success && response.data) {
-                            if (response.data.summary_title) {
-                                $('#summary-title').text(response.data.summary_title);
-                            }
-                            $('#summary-subtotal-val').html(response.data.subtotal_html);
-                            $('#summary-total-val').html(response.data.subtotal_html);
-                            if (response.data.button_text) {
-                                $('#btn-cart-proceed span').text(response.data.button_text);
-                            }
-                            
-                            // Actualizar mensajes informativos bajo el total
-                            var $bottomNormalBadge = $('#summary-normal-badge-bottom');
-                            var $bottomReservaBadge = $('#summary-reserva-badge-bottom');
-                            var hasBoth = $('.cart-group-box').length > 1;
-
-                            if (response.data.is_reserva) {
-                                if (response.data.reserva_date) {
-                                    $('#summary-reserva-date-val').text(response.data.reserva_date);
-                                }
-                                $bottomReservaBadge.removeClass('hidden');
-                                $bottomNormalBadge.addClass('hidden');
-                            } else {
-                                $bottomReservaBadge.addClass('hidden');
-                                if (hasBoth) {
-                                    $bottomNormalBadge.removeClass('hidden');
-                                } else {
-                                    $bottomNormalBadge.addClass('hidden');
-                                }
-                            }
-                        }
-                    }
-                });
-            });
-
-            // Permitir seleccionar grupo haciendo clic en el contenedor inactivo
-            $(document).on('click', '.cart-group-box.is-inactive-group', function(e) {
-                if ($(e.target).closest('a, button, input[type="number"], .quantity').length) {
-                    return;
-                }
-                var $radio = $(this).find('.radio-cart-group');
-                if ($radio.length && !$radio.prop('checked')) {
-                    $radio.prop('checked', true).trigger('change');
-                }
-            });
         }
     });
 

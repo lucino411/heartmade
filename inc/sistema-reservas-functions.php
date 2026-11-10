@@ -839,10 +839,21 @@ function wt_handle_checkout_cart_parking() {
         }
     }
 
-    // Al regresar a la página de Carrito: restaurar cualquier producto aparcado
+    // Al regresar a la página de Carrito: asegurar que no haya reservas y restaurar compras normales aparcadas
     if (is_cart()) {
         WC()->session->__unset('wt_buy_now_item_key');
         WC()->session->__unset('wt_reserva_item_key');
+        WC()->session->set('wt_active_cart_group', 'normal');
+
+        // Purgar cualquier producto en reserva huérfano del carrito regular
+        if (WC()->cart) {
+            foreach (WC()->cart->get_cart() as $cart_key => $cart_item) {
+                if (!empty($cart_item['is_reserva'])) {
+                    WC()->cart->remove_cart_item($cart_key);
+                }
+            }
+        }
+
         $parked = WC()->session->get('wt_parked_cart_items');
         if (!empty($parked) && is_array($parked)) {
             foreach ($parked as $key => $cart_item) {
@@ -855,10 +866,10 @@ function wt_handle_checkout_cart_parking() {
                 }
                 WC()->cart->cart_contents[$key] = $cart_item;
             }
-            WC()->cart->set_session();
-            WC()->cart->calculate_totals();
             WC()->session->__unset('wt_parked_cart_items');
         }
+        WC()->cart->set_session();
+        WC()->cart->calculate_totals();
     }
 }
 

@@ -1339,12 +1339,10 @@ add_filter('woocommerce_loop_add_to_cart_link', function ($html, $product) {
     return $html;
 }, 10, 2);
 
-// For the cart page Specifically (Dynamic: Comprar vs Finalizar Reserva)
+// For the cart page Specifically (Proceed to checkout button)
 add_action('woocommerce_proceed_to_checkout', function () {
     remove_action('woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20);
-    $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart_group() : 'normal';
-    $btn_text = ($active_group === 'reserva') ? __('Finalizar Reserva', '_wt') : __('Comprar', '_wt');
-    echo '<a href="' . esc_url(wc_get_checkout_url()) . '" id="btn-cart-proceed" class="w-full py-3.5 sm:py-4 px-6 bg-[#d23435] text-white font-bold rounded-xl shadow-md shadow-[#d23435]/20 hover:bg-[#b82728] hover:shadow-lg active:scale-[0.99] transition-all text-center text-base sm:text-lg flex items-center justify-center gap-2"><span>' . esc_html($btn_text) . '</span></a>';
+    echo '<a href="' . esc_url(wc_get_checkout_url()) . '" id="btn-cart-proceed" class="w-full py-3.5 sm:py-4 px-6 bg-[#d23435] text-white font-bold rounded-xl shadow-md shadow-[#d23435]/20 hover:bg-[#b82728] hover:shadow-lg active:scale-[0.99] transition-all text-center text-base sm:text-lg flex items-center justify-center gap-2"><span>' . esc_html__('Comprar', '_wt') . '</span></a>';
 }, 1);
 
 /**

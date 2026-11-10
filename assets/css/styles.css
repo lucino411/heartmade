@@ -2301,11 +2301,6 @@ input:where([type='file']):focus {
   border-color: rgb(248 250 252 / var(--tw-border-opacity, 1));
 }
 
-.border-slate-900 {
-  --tw-border-opacity: 1;
-  border-color: rgb(15 23 42 / var(--tw-border-opacity, 1));
-}
-
 .border-surface-container {
   --tw-border-opacity: 1;
   border-color: rgb(240 237 237 / var(--tw-border-opacity, 1));
@@ -2497,10 +2492,6 @@ input:where([type='file']):focus {
   background-color: rgb(151 34 41 / 0.05);
 }
 
-.bg-primary\/\[0\.03\] {
-  background-color: rgb(151 34 41 / 0.03);
-}
-
 .bg-primary\/\[0\.04\] {
   background-color: rgb(151 34 41 / 0.04);
 }
@@ -2551,10 +2542,6 @@ input:where([type='file']):focus {
 .bg-slate-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
-}
-
-.bg-slate-50\/40 {
-  background-color: rgb(248 250 252 / 0.4);
 }
 
 .bg-slate-50\/50 {
@@ -3715,10 +3702,6 @@ input:where([type='file']):focus {
   opacity: 0.6;
 }
 
-.opacity-70 {
-  opacity: 0.7;
-}
-
 .opacity-75 {
   opacity: 0.75;
 }
@@ -3829,14 +3812,6 @@ input:where([type='file']):focus {
 .ring-primary {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(151 34 41 / var(--tw-ring-opacity, 1));
-}
-
-.ring-primary\/20 {
-  --tw-ring-color: rgb(151 34 41 / 0.2);
-}
-
-.ring-slate-900\/10 {
-  --tw-ring-color: rgb(15 23 42 / 0.1);
 }
 
 .ring-transparent {
@@ -5960,11 +5935,6 @@ ul.wc-bacs-bank-details li strong {
   border-color: rgb(136 19 55 / 0.3);
 }
 
-.dark\:border-slate-100:is(.dark *) {
-  --tw-border-opacity: 1;
-  border-color: rgb(241 245 249 / var(--tw-border-opacity, 1));
-}
-
 .dark\:border-slate-600:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(71 85 105 / var(--tw-border-opacity, 1));
@@ -5977,10 +5947,6 @@ ul.wc-bacs-bank-details li strong {
 
 .dark\:border-slate-700\/60:is(.dark *) {
   border-color: rgb(51 65 85 / 0.6);
-}
-
-.dark\:border-slate-700\/80:is(.dark *) {
-  border-color: rgb(51 65 85 / 0.8);
 }
 
 .dark\:border-slate-800:is(.dark *) {
@@ -6102,10 +6068,6 @@ ul.wc-bacs-bank-details li strong {
 .dark\:bg-slate-900:is(.dark *) {
   --tw-bg-opacity: 1;
   background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
-}
-
-.dark\:bg-slate-900\/30:is(.dark *) {
-  background-color: rgb(15 23 42 / 0.3);
 }
 
 .dark\:bg-slate-900\/40:is(.dark *) {
