@@ -184,12 +184,12 @@ if (post_password_required()) {
                 </div>
                 <?php endif; ?>
 
-                <div class="flex items-start justify-between gap-4 mb-3">
-                    <h1 class="text-slate-900 dark:text-white text-3xl sm:text-4xl font-black leading-tight tracking-[-0.033em] flex-1">
+                <div class="mb-3">
+                    <h1 class="inline text-slate-900 dark:text-white text-3xl sm:text-4xl font-black leading-tight tracking-[-0.033em]">
                         <?php the_title(); ?>
                     </h1>
                     <button type="button"
-                        class="flex-shrink-0 flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn bg-white dark:bg-slate-900 shadow-2xs hover:shadow-xs group cursor-pointer"
+                        class="inline-flex items-center justify-center align-middle ml-2.5 sm:ml-3 w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn bg-white dark:bg-slate-900 shadow-2xs hover:shadow-xs group cursor-pointer"
                         data-product-id="<?php echo esc_attr($product->get_id()); ?>"
                         title="<?php esc_attr_e('Guardar en favoritos', '_wt'); ?>">
                         <?php echo wt_get_icon('favorite', 'text-xl sm:text-2xl group-hover:scale-110 transition-transform'); ?>
