@@ -23,9 +23,28 @@
             toggleMinusButton($(this));
         });
 
-        // When quantity changes, toggle minus button
+        // Sincronizar el badge de cantidad de artículos en la página del carrito
+        function updateCartBagBadge(customCount) {
+            const $badge = $('#cart-bag-count-badge');
+            if (!$badge.length) return;
+
+            let count = 0;
+            if (typeof customCount === 'number') {
+                count = customCount;
+            } else {
+                $('.woocommerce-cart-form .qty').each(function() {
+                    count += parseInt($(this).val()) || 0;
+                });
+            }
+
+            const label = count === 1 ? '1 artículo en tu bolsa' : count + ' artículos en tu bolsa';
+            $badge.text(label);
+        }
+
+        // When quantity changes, toggle minus button and sync bag badge
         $(document).on('input change', '.woocommerce-cart-form .qty', function() {
             toggleMinusButton($(this));
+            updateCartBagBadge();
         });
 
         // AJAX quantity update for main cart page (without clicking Update cart button)
@@ -67,11 +86,12 @@
             });
         });
 
-        // Update minus button visibility on plus/minus click
+        // Update minus button visibility and sync bag badge on plus/minus click
         $(document).on('click', '.woocommerce-cart-form .quantity .minus, .woocommerce-cart-form .quantity .plus', function() {
             const $input = $(this).siblings('.qty');
             setTimeout(function() {
                 toggleMinusButton($input);
+                updateCartBagBadge();
             }, 10);
         });
 
@@ -130,6 +150,7 @@
         $body.on('removed_from_cart updated_cart_totals added_to_cart updated_wc_div item_removed_from_classic_cart wc_fragments_refreshed', function () {
             updateLayout();
             syncCartGroupsBanner();
+            updateCartBagBadge();
         });
 
         // Al remover ítem mediante llamada AJAX de WooCommerce, forzar actualización del contador del header

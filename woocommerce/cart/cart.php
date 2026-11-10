@@ -41,12 +41,7 @@ do_action('woocommerce_before_cart'); ?>
                                 <?php esc_html_e('Revisa tus productos antes de finalizar la compra.', '_wt'); ?>
                             </p>
                         </div>
-                        <span class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">
-                            <?php 
-                            $count = (function_exists('WC') && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
-                            printf(_n('%d artículo en tu bolsa', '%d artículos en tu bolsa', $count, '_wt'), $count); 
-                            ?>
-                        </span>
+                        <?php echo wt_render_cart_bag_count_badge(); ?>
                     </div>
 
                     <div class="cart-group-box p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">

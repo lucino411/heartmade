@@ -654,6 +654,21 @@ function wt_render_header_cart_count()
 }
 
 /**
+ * Render the cart page bag count badge
+ */
+function wt_render_cart_bag_count_badge()
+{
+    $count = (function_exists('WC') && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
+    ob_start();
+    ?>
+    <span id="cart-bag-count-badge" class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">
+        <?php printf(_n('%d artículo en tu bolsa', '%d artículos en tu bolsa', $count, '_wt'), $count); ?>
+    </span>
+    <?php
+    return ob_get_clean();
+}
+
+/**
  * Update cart fragments to include the side cart and header count
  */
 function wt_add_to_cart_fragments($fragments)
@@ -662,6 +677,7 @@ function wt_add_to_cart_fragments($fragments)
     $fragments['#side-cart-wrapper'] = '<div id="side-cart-wrapper">' . wt_render_side_cart() . '</div>';
     $fragments['#side-cart-status'] = '<div id="side-cart-status" class="hidden" data-items-count="' . $count . '"></div>';
     $fragments['#header-cart-count'] = '<div id="header-cart-count">' . wt_render_header_cart_count() . '</div>';
+    $fragments['#cart-bag-count-badge'] = wt_render_cart_bag_count_badge();
     $fragments['.woocommerce-notices-wrapper'] = '<div class="woocommerce-notices-wrapper">' . wc_print_notices(true) . '</div>';
 
     return $fragments;
@@ -925,6 +941,7 @@ function wt_update_cart_page()
         '#side-cart-wrapper' => '<div id="side-cart-wrapper">' . wt_render_side_cart() . '</div>',
         '#side-cart-status' => '<div id="side-cart-status" class="hidden" data-items-count="' . $count . '"></div>',
         '#cart-items-count' => $items_count_html,
+        '#cart-bag-count-badge' => wt_render_cart_bag_count_badge(),
         '#header-cart-count' => $header_count_html,
     );
 
