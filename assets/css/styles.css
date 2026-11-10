@@ -1148,10 +1148,6 @@ input:where([type='file']):focus {
   margin-left: 0.5rem;
 }
 
-.ml-2\.5 {
-  margin-left: 0.625rem;
-}
-
 .ml-3 {
   margin-left: 0.75rem;
 }
@@ -1249,10 +1245,6 @@ input:where([type='file']):focus {
 
 .inline-block {
   display: inline-block;
-}
-
-.inline {
-  display: inline;
 }
 
 .flex {
@@ -3112,10 +3104,6 @@ input:where([type='file']):focus {
 
 .text-right {
   text-align: right;
-}
-
-.align-middle {
-  vertical-align: middle;
 }
 
 .font-body-lg {
@@ -6347,10 +6335,6 @@ ul.wc-bacs-bank-details li strong {
 }
 
 @media (min-width: 640px) {
-  .sm\:ml-3 {
-    margin-left: 0.75rem;
-  }
-
   .sm\:h-11 {
     height: 2.75rem;
   }
@@ -6385,6 +6369,10 @@ ul.wc-bacs-bank-details li strong {
 
   .sm\:items-center {
     align-items: center;
+  }
+
+  .sm\:gap-3 {
+    gap: 0.75rem;
   }
 
   .sm\:gap-3\.5 {
