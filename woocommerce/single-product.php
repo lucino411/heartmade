@@ -29,7 +29,7 @@ $cart_has_items = $cart_count > 0;
 
     <!-- Cart Sidebar Pegado al Borde Derecho (Estilo Amazon / AliExpress) -->
     <aside class="bg-white dark:bg-background-dark <?php echo !$cart_has_items ? 'hidden' : ''; ?>" id="persistent-cart">
-        <div id="side-cart-wrapper">
+        <div id="side-cart-wrapper" class="h-full flex flex-col overflow-hidden">
             <?php echo wt_render_side_cart(); ?>
         </div>
         <div id="side-cart-status" class="hidden" data-items-count="<?php echo $cart_count; ?>"></div>

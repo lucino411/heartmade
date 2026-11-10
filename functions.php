@@ -494,21 +494,56 @@ function wt_render_side_cart()
                 <?php esc_html_e('Empezar a comprar', '_wt'); ?>
             </a>
         </div>
-    <?php else: ?>
-        <div class="flex flex-col h-auto">
-            <div class="px-3 py-3 border-b border-[#e7edf3] dark:border-slate-800 flex items-center justify-center">
-                <h2 class="text-[0.95rem] font-bold text-[#0d141b] dark:text-white capitalize tracking-tight text-center">
-                    <?php esc_html_e('Tu carrito', '_wt'); ?>
-                </h2>
+    <?php else: 
+        $side_subtotal = 0;
+        $side_item_count = 0;
+        foreach ($cart_items as $ci) {
+            if (!empty($ci['quantity'])) {
+                $side_item_count += intval($ci['quantity']);
+            }
+            if (isset($ci['line_total'])) {
+                $side_subtotal += floatval($ci['line_total']);
+            }
+        }
+        ?>
+        <div class="flex flex-col h-full overflow-hidden">
+            <!-- Bloque Superior Fijo (AliExpress Style): Título + Total + CTA + Envío -->
+            <div class="flex-shrink-0 px-3.5 pt-3.5 pb-3 border-b border-[#e7edf3] dark:border-slate-800 bg-white dark:bg-slate-900 z-10 shadow-2xs">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-[0.95rem] font-bold text-[#0d141b] dark:text-white capitalize tracking-tight">
+                        <?php esc_html_e('Tu carrito', '_wt'); ?>
+                    </h2>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary">
+                        <?php echo $side_item_count; ?>
+                    </span>
+                </div>
+
+                <div class="flex justify-between items-baseline mb-2">
+                    <span class="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                        <?php esc_html_e('TOTAL', '_wt'); ?>
+                    </span>
+                    <div class="text-base font-black text-[#d23435] dark:text-rose-400">
+                        <?php echo wc_price($side_subtotal); ?>
+                    </div>
+                </div>
+
+                <a href="<?php echo esc_url(wc_get_cart_url()); ?>"
+                    class="w-full h-10 bg-[#d23435] text-white text-[0.85rem] font-bold rounded-md hover:bg-[#b8292a] transition-all flex items-center justify-center uppercase tracking-wider shadow-md shadow-[#d23435]/15 mb-2">
+                    <?php esc_html_e('IR A TU CARRITO', '_wt'); ?>
+                </a>
+
+                <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                    <?php echo wt_get_icon('local_shipping', 'text-base text-slate-400'); ?>
+                    <span><?php esc_html_e('Envío gratis', '_wt'); ?></span>
+                </div>
             </div>
 
-            <div class="py-2 px-3">
-                <div class="flow-root">
+            <!-- Lista de productos (Área scrolleable con zona de WhatsApp desocupada al final: pb-28) -->
+            <div class="flex-1 overflow-y-auto px-3 py-2">
+                <div class="flow-root pb-28">
                     <ul class="-my-2 divide-y divide-[#e7edf3] dark:divide-slate-800" role="list">
                         <?php 
-                        $side_subtotal = 0;
                         foreach ($cart_items as $cart_item_key => $cart_item):
-                            $side_subtotal += isset($cart_item['line_total']) ? floatval($cart_item['line_total']) : 0;
                             $_product = apply_filters('woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key);
 
                             if ($_product && $_product->exists() && $cart_item['quantity'] > 0 && apply_filters('woocommerce_cart_item_visible', true, $cart_item, $cart_item_key)):
@@ -577,27 +612,6 @@ function wt_render_side_cart()
                             <?php endif;
                         endforeach; ?>
                     </ul>
-                </div>
-            </div>
-
-            <div class="border-t border-[#e7edf3] dark:border-slate-800 px-3 py-3 bg-slate-50/50 dark:bg-slate-900/50">
-                <div class="flex justify-between items-baseline mb-1.5">
-                    <span class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
-                        <?php esc_html_e('TOTAL', '_wt'); ?>
-                    </span>
-                    <div class="text-base font-black text-[#d23435] dark:text-rose-400">
-                        <?php echo wc_price($side_subtotal); ?>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium mb-3">
-                    <?php echo wt_get_icon('local_shipping', 'text-base text-slate-400'); ?>
-                    <span><?php esc_html_e('Envío gratis', '_wt'); ?></span>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                    <a href="<?php echo esc_url(wc_get_cart_url()); ?>"
-                        class="w-full h-10 bg-[#d23435] text-white text-[0.85rem] font-bold rounded-md hover:bg-[#b8292a] transition-all flex items-center justify-center uppercase tracking-wider shadow-md shadow-[#d23435]/15">
-                        <?php esc_html_e('IR A TU CARRITO', '_wt'); ?>
-                    </a>
                 </div>
             </div>
         </div>
@@ -674,7 +688,7 @@ function wt_render_cart_bag_count_badge()
 function wt_add_to_cart_fragments($fragments)
 {
     $count = wt_get_persistent_cart_count();
-    $fragments['#side-cart-wrapper'] = '<div id="side-cart-wrapper">' . wt_render_side_cart() . '</div>';
+    $fragments['#side-cart-wrapper'] = '<div id="side-cart-wrapper" class="h-full flex flex-col overflow-hidden">' . wt_render_side_cart() . '</div>';
     $fragments['#side-cart-status'] = '<div id="side-cart-status" class="hidden" data-items-count="' . $count . '"></div>';
     $fragments['#header-cart-count'] = '<div id="header-cart-count">' . wt_render_header_cart_count() . '</div>';
     $fragments['#cart-bag-count-badge'] = wt_render_cart_bag_count_badge();
@@ -938,7 +952,7 @@ function wt_update_cart_page()
     $fragments = array(
         'div.cart-subtotal' => $subtotal_html,
         'div.order-total' => $total_html,
-        '#side-cart-wrapper' => '<div id="side-cart-wrapper">' . wt_render_side_cart() . '</div>',
+        '#side-cart-wrapper' => '<div id="side-cart-wrapper" class="h-full flex flex-col overflow-hidden">' . wt_render_side_cart() . '</div>',
         '#side-cart-status' => '<div id="side-cart-status" class="hidden" data-items-count="' . $count . '"></div>',
         '#cart-items-count' => $items_count_html,
         '#cart-bag-count-badge' => wt_render_cart_bag_count_badge(),

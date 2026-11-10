@@ -1133,37 +1133,48 @@ footer .footer-menu-links a:hover {
     .single-product #persistent-cart:not(.hidden) {
         position: fixed !important;
         right: 0 !important;
-        top: calc(var(--site-header-height, 145px) + 0.75rem) !important;
-        width: 14rem !important;
-        max-height: calc(100vh - var(--site-header-height, 145px) - 7.5rem) !important;
-        overflow-y: auto !important;
+        top: var(--site-header-height, 145px) !important;
+        bottom: 0 !important;
+        width: 14.5rem !important;
+        height: calc(100vh - var(--site-header-height, 145px)) !important;
+        max-height: calc(100vh - var(--site-header-height, 145px)) !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
         z-index: 40 !important;
         background-color: #ffffff !important;
         border-left: 1px solid #e2e8f0 !important;
-        border-top: 1px solid #e2e8f0 !important;
-        border-bottom: 1px solid #e2e8f0 !important;
-        border-top-left-radius: 1rem !important;
-        border-bottom-left-radius: 1rem !important;
-        box-shadow: -4px 6px 25px -4px rgba(0, 0, 0, 0.08) !important;
+        box-shadow: -4px 0 25px -4px rgba(0, 0, 0, 0.08) !important;
         transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease !important;
     }
     body.admin-bar.single-product #persistent-cart:not(.hidden) {
-        top: calc(var(--site-header-height, 145px) + 32px + 0.75rem) !important;
-        max-height: calc(100vh - var(--site-header-height, 145px) - 32px - 7.5rem) !important;
+        top: calc(var(--site-header-height, 145px) + 32px) !important;
+        height: calc(100vh - var(--site-header-height, 145px) - 32px) !important;
+        max-height: calc(100vh - var(--site-header-height, 145px) - 32px) !important;
     }
     .dark .single-product #persistent-cart:not(.hidden) {
         background-color: #0f172a !important;
         border-color: #1e293b !important;
-        box-shadow: -4px 6px 25px -4px rgba(0, 0, 0, 0.4) !important;
+        box-shadow: -4px 0 25px -4px rgba(0, 0, 0, 0.4) !important;
     }
 
-    /* Scrollbar sutil para el panel */
-    .single-product #persistent-cart::-webkit-scrollbar {
+    .single-product #side-cart-wrapper {
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+
+    /* Scrollbar sutil para el área de productos */
+    .single-product #persistent-cart *::-webkit-scrollbar {
         width: 4px;
     }
-    .single-product #persistent-cart::-webkit-scrollbar-thumb {
+    .single-product #persistent-cart *::-webkit-scrollbar-thumb {
         background-color: #cbd5e1;
         border-radius: 4px;
+    }
+    .dark .single-product #persistent-cart *::-webkit-scrollbar-thumb {
+        background-color: #334155;
     }
 
     /* Espaciado de seguridad en pantallas intermedias para que nunca tape los botones */
