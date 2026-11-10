@@ -59,12 +59,6 @@ if (!is_a($product, WC_Product::class) || !$product->is_visible()) {
             </span>
         <?php endif; ?>
 
-        <!-- Badge de Reserva Anticipada -->
-        <span class="absolute top-3 right-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm text-primary text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1 z-20 pointer-events-none border border-primary/20">
-            <?php echo wt_get_icon('calendar_month', 'text-xs'); ?>
-            <span><?php esc_html_e('Acepta Reserva', '_wt'); ?></span>
-        </span>
-
         <div
             class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4 gap-2 z-30 pointer-events-none">
             <a href="<?php echo esc_url($product->add_to_cart_url()); ?>"

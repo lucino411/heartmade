@@ -202,11 +202,11 @@ get_header(); ?>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
                 <!-- Tarjeta 1: Pagar y Llevar Hoy -->
                 <div class="group relative bg-surface-container-lowest dark:bg-slate-800/80 rounded-3xl p-6 sm:p-8 border border-outline-variant/30 hover:border-amber-500/50 transition-all duration-300 shadow-sm hover:shadow-xl flex flex-col justify-between">
-                    <div>
+                    <div class="flex flex-col items-center text-center">
                         <div class="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                             <?php echo wt_get_icon('shopping_bag', 'text-3xl'); ?>
                         </div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-100/70 dark:bg-amber-900/40 px-2.5 py-1 rounded-full">
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-100/70 dark:bg-amber-900/40 px-2.5 py-1 rounded-full">
                             <?php esc_html_e('Entrega Inmediata', '_wt'); ?>
                         </span>
                         <h3 class="text-xl font-bold text-on-surface mt-3 mb-2">
@@ -228,11 +228,11 @@ get_header(); ?>
                     <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-[11px] font-bold px-3 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
                         <?php esc_html_e('Más Popular', '_wt'); ?>
                     </span>
-                    <div>
+                    <div class="flex flex-col items-center text-center">
                         <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                             <?php echo wt_get_icon('calendar_month', 'text-3xl'); ?>
                         </div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2.5 py-1 rounded-full">
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2.5 py-1 rounded-full">
                             <?php esc_html_e('Horneado Fresco Garantizado', '_wt'); ?>
                         </span>
                         <h3 class="text-xl font-bold text-on-surface mt-3 mb-2">
@@ -256,11 +256,11 @@ get_header(); ?>
                 $wa_catering_url = 'https://wa.me/' . $wa_clean . '?text=' . rawurlencode('Hola Heartmade, me gustaría cotizar un pedido especial para un evento o celebración (+12 tortas/postres).');
                 ?>
                 <div class="group relative bg-surface-container-lowest dark:bg-slate-800/80 rounded-3xl p-6 sm:p-8 border border-outline-variant/30 hover:border-emerald-500/50 transition-all duration-300 shadow-sm hover:shadow-xl flex flex-col justify-between">
-                    <div>
+                    <div class="flex flex-col items-center text-center">
                         <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                             <?php echo wt_get_icon('celebration', 'text-3xl'); ?>
                         </div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-100/70 dark:bg-emerald-900/40 px-2.5 py-1 rounded-full">
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-100/70 dark:bg-emerald-900/40 px-2.5 py-1 rounded-full">
                             <?php esc_html_e('Grandes Ocasiones', '_wt'); ?>
                         </span>
                         <h3 class="text-xl font-bold text-on-surface mt-3 mb-2">
@@ -337,10 +337,6 @@ get_header(); ?>
                                         <?php esc_html_e('Lista para llevar', '_wt'); ?>
                                     </span>
                                 <?php endif; ?>
-                                <span class="absolute top-3 right-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm text-primary text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1 z-20 pointer-events-none border border-primary/20" style="top: 12px; right: 12px;">
-                                    <?php echo wt_get_icon('calendar_month', 'text-xs'); ?>
-                                    <span><?php esc_html_e('Acepta Reserva', '_wt'); ?></span>
-                                </span>
                                 <a href="<?php the_permalink(); ?>" class="absolute inset-0 z-10"></a>
                                 <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
                                 </div>
@@ -409,10 +405,6 @@ get_header(); ?>
                                         <?php esc_html_e('Lista para llevar', '_wt'); ?>
                                     </span>
                                 <?php endif; ?>
-                                <span class="absolute top-3 right-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm text-primary text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1 z-20 pointer-events-none border border-primary/20" style="top: 12px; right: 12px;">
-                                    <?php echo wt_get_icon('calendar_month', 'text-xs'); ?>
-                                    <span><?php esc_html_e('Acepta Reserva', '_wt'); ?></span>
-                                </span>
                                 <a href="<?php the_permalink(); ?>" class="absolute inset-0 z-10"></a>
                                 <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
                                 </div>
