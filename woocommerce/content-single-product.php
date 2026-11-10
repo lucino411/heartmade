@@ -184,9 +184,17 @@ if (post_password_required()) {
                 </div>
                 <?php endif; ?>
 
-                <h1 class="text-slate-900 dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] mb-3">
-                    <?php the_title(); ?>
-                </h1>
+                <div class="flex items-start justify-between gap-4 mb-3">
+                    <h1 class="text-slate-900 dark:text-white text-3xl sm:text-4xl font-black leading-tight tracking-[-0.033em] flex-1">
+                        <?php the_title(); ?>
+                    </h1>
+                    <button type="button"
+                        class="flex-shrink-0 flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn bg-white dark:bg-slate-900 shadow-2xs hover:shadow-xs group cursor-pointer"
+                        data-product-id="<?php echo esc_attr($product->get_id()); ?>"
+                        title="<?php esc_attr_e('Guardar en favoritos', '_wt'); ?>">
+                        <?php echo wt_get_icon('favorite', 'text-xl sm:text-2xl group-hover:scale-110 transition-transform'); ?>
+                    </button>
+                </div>
 
                 <?php 
                 if ($product->is_type('simple')): 
@@ -816,13 +824,6 @@ if (post_password_required()) {
                                     <?php echo wt_get_icon('add', ''); ?>
                                 </button>
                             </div>
-
-                            <button type="button"
-                                class="flex items-center justify-center w-12 h-12 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn bg-white dark:bg-slate-900 shadow-2xs"
-                                data-product-id="<?php echo esc_attr($product->get_id()); ?>"
-                                title="<?php esc_attr_e('Guardar en favoritos', '_wt'); ?>">
-                                <?php echo wt_get_icon('favorite', 'text-xl'); ?>
-                            </button>
                         </div>
 
                         <input type="hidden" name="add-to-cart" value="<?php echo absint($product->get_id()); ?>" />
@@ -864,11 +865,11 @@ if (post_password_required()) {
                         $wa_clean_prod = preg_replace('/[^0-9]/', '', $wa_number_prod);
                         $wa_prod_url = 'https://wa.me/' . $wa_clean_prod . '?text=' . rawurlencode('Hola Heartmade, me interesa ' . get_the_title() . ' para un evento especial (+12 unidades).');
                         ?>
-                        <div class="mt-1 text-center">
+                        <div class="mt-2 text-center">
                             <a href="<?php echo esc_url($wa_prod_url); ?>" target="_blank" rel="noopener noreferrer" 
-                               class="inline-flex items-center gap-1 text-[11px] text-secondary hover:text-emerald-600 transition-colors py-1">
+                               class="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm text-secondary hover:text-emerald-600 transition-colors py-1.5 font-medium">
                                 <span><?php esc_html_e('¿Evento especial o pedido mayor a 12 unidades?', '_wt'); ?></span>
-                                <strong class="font-semibold underline"><?php esc_html_e('Cotizar por WhatsApp', '_wt'); ?> &rarr;</strong>
+                                <strong class="font-bold underline text-slate-700 dark:text-slate-200 hover:text-emerald-600"><?php esc_html_e('Cotizar por WhatsApp', '_wt'); ?> &rarr;</strong>
                             </a>
                         </div>
                     </div>
@@ -898,13 +899,6 @@ if (post_password_required()) {
                                 <?php echo wt_get_icon('add', ''); ?>
                             </button>
                         </div>
-
-                        <button type="button"
-                            class="flex items-center justify-center w-12 h-12 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn bg-white dark:bg-slate-900 shadow-2xs"
-                            data-product-id="<?php echo esc_attr($product->get_id()); ?>"
-                            title="<?php esc_attr_e('Guardar en favoritos', '_wt'); ?>">
-                            <?php echo wt_get_icon('favorite', 'text-xl'); ?>
-                        </button>
                     </div>
 
                     <input type="hidden" name="add-to-cart" value="<?php echo absint($product->get_id()); ?>" />
@@ -940,31 +934,23 @@ if (post_password_required()) {
                         </button>
                     </div>
 
-                    <div class="mt-1 text-center">
+                    <div class="mt-2 text-center">
                         <a href="<?php echo esc_url($wa_prod_url); ?>" target="_blank" rel="noopener noreferrer" 
-                           class="inline-flex items-center gap-1 text-[11px] text-secondary hover:text-emerald-600 transition-colors py-1">
+                           class="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm text-secondary hover:text-emerald-600 transition-colors py-1.5 font-medium">
                             <span><?php esc_html_e('¿Evento especial o pedido mayor a 12 unidades?', '_wt'); ?></span>
-                            <strong class="font-semibold underline"><?php esc_html_e('Cotizar por WhatsApp', '_wt'); ?> &rarr;</strong>
+                            <strong class="font-bold underline text-slate-700 dark:text-slate-200 hover:text-emerald-600"><?php esc_html_e('Cotizar por WhatsApp', '_wt'); ?> &rarr;</strong>
                         </a>
                     </div>
                 </form>
             <?php endif; ?>
 
-            <div class="grid grid-cols-2 gap-4 pt-6 border-t border-slate-100 dark:border-slate-800">
-                <div class="flex items-center gap-3">
-                    <?php echo wt_get_icon('local_shipping', 'text-slate-400'); ?>
-                    <span class="text-xs text-slate-600 dark:text-slate-400 font-medium">
+            <div class="pt-5 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <?php echo wt_get_icon('local_shipping', 'text-xl text-slate-500 dark:text-slate-400'); ?>
+                    <span class="text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-200">
                         <?php esc_html_e('Envío gratis', '_wt'); ?>
                     </span>
                 </div>
-                <!-- 
-                <div class="flex items-center gap-3">
-                    <?php echo wt_get_icon('verified', 'text-slate-400'); ?>
-                    <span class="text-xs text-slate-600 dark:text-slate-400 font-medium">
-                        <?php esc_html_e('2 Year Warranty', '_wt'); ?>
-                    </span>
-                </div>
-                -->
             </div>
 
             <?php if (!empty($categories)): ?>

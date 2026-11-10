@@ -1478,6 +1478,10 @@ input:where([type='file']):focus {
   width: 2.5rem;
 }
 
+.w-11 {
+  width: 2.75rem;
+}
+
 .w-12 {
   width: 3rem;
 }
@@ -6335,6 +6339,14 @@ ul.wc-bacs-bank-details li strong {
 }
 
 @media (min-width: 640px) {
+  .sm\:h-12 {
+    height: 3rem;
+  }
+
+  .sm\:w-12 {
+    width: 3rem;
+  }
+
   .sm\:w-auto {
     width: auto;
   }
@@ -6427,6 +6439,11 @@ ul.wc-bacs-bank-details li strong {
   .sm\:text-2xl {
     font-size: 1.5rem;
     line-height: 2rem;
+  }
+
+  .sm\:text-4xl {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
   }
 
   .sm\:text-\[13px\] {
