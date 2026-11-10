@@ -1071,11 +1071,11 @@ function wt_custom_reserva_gateway_description($description, $gateway_id) {
         $fecha = function_exists('wt_cart_has_reserva') ? wt_cart_has_reserva() : false;
         if ($fecha) {
             return sprintf(
-                __('Tu cupo de horneado quedará asegurado para el %s. No debes pagar nada hoy; 24 horas antes de la entrega te notificaremos para transferir el valor por Nequi e iniciar la preparación.', '_wt'),
+                __('<strong class="font-bold text-amber-950 dark:text-amber-100">Tu cupo de horneado quedará asegurado</strong> para el %s. No debes pagar nada hoy; 24 horas antes de la entrega te notificaremos para transferir el valor por Nequi e iniciar la preparación.', '_wt'),
                 wt_format_reserva_date($fecha)
             );
         } else {
-            return __('Tu cupo de horneado quedará asegurado para la fecha seleccionada. No debes pagar nada hoy; 24 horas antes de la entrega te notificaremos para transferir el valor por Nequi e iniciar la preparación.', '_wt');
+            return __('<strong class="font-bold text-amber-950 dark:text-amber-100">Tu cupo de horneado quedará asegurado</strong> para la fecha seleccionada. No debes pagar nada hoy; 24 horas antes de la entrega te notificaremos para transferir el valor por Nequi e iniciar la preparación.', '_wt');
         }
     }
     return $description;

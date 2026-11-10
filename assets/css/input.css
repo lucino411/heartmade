@@ -1182,3 +1182,51 @@ ul.wc-bacs-bank-details li strong {
     font-size: 1.125rem;
     font-weight: 700;
 }
+
+/* ===== CHECKOUT CARD LEGAL & PAYMENT POLISH ===== */
+.checkout-legal-disclaimer {
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    color: #94a3b8 !important; /* slate-400 */
+    text-align: center;
+}
+.checkout-legal-disclaimer p,
+.checkout-legal-disclaimer .woocommerce-privacy-policy-text p {
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    margin: 0 !important;
+    color: #94a3b8 !important;
+}
+.checkout-legal-disclaimer .woocommerce-privacy-policy-text {
+    margin-bottom: 0.35rem;
+}
+.checkout-legal-disclaimer a {
+    color: #64748b !important; /* slate-500 */
+    text-decoration: underline;
+    transition: color 0.15s ease;
+}
+.checkout-legal-disclaimer a:hover {
+    color: #d23435 !important;
+}
+.dark .checkout-legal-disclaimer,
+.dark .checkout-legal-disclaimer p,
+.dark .checkout-legal-disclaimer .woocommerce-privacy-policy-text p {
+    color: #64748b !important;
+}
+.dark .checkout-legal-disclaimer a {
+    color: #cbd5e1 !important;
+}
+.dark .checkout-legal-disclaimer a:hover {
+    color: #e25a5b !important;
+}
+
+/* Payment box override if WooCommerce core adds backgrounds */
+#payment div.payment_box.payment_method_bacs,
+#payment div.payment_box {
+    margin: 0.5rem 0 0 0 !important;
+}
+#payment div.payment_box p {
+    margin: 0 !important;
+    line-height: 1.5;
+}
+

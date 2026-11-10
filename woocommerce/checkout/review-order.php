@@ -22,7 +22,7 @@ defined('ABSPATH') || exit;
 
             if ($_product && $_product->exists() && $cart_item['quantity'] > 0 && apply_filters('woocommerce_checkout_cart_item_visible', true, $cart_item, $cart_item_key)) {
                 $product_name = apply_filters('woocommerce_cart_item_name', $_product->get_name(), $cart_item, $cart_item_key);
-                $is_reserva = !empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva']);
+                $is_reserva = !empty($cart_item['is_reserva']);
 
                 // Obtener opciones de variación o subtítulo del producto
                 $item_options = array();
@@ -100,8 +100,9 @@ defined('ABSPATH') || exit;
                             </span>
 
                             <?php if ($is_reserva): ?>
-                                <span class="inline-flex items-center text-xs font-bold px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20">
-                                    <?php esc_html_e('Reserva', '_wt'); ?>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20">
+                                    <?php echo wt_get_icon('calendar_month', 'text-xs'); ?>
+                                    <span><?php esc_html_e('Reserva (Pagas 24h antes)', '_wt'); ?></span>
                                 </span>
                             <?php endif; ?>
 
@@ -249,10 +250,12 @@ defined('ABSPATH') || exit;
             </div>
         </div>
         <?php
-        if ($fecha_reserva_global):
+        $is_reserva_cart = function_exists('wt_cart_is_reserva') ? wt_cart_is_reserva() : (function_exists('wt_cart_has_reserva') && wt_cart_has_reserva());
+        if ($is_reserva_cart):
         ?>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug">
-                <?php esc_html_e('No pagas nada hoy. Cupo de horneado apartado. Se transfiere por Nequi 24h antes.', '_wt'); ?>
+            <p class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1.5 pt-1">
+                <span class="text-sm">✓</span>
+                <span><?php esc_html_e('Pagas $0 hoy (Pago 24h antes por Nequi)', '_wt'); ?></span>
             </p>
         <?php endif; ?>
         <?php do_action('woocommerce_review_order_after_order_total'); ?>
