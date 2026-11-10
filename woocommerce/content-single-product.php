@@ -832,26 +832,26 @@ if (post_password_required()) {
                         <input type="hidden" name="fecha_entrega_reserva" class="input-fecha-reserva" value="" />
                         <input type="hidden" name="wt_buy_now" class="input-buy-now" value="0" />
 
-                        <!-- Botones de Acción Estilo AliExpress -->
-                        <div class="flex flex-col gap-2.5 mt-1">
-                            <!-- Botón 1: Comprar ahora (Inmediato) -->
+                        <!-- Botones de Acción Estilo AliExpress / Mercado Libre (Opción B) -->
+                        <div class="flex flex-col gap-3.5 mt-2">
+                            <!-- Botón 1: Comprar ahora (Sólido Primario - Máxima Jerarquía) -->
                             <button type="button"
                                 class="btn-comprar-ahora w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] cursor-pointer">
                                 <?php echo wt_get_icon('bolt', 'text-lg md:text-xl text-amber-300'); ?>
                                 <span><?php esc_html_e('Comprar ahora', '_wt'); ?></span>
                             </button>
 
-                            <!-- Botón 2: Reservar con anticipación -->
+                            <!-- Botón 2: Reservar con anticipación (Outline de Marca - Jerarquía Destacada) -->
                             <button type="button"
-                                class="btn-abrir-reserva w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] group cursor-pointer">
-                                <?php echo wt_get_icon('calendar_month', 'text-lg md:text-xl text-white group-hover:scale-110 transition-transform'); ?>
+                                class="btn-abrir-reserva w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border-2 border-primary hover:bg-primary/5 dark:hover:bg-primary/10 text-primary py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-2xs hover:shadow-md active:scale-[0.99] group cursor-pointer">
+                                <?php echo wt_get_icon('calendar_month', 'text-lg md:text-xl text-primary group-hover:scale-110 transition-transform'); ?>
                                 <span><?php esc_html_e('Reservar (Pagas 24h antes)', '_wt'); ?></span>
                             </button>
 
-                            <!-- Botón 3: Añadir al carrito (Secundario / Outline) -->
+                            <!-- Botón 3: Añadir al carrito (Tintado Pastel de Marca - Estilo Mercado Libre) -->
                             <button type="submit"
-                                class="single_add_to_cart_button button alt w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary py-3 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-2xs active:scale-[0.99] cursor-pointer">
-                                <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl text-slate-600 dark:text-slate-300'); ?>
+                                class="single_add_to_cart_button button alt w-full flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/15 dark:bg-primary/20 dark:hover:bg-primary/30 text-primary border border-primary/20 hover:border-primary/30 py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all active:scale-[0.99] cursor-pointer">
+                                <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl text-primary'); ?>
                                 <span><?php esc_html_e('Añadir al carrito', '_wt'); ?></span>
                             </button>
                         </div>
@@ -910,26 +910,26 @@ if (post_password_required()) {
                     <input type="hidden" name="fecha_entrega_reserva" class="input-fecha-reserva" value="" />
                     <input type="hidden" name="wt_buy_now" class="input-buy-now" value="0" />
 
-                    <!-- Botones de Acción Estilo AliExpress -->
-                    <div class="flex flex-col gap-2.5 mt-1">
-                        <!-- Botón 1: Comprar ahora (Inmediato) -->
+                    <!-- Botones de Acción Estilo AliExpress / Mercado Libre (Opción B) -->
+                    <div class="flex flex-col gap-3.5 mt-2">
+                        <!-- Botón 1: Comprar ahora (Sólido Primario - Máxima Jerarquía) -->
                         <button type="button"
                             class="btn-comprar-ahora w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] cursor-pointer">
                             <?php echo wt_get_icon('bolt', 'text-lg md:text-xl text-amber-300'); ?>
                             <span><?php esc_html_e('Comprar ahora', '_wt'); ?></span>
                         </button>
 
-                        <!-- Botón 2: Reservar con anticipación -->
+                        <!-- Botón 2: Reservar con anticipación (Outline de Marca - Jerarquía Destacada) -->
                         <button type="button"
-                            class="btn-abrir-reserva w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] group cursor-pointer">
-                            <?php echo wt_get_icon('calendar_month', 'text-lg md:text-xl text-white group-hover:scale-110 transition-transform'); ?>
+                            class="btn-abrir-reserva w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border-2 border-primary hover:bg-primary/5 dark:hover:bg-primary/10 text-primary py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-2xs hover:shadow-md active:scale-[0.99] group cursor-pointer">
+                            <?php echo wt_get_icon('calendar_month', 'text-lg md:text-xl text-primary group-hover:scale-110 transition-transform'); ?>
                             <span><?php esc_html_e('Reservar (Pagas 24h antes)', '_wt'); ?></span>
                         </button>
 
-                        <!-- Botón 3: Añadir al carrito (Secundario / Outline) -->
+                        <!-- Botón 3: Añadir al carrito (Tintado Pastel de Marca - Estilo Mercado Libre) -->
                         <button type="submit"
-                            class="single_add_to_cart_button button alt w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary py-3 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-2xs active:scale-[0.99] cursor-pointer">
-                            <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl text-slate-600 dark:text-slate-300'); ?>
+                            class="single_add_to_cart_button button alt w-full flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/15 dark:bg-primary/20 dark:hover:bg-primary/30 text-primary border border-primary/20 hover:border-primary/30 py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all active:scale-[0.99] cursor-pointer">
+                            <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl text-primary'); ?>
                             <span><?php esc_html_e('Añadir al carrito', '_wt'); ?></span>
                         </button>
                     </div>
