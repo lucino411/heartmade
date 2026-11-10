@@ -21,24 +21,45 @@ defined('ABSPATH') || exit;
             $_product = apply_filters('woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key);
 
             if ($_product && $_product->exists() && $cart_item['quantity'] > 0 && apply_filters('woocommerce_checkout_cart_item_visible', true, $cart_item, $cart_item_key)) {
-                $product_name = apply_filters('woocommerce_cart_item_name', $_product->get_name(), $cart_item, $cart_item_key);
+                // Obtener nombre base limpio sin el sufijo de variación
+                if ($_product->is_type('variation') && $_product->get_parent_id()) {
+                    $parent_product = wc_get_product($_product->get_parent_id());
+                    $base_name = $parent_product ? $parent_product->get_name() : $_product->get_name();
+                } else {
+                    $base_name = $_product->get_name();
+                }
+                $product_name = apply_filters('woocommerce_cart_item_name', $base_name, $cart_item, $cart_item_key);
                 $is_reserva = !empty($cart_item['is_reserva']);
 
-                // Obtener opciones de variación o subtítulo del producto
+                // Obtener opciones de variación o subtítulo del producto con sus etiquetas
                 $item_options = array();
+                $attribute_keys_shown = array('modalidad', 'fecha de entrega', 'opción', 'opcion');
+
                 if (!empty($cart_item['variation']) && is_array($cart_item['variation'])) {
                     foreach ($cart_item['variation'] as $name => $value) {
-                        $taxonomy = wc_attribute_taxonomy_name(str_replace('attribute_pa_', '', urldecode($name)));
+                        $clean_name = str_replace('attribute_pa_', '', urldecode($name));
+                        $clean_name = str_replace('attribute_', '', $clean_name);
+                        $taxonomy = wc_attribute_taxonomy_name($clean_name);
+                        $label = '';
+
                         if (taxonomy_exists($taxonomy)) {
                             $term = get_term_by('slug', $value, $taxonomy);
                             if (!is_wp_error($term) && $term && $term->name) {
                                 $value = $term->name;
                             }
+                            $label = wc_attribute_label($taxonomy);
                         } else {
                             $value = apply_filters('woocommerce_variation_option_name', $value, null, $taxonomy, $_product);
+                            $label = wc_attribute_label($clean_name, $_product);
                         }
+
                         if ('' !== $value) {
-                            $item_options[] = $value;
+                            $label_formatted = $label ? ucfirst(trim($label)) : '';
+                            $item_options[] = $label_formatted ? ($label_formatted . ': ' . $value) : $value;
+                            if ($label) {
+                                $attribute_keys_shown[] = strtolower(trim($label));
+                            }
+                            $attribute_keys_shown[] = strtolower($clean_name);
                         }
                     }
                 } elseif ($_product->is_type('simple')) {
@@ -54,7 +75,7 @@ defined('ABSPATH') || exit;
                 if (!empty($raw_item_data) && is_array($raw_item_data)) {
                     foreach ($raw_item_data as $data) {
                         $key_lower = strtolower(trim($data['key'] ?? ''));
-                        if (!in_array($key_lower, array('modalidad', 'fecha de entrega', 'opción', 'opcion'), true)) {
+                        if (!in_array($key_lower, $attribute_keys_shown, true)) {
                             $other_item_data[] = $data;
                         }
                     }
@@ -79,7 +100,7 @@ defined('ABSPATH') || exit;
                         <!-- Name & Subtotal -->
                         <div class="flex items-start justify-between gap-2">
                             <h3 class="text-base font-bold text-slate-900 dark:text-white capitalize leading-snug line-clamp-2">
-                                <?php echo ucwords(strtolower($product_name)); ?>
+                                <?php echo esc_html(mb_convert_case($product_name, MB_CASE_TITLE, 'UTF-8')); ?>
                             </h3>
                             <span class="text-base font-black text-slate-900 dark:text-white flex-shrink-0 whitespace-nowrap ml-2">
                                 <?php echo apply_filters('woocommerce_cart_item_subtotal', WC()->cart->get_product_subtotal($_product, $cart_item['quantity']), $cart_item, $cart_item_key); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
