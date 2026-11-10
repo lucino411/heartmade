@@ -5153,7 +5153,7 @@ footer .footer-menu-links a:hover {
     right: 0 !important;
     top: calc(var(--site-header-height, 145px) + 0.75rem) !important;
     width: 14rem !important;
-    max-height: calc(100vh - var(--site-header-height, 145px) - 1.5rem) !important;
+    max-height: calc(100vh - var(--site-header-height, 145px) - 7.5rem) !important;
     overflow-y: auto !important;
     z-index: 40 !important;
     background-color: #ffffff !important;
@@ -5168,7 +5168,7 @@ footer .footer-menu-links a:hover {
 
   body.admin-bar.single-product #persistent-cart:not(.hidden) {
     top: calc(var(--site-header-height, 145px) + 32px + 0.75rem) !important;
-    max-height: calc(100vh - var(--site-header-height, 145px) - 32px - 1.5rem) !important;
+    max-height: calc(100vh - var(--site-header-height, 145px) - 32px - 7.5rem) !important;
   }
 
   .dark .single-product #persistent-cart:not(.hidden) {
