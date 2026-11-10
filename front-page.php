@@ -213,7 +213,7 @@ get_header(); ?>
                             <?php esc_html_e('Comprar para Hoy', '_wt'); ?>
                         </h3>
                         <p class="text-secondary text-sm leading-relaxed mb-6">
-                            <?php esc_html_e('Tortas y postres disponibles para despacho o recogida inmediata. Pago directo y seguro por Nequi al ordenar.', '_wt'); ?>
+                            <?php esc_html_e('Tortas y postres listos para despacho a domicilio o recogida inmediata hoy mismo. Pago directo y seguro por Nequi al ordenar.', '_wt'); ?>
                         </p>
                     </div>
                     <a href="<?php echo esc_url(add_query_arg('f_featured', '1', get_permalink(wc_get_page_id('shop')))); ?>" 
