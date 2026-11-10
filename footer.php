@@ -156,21 +156,5 @@ if ( ! empty( $whatsapp_number ) ):
 <?php endif; ?>
 
 <?php wp_footer(); ?>
-
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-    var currentUrl = window.location.href.split('#')[0].split('?')[0].replace(/\/$/, "");
-    var links = document.querySelectorAll('#primary-menu-container a');
-    links.forEach(function(link) {
-        var linkUrl = link.href.split('#')[0].split('?')[0].replace(/\/$/, "");
-        if (linkUrl === currentUrl && currentUrl !== "") {
-            link.classList.remove('border-b-transparent', 'text-[#4c739a]', 'dark:text-slate-400');
-            link.classList.add('border-b-primary', 'text-primary');
-            link.style.color = '#ec5b12';
-            link.style.borderBottomColor = '#ec5b12';
-        }
-    });
-});
-</script>
 </body>
 </html>

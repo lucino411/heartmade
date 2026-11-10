@@ -1,6 +1,5 @@
 (function ($) {
     'use strict';
-    console.log('HEARTMADE: Cart AJAX script initialized');
 
     $(document).ready(function () {
         const $body = $(document.body);
@@ -117,7 +116,6 @@
 
                 // Detect which page we're on based on main element's classes or ID
                 const isSingleProduct = $main.attr('id') === 'single-product-main' || $main.hasClass('single-product-main');
-                const isShopPage = $main.closest('#shop-content-wrapper').length > 0;
 
                 if (isSingleProduct) {
                     if (isEmpty) {
@@ -131,15 +129,9 @@
             }
         };
 
-        // Sincronización de grupos del carrito (limpieza legacy)
-        function syncCartGroupsBanner() {
-            // No-op en carrito unificado
-        }
-
         // Standard WooCommerce fragment refresh events
         $body.on('removed_from_cart updated_cart_totals added_to_cart updated_wc_div item_removed_from_classic_cart wc_fragments_refreshed', function () {
             updateLayout();
-            syncCartGroupsBanner();
             updateCartBagBadge();
         });
 
@@ -148,12 +140,8 @@
             $(document.body).trigger('wc_fragment_refresh');
         });
 
-        // Chequeo inicial
-        syncCartGroupsBanner();
-
         // Show success notification on add to cart
         $body.on('added_to_cart', function () {
-            console.log('WooCommerce added_to_cart event triggered');
             if (typeof toastr !== 'undefined' && typeof wt_cart_params !== 'undefined' && wt_cart_params.i18n_added_to_cart) {
                 toastr.options = {
                     "positionClass": "toast-top-right",
@@ -162,12 +150,6 @@
                     "preventDuplicates": true
                 };
                 toastr.success(wt_cart_params.i18n_added_to_cart);
-            } else {
-                console.log('Toastr or params missing:', {
-                    toastr: typeof toastr,
-                    params: typeof wt_cart_params,
-                    msg: wt_cart_params ? wt_cart_params.i18n_added_to_cart : 'N/A'
-                });
             }
         });
 
@@ -251,7 +233,6 @@
                 return true;
             }
 
-            console.log('Form submit intercepted');
             e.preventDefault();
 
             const $btn = $form.find('button[type="submit"]');
@@ -281,7 +262,6 @@
                 url: wt_cart_params.ajax_url,
                 data: $.param(formData),
                 success: function (response) {
-                    console.log('AJAX response received:', response);
                     if (response.error) {
                         if (response.fragments) {
                             $.each(response.fragments, function (key, value) {
@@ -296,7 +276,6 @@
                     }
 
                     if (response.fragments) {
-                        console.log('Fragments found, triggering added_to_cart');
                         // Standard WooCommerce fragment replacement logic
                         $.each(response.fragments, function (key, value) {
                             $(key).replaceWith(value);
@@ -305,8 +284,6 @@
                         // Trigger standard events to notify other components
                         $body.trigger('added_to_cart', [response.fragments, response.cart_hash]);
                         $body.trigger('updated_wc_div');
-                    } else {
-                        console.log('No fragments in response');
                     }
                 },
                 error: function (xhr, status, error) {

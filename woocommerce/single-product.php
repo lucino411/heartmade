@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 get_header('shop'); ?>
 
 <?php
-$cart_count = function_exists('wt_get_persistent_cart_count') ? wt_get_persistent_cart_count() : (!WC()->cart->is_empty() ? WC()->cart->get_cart_contents_count() : 0);
+$cart_count = function_exists('wt_get_persistent_cart_count') ? wt_get_persistent_cart_count() : ((function_exists('WC') && WC()->cart && !WC()->cart->is_empty()) ? WC()->cart->get_cart_contents_count() : 0);
 $cart_has_items = $cart_count > 0;
 ?>
 

@@ -919,13 +919,6 @@ function wt_update_cart_page()
     $total_html = ob_get_clean();
 
     $count = WC()->cart->get_cart_contents_count();
-    ob_start();
-    ?>
-    <p class="text-[#4c739a] text-lg" id="cart-items-count">
-        <?php printf(_n('%d artículo en tu bolsa', '%d artículos en tu bolsa', $count, '_wt'), $count); ?>
-    </p>
-    <?php
-    $items_count_html = ob_get_clean();
 
     ob_start();
     ?>
@@ -945,7 +938,6 @@ function wt_update_cart_page()
         'div.order-total' => $total_html,
         '#side-cart-wrapper' => '<div id="side-cart-wrapper" class="h-full flex flex-col overflow-hidden">' . wt_render_side_cart() . '</div>',
         '#side-cart-status' => '<div id="side-cart-status" class="hidden" data-items-count="' . $count . '"></div>',
-        '#cart-items-count' => $items_count_html,
         '#cart-bag-count-badge' => wt_render_cart_bag_count_badge(),
         '#header-cart-count' => $header_count_html,
     );
