@@ -851,10 +851,10 @@ if (post_password_required()) {
                                 <span><?php esc_html_e('Reservar (Pagas 24h antes)', '_wt'); ?></span>
                             </button>
 
-                            <!-- Botón 3: Añadir al carrito (Fondo Blanco Limpio con Borde) -->
+                            <!-- Botón 3: Añadir al carrito (Fondo Blanco con Borde de Marca Armónico) -->
                             <button type="submit"
-                                class="single_add_to_cart_button button alt w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-2xs active:scale-[0.99] cursor-pointer">
-                                <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl text-slate-600 dark:text-slate-300'); ?>
+                                class="single_add_to_cart_button button alt w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border border-primary/30 dark:border-primary/40 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary hover:bg-primary/[0.02] py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-2xs active:scale-[0.99] group cursor-pointer">
+                                <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl text-slate-600 dark:text-slate-300 group-hover:text-primary transition-colors'); ?>
                                 <span><?php esc_html_e('Añadir al carrito', '_wt'); ?></span>
                             </button>
                         </div>
@@ -932,10 +932,10 @@ if (post_password_required()) {
                             <span><?php esc_html_e('Reservar (Pagas 24h antes)', '_wt'); ?></span>
                         </button>
 
-                        <!-- Botón 3: Añadir al carrito (Fondo Blanco Limpio con Borde) -->
+                        <!-- Botón 3: Añadir al carrito (Fondo Blanco con Borde de Marca Armónico) -->
                         <button type="submit"
-                            class="single_add_to_cart_button button alt w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-2xs active:scale-[0.99] cursor-pointer">
-                            <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl text-slate-600 dark:text-slate-300'); ?>
+                            class="single_add_to_cart_button button alt w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border border-primary/30 dark:border-primary/40 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary hover:bg-primary/[0.02] py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-2xs active:scale-[0.99] group cursor-pointer">
+                            <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl text-slate-600 dark:text-slate-300 group-hover:text-primary transition-colors'); ?>
                             <span><?php esc_html_e('Añadir al carrito', '_wt'); ?></span>
                         </button>
                     </div>

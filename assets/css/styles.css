@@ -2220,6 +2220,10 @@ input:where([type='file']):focus {
   border-color: rgb(151 34 41 / 0.25);
 }
 
+.border-primary\/30 {
+  border-color: rgb(151 34 41 / 0.3);
+}
+
 .border-primary\/40 {
   border-color: rgb(151 34 41 / 0.4);
 }
@@ -5419,6 +5423,10 @@ ul.wc-bacs-bank-details li strong {
   background-color: rgb(151 34 41 / 0.9);
 }
 
+.hover\:bg-primary\/\[0\.02\]:hover {
+  background-color: rgb(151 34 41 / 0.02);
+}
+
 .hover\:bg-red-50:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(254 242 242 / var(--tw-bg-opacity, 1));
@@ -5857,6 +5865,10 @@ ul.wc-bacs-bank-details li strong {
 .dark\:border-green-800:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(22 101 52 / var(--tw-border-opacity, 1));
+}
+
+.dark\:border-primary\/40:is(.dark *) {
+  border-color: rgb(151 34 41 / 0.4);
 }
 
 .dark\:border-red-800:is(.dark *) {
