@@ -585,13 +585,9 @@ function wt_render_side_cart()
                     <?php esc_html_e('Envío Gratis', '_wt'); ?>
                 </p>
                 <div class="flex flex-col gap-1.5">
-                    <a href="<?php echo esc_url(wc_get_checkout_url()); ?>"
-                        class="w-full h-10 bg-[#d23435] text-white text-[0.9rem] font-bold rounded-md hover:bg-[#d23435]/90 transition-all flex items-center justify-center uppercase tracking-widest shadow-md shadow-[#d23435]/10">
-                        <?php esc_html_e('COMPRAR', '_wt'); ?>
-                    </a>
                     <a href="<?php echo esc_url(wc_get_cart_url()); ?>"
-                        class="w-full py-1 text-[0.6rem] font-bold text-slate-400 hover:text-primary transition-colors text-center uppercase tracking-widest">
-                        <?php esc_html_e('Ir al Carrito', '_wt'); ?>
+                        class="w-full h-10 bg-[#d23435] text-white text-[0.85rem] font-bold rounded-md hover:bg-[#b8292a] transition-all flex items-center justify-center uppercase tracking-wider shadow-md shadow-[#d23435]/15">
+                        <?php esc_html_e('IR A TU CARRITO', '_wt'); ?>
                     </a>
                 </div>
             </div>
