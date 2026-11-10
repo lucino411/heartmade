@@ -248,10 +248,18 @@
 
         // Listen for standard Single Product add to cart form submission
         $body.on('submit', 'form.cart', function (e) {
+            const $form = $(this);
+            const isBuyNow = $form.find('.input-buy-now').val() === '1';
+            const isReservaNow = $form.find('.input-reserva-now').val() === '1' || $form.find('.input-is-reserva').val() === '1';
+
+            // Si es Comprar ahora o Reservar directo a checkout, permitir envío HTTP estándar
+            if (isBuyNow || isReservaNow) {
+                return true;
+            }
+
             console.log('Form submit intercepted');
             e.preventDefault();
 
-            const $form = $(this);
             const $btn = $form.find('button[type="submit"]');
 
             // Show loading state

@@ -925,9 +925,14 @@ document.addEventListener('DOMContentLoaded', function () {
             // Check if variable product has variation selected
             const variationIdInput = form.querySelector('input[name="variation_id"]');
             if (variationIdInput && (!variationIdInput.value || variationIdInput.value === '0')) {
-                const submitBtn = form.querySelector('.single_add_to_cart_button');
-                if (submitBtn) {
-                    submitBtn.click();
+                if (typeof toastr !== 'undefined') {
+                    toastr.warning('Por favor selecciona las opciones del producto antes de reservar.');
+                } else {
+                    alert('Por favor selecciona las opciones del producto antes de reservar.');
+                }
+                const optionsContainer = form.querySelector('.variations, .generic-attribute-container, .size-option');
+                if (optionsContainer) {
+                    optionsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
                 return;
             }
@@ -964,9 +969,14 @@ document.addEventListener('DOMContentLoaded', function () {
             // Check if variable product has variation selected
             const variationIdInput = form.querySelector('input[name="variation_id"]');
             if (variationIdInput && (!variationIdInput.value || variationIdInput.value === '0')) {
-                const submitBtn = form.querySelector('.single_add_to_cart_button');
-                if (submitBtn) {
-                    submitBtn.click();
+                if (typeof toastr !== 'undefined') {
+                    toastr.warning('Por favor selecciona las opciones del producto antes de comprar.');
+                } else {
+                    alert('Por favor selecciona las opciones del producto antes de comprar.');
+                }
+                const optionsContainer = form.querySelector('.variations, .generic-attribute-container, .size-option');
+                if (optionsContainer) {
+                    optionsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
                 return;
             }

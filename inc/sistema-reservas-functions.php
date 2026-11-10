@@ -336,7 +336,8 @@ function wt_format_reserva_date($fecha) {
  */
 add_filter('woocommerce_add_cart_item_data', 'wt_add_reserva_cart_item_data', 10, 3);
 function wt_add_reserva_cart_item_data($cart_item_data, $product_id, $variation_id) {
-    if (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') {
+    $is_reserva_request = (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') || (!empty($_POST['wt_reserva_now']) && $_POST['wt_reserva_now'] == '1');
+    if ($is_reserva_request) {
         $cart_item_data['is_reserva'] = true;
         if (!empty($_POST['fecha_entrega_reserva'])) {
             $fecha = sanitize_text_field(wp_unslash($_POST['fecha_entrega_reserva']));
@@ -774,7 +775,17 @@ function wt_handle_checkout_cart_parking() {
     if (is_checkout() && !is_order_received_page()) {
         $buy_now_key = WC()->session->get('wt_buy_now_item_key');
         $reserva_key = WC()->session->get('wt_reserva_item_key');
-        $target_key = $buy_now_key ?: $reserva_key;
+        $active_group = WC()->session->get('wt_active_cart_group');
+
+        // Determinar el target según la intención activa explícita
+        $target_key = null;
+        if ($active_group === 'reserva' && $reserva_key) {
+            $target_key = $reserva_key;
+        } elseif ($active_group === 'normal' && $buy_now_key) {
+            $target_key = $buy_now_key;
+        } else {
+            $target_key = $reserva_key ?: $buy_now_key;
+        }
 
         if ($target_key && isset(WC()->cart->get_cart()[$target_key])) {
             // Aislar ÚNICAMENTE el producto objetivo directo
@@ -789,7 +800,23 @@ function wt_handle_checkout_cart_parking() {
                 $prev_parked = WC()->session->get('wt_parked_cart_items') ?: array();
                 WC()->session->set('wt_parked_cart_items', array_merge($prev_parked, $parked));
             }
+
+            // Sincronizar el grupo activo exactamente con el producto aislado
+            $target_item = WC()->cart->get_cart()[$target_key];
+            if (!empty($target_item['is_reserva'])) {
+                WC()->session->set('wt_active_cart_group', 'reserva');
+            } else {
+                WC()->session->set('wt_active_cart_group', 'normal');
+            }
         } else {
+            // Limpiar claves huérfanas si el ítem ya no existe en el carrito
+            if ($buy_now_key && !isset(WC()->cart->get_cart()[$buy_now_key])) {
+                WC()->session->__unset('wt_buy_now_item_key');
+            }
+            if ($reserva_key && !isset(WC()->cart->get_cart()[$reserva_key])) {
+                WC()->session->__unset('wt_reserva_item_key');
+            }
+
             // Flujo estándar de grupos (coexistencia normal vs reserva)
             $groups = wt_get_cart_groups();
             if ($groups['both']) {
@@ -868,11 +895,13 @@ function wt_handle_buy_now_session($cart_item_key, $product_id, $quantity, $vari
     if (!empty($_POST['wt_buy_now']) && $_POST['wt_buy_now'] == '1') {
         if (function_exists('WC') && WC()->session) {
             WC()->session->set('wt_buy_now_item_key', $cart_item_key);
+            WC()->session->__unset('wt_reserva_item_key');
             WC()->session->set('wt_active_cart_group', 'normal');
         }
-    } elseif (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') {
+    } elseif ((!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') || (!empty($_POST['wt_reserva_now']) && $_POST['wt_reserva_now'] == '1')) {
         if (function_exists('WC') && WC()->session) {
             WC()->session->set('wt_reserva_item_key', $cart_item_key);
+            WC()->session->__unset('wt_buy_now_item_key');
             WC()->session->set('wt_active_cart_group', 'reserva');
         }
     }
@@ -883,7 +912,7 @@ function wt_buy_now_redirect_to_checkout($url, $adding_to_cart = null) {
     if (!empty($_POST['wt_buy_now']) && $_POST['wt_buy_now'] == '1') {
         return wc_get_checkout_url();
     }
-    if (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') {
+    if ((!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') || (!empty($_POST['wt_reserva_now']) && $_POST['wt_reserva_now'] == '1')) {
         return wc_get_checkout_url();
     }
     return $url;
@@ -986,8 +1015,8 @@ function wt_checkout_template_hierarchy($template) {
  */
 add_action('woocommerce_checkout_process', 'wt_validate_customer_single_reserva_at_checkout');
 function wt_validate_customer_single_reserva_at_checkout() {
-    $fecha_reserva = wt_cart_has_reserva();
-    if (!$fecha_reserva) {
+    $is_reserva = function_exists('wt_cart_is_reserva') ? wt_cart_is_reserva() : (function_exists('wt_cart_has_reserva') && wt_cart_has_reserva());
+    if (!$is_reserva) {
         return; // Es compra normal, no aplica restricción
     }
 
@@ -1014,7 +1043,8 @@ function wt_validate_customer_single_reserva_at_checkout() {
  */
 add_filter('woocommerce_order_button_text', 'wt_custom_reserva_order_button_text', 20);
 function wt_custom_reserva_order_button_text($text) {
-    if (wt_cart_has_reserva()) {
+    $is_reserva = function_exists('wt_cart_is_reserva') ? wt_cart_is_reserva() : (function_exists('wt_cart_has_reserva') && wt_cart_has_reserva());
+    if ($is_reserva) {
         return __('CONFIRMAR RESERVA', '_wt');
     }
     return $text;
@@ -1025,7 +1055,8 @@ function wt_custom_reserva_order_button_text($text) {
  */
 add_filter('woocommerce_gateway_title', 'wt_custom_reserva_gateway_title', 20, 2);
 function wt_custom_reserva_gateway_title($title, $gateway_id) {
-    if (wt_cart_has_reserva()) {
+    $is_reserva = function_exists('wt_cart_is_reserva') ? wt_cart_is_reserva() : (function_exists('wt_cart_has_reserva') && wt_cart_has_reserva());
+    if ($is_reserva) {
         if ($gateway_id === 'bacs' || $gateway_id === 'cod' || $gateway_id === 'cheque') {
             return __('Reserva (Pagas 24h antes por Nequi)', '_wt');
         }
@@ -1035,13 +1066,40 @@ function wt_custom_reserva_gateway_title($title, $gateway_id) {
 
 add_filter('woocommerce_gateway_description', 'wt_custom_reserva_gateway_description', 20, 2);
 function wt_custom_reserva_gateway_description($description, $gateway_id) {
-    if ($fecha = wt_cart_has_reserva()) {
-        return sprintf(
-            __('Tu cupo de horneado quedará asegurado para el %s. No debes pagar nada hoy; 24 horas antes de la entrega te notificaremos para transferir el valor por Nequi e iniciar la preparación.', '_wt'),
-            wt_format_reserva_date($fecha)
-        );
+    $is_reserva = function_exists('wt_cart_is_reserva') ? wt_cart_is_reserva() : (function_exists('wt_cart_has_reserva') && wt_cart_has_reserva());
+    if ($is_reserva) {
+        $fecha = function_exists('wt_cart_has_reserva') ? wt_cart_has_reserva() : false;
+        if ($fecha) {
+            return sprintf(
+                __('Tu cupo de horneado quedará asegurado para el %s. No debes pagar nada hoy; 24 horas antes de la entrega te notificaremos para transferir el valor por Nequi e iniciar la preparación.', '_wt'),
+                wt_format_reserva_date($fecha)
+            );
+        } else {
+            return __('Tu cupo de horneado quedará asegurado para la fecha seleccionada. No debes pagar nada hoy; 24 horas antes de la entrega te notificaremos para transferir el valor por Nequi e iniciar la preparación.', '_wt');
+        }
     }
     return $description;
+}
+
+/**
+ * Filtra las pasarelas de pago disponibles en checkout según sea compra normal o reserva
+ */
+add_filter('woocommerce_available_payment_gateways', 'wt_filter_reserva_payment_gateways', 20, 1);
+function wt_filter_reserva_payment_gateways($available_gateways) {
+    if (is_admin()) {
+        return $available_gateways;
+    }
+
+    $is_reserva = function_exists('wt_cart_is_reserva') ? wt_cart_is_reserva() : (function_exists('wt_cart_has_reserva') && wt_cart_has_reserva());
+    if ($is_reserva && !empty($available_gateways)) {
+        // En reservas, solo permitimos BACS (Transferencia bancaria / Nequi) y ocultamos métodos incompatibles como cheque
+        foreach ($available_gateways as $id => $gateway) {
+            if ($id !== 'bacs') {
+                unset($available_gateways[$id]);
+            }
+        }
+    }
+    return $available_gateways;
 }
 
 /**
