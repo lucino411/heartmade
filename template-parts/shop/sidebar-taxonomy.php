@@ -155,7 +155,7 @@ $current_max = isset($_GET['f_max_price']) ? floatval(preg_replace('/[^0-9.]/', 
 
                 <div id="active-filters-container">
                     <?php
-                    $has_filters = !empty($current_cats) || !empty($current_brands) || $current_min > $shop_min_price || $current_max < $shop_max_price;
+                    $has_filters = !empty($current_cats) || $current_min > $shop_min_price || $current_max < $shop_max_price;
                     if (!$has_filters): ?>
                         <p class="text-[#4c739a] dark:text-slate-400 text-xs">
                             <?php esc_html_e('Refine your selection', '_wt'); ?>
@@ -167,16 +167,6 @@ $current_max = isset($_GET['f_max_price']) ? floatval(preg_replace('/[^0-9.]/', 
                                 if ($term): ?>
                                     <span
                                         class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-primary border border-primary/20">
-                                        <?php echo esc_html($term->name); ?>
-                                    </span>
-                                <?php endif;
-                            endforeach; ?>
-
-                            <?php foreach ($current_brands as $brand_slug):
-                                $term = get_term_by('slug', $brand_slug, 'product_brand');
-                                if ($term): ?>
-                                    <span
-                                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                                         <?php echo esc_html($term->name); ?>
                                     </span>
                                 <?php endif;
@@ -269,33 +259,6 @@ $current_max = isset($_GET['f_max_price']) ? floatval(preg_replace('/[^0-9.]/', 
                         ?>
                     </div>
                 </div>
-
-                <!-- Brands -->
-                <?php
-                $brands = get_terms(array(
-                    'taxonomy' => 'product_brand',
-                    'hide_empty' => true,
-                ));
-                if (!is_wp_error($brands) && !empty($brands)): ?>
-                    <div class="filter-section">
-                        <h3 class="text-[#0d141b] dark:text-white text-sm font-bold mb-3">
-                            <?php esc_html_e('Brands', '_wt'); ?>
-                        </h3>
-                        <div class="space-y-1 max-h-48 overflow-y-auto no-scrollbar">
-                            <?php foreach ($brands as $brand): ?>
-                                <label class="flex items-center gap-3 py-1 cursor-pointer group">
-                                    <input type="checkbox" name="f_brand[]"
-                                        class="h-4 w-4 rounded border-[#cfdbe7] dark:border-slate-700 text-primary focus:ring-primary"
-                                        value="<?php echo esc_attr($brand->slug); ?>" <?php checked(in_array($brand->slug, $current_brands)); ?> />
-                                    <span
-                                        class="text-sm text-slate-600 dark:text-slate-300 group-hover:text-primary transition-colors <?php echo in_array($brand->slug, $current_brands) ? 'text-primary font-bold' : ''; ?>">
-                                        <?php echo esc_html($brand->name); ?>
-                                    </span>
-                                </label>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                <?php endif; ?>
 
                 <!-- Price Range -->
                 <div class="mb-8" id="price-slider-container" data-min-limit="<?php echo esc_attr($shop_min_price); ?>"
