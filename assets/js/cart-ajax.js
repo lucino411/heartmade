@@ -119,17 +119,13 @@
                 const isSingleProduct = $main.attr('id') === 'single-product-main' || $main.hasClass('single-product-main');
                 const isShopPage = $main.closest('#shop-content-wrapper').length > 0;
 
-                if (isEmpty) {
-                    $cart.addClass('hidden');
-                    $main.removeClass('has-persistent-cart');
-                    if (!isSingleProduct) {
-                        $main.removeClass('max-w-[1800px]').addClass('max-w-[1504px]');
-                    }
-                } else {
-                    $cart.removeClass('hidden');
-                    $main.addClass('has-persistent-cart');
-                    if (!isSingleProduct) {
-                        $main.removeClass('max-w-[1504px]').addClass('max-w-[1800px]');
+                if (isSingleProduct) {
+                    if (isEmpty) {
+                        $cart.addClass('hidden');
+                        $main.removeClass('has-persistent-cart');
+                    } else {
+                        $cart.removeClass('hidden');
+                        $main.addClass('has-persistent-cart');
                     }
                 }
             }

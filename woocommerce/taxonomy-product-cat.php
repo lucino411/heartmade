@@ -30,13 +30,9 @@ if ($category_id) {
 }
 
 $show_taxonomy_filters = ($category_level >= 1);
-$side_count = function_exists('wt_get_persistent_cart_count') ? wt_get_persistent_cart_count() : (!WC()->cart->is_empty() ? WC()->cart->get_cart_contents_count() : 0);
-$cart_has_items = $side_count > 0;
 ?>
 
-<main
-    id="shop-main"
-    class="<?php echo $cart_has_items ? 'has-persistent-cart max-w-[1800px]' : 'max-w-[1504px]'; ?> mx-auto px-6 sm:px-10 py-8 w-full transition-all duration-300">
+<main class="max-w-[1504px] mx-auto px-6 sm:px-10 py-8 w-full transition-all duration-300">
 
     <!-- Breadcrumbs -->
     <div id="shop-breadcrumbs">
@@ -209,16 +205,6 @@ $cart_has_items = $side_count > 0;
             }
             ?>
         </section>
-
-        <aside
-            class="bg-white dark:bg-background-dark <?php echo !$cart_has_items ? 'hidden' : ''; ?>"
-            id="persistent-cart">
-            <div id="side-cart-wrapper" class="h-full flex flex-col overflow-hidden">
-                <?php echo wt_render_side_cart(); ?>
-            </div>
-            <div id="side-cart-status" class="hidden"
-                data-items-count="<?php echo $side_count; ?>"></div>
-        </aside>
     </div>
 </main>
 
