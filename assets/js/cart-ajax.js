@@ -119,23 +119,17 @@
                 const isSingleProduct = $main.attr('id') === 'single-product-main' || $main.hasClass('single-product-main');
                 const isShopPage = $main.closest('#shop-content-wrapper').length > 0;
 
-                if (isSingleProduct) {
-                    // Single product page - cart is docked to the right edge (Amazon / AliExpress)
-                    if (isEmpty) {
-                        $cart.addClass('hidden');
-                        $main.removeClass('has-persistent-cart');
-                    } else {
-                        $cart.removeClass('hidden');
-                        $main.addClass('has-persistent-cart');
+                if (isEmpty) {
+                    $cart.addClass('hidden');
+                    $main.removeClass('has-persistent-cart');
+                    if (!isSingleProduct) {
+                        $main.removeClass('max-w-[1800px]').addClass('max-w-[1504px]');
                     }
                 } else {
-                    // Shop/archive page - use these classes
-                    if (isEmpty) {
-                        $cart.addClass('hidden');
-                        $main.removeClass('max-w-[1736px]').addClass('max-w-[1440px]');
-                    } else {
-                        $cart.removeClass('hidden');
-                        $main.removeClass('max-w-[1440px]').addClass('max-w-[1736px]');
+                    $cart.removeClass('hidden');
+                    $main.addClass('has-persistent-cart');
+                    if (!isSingleProduct) {
+                        $main.removeClass('max-w-[1504px]').addClass('max-w-[1800px]');
                     }
                 }
             }

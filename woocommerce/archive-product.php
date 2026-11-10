@@ -11,10 +11,14 @@
 defined('ABSPATH') || exit;
 
 get_header('shop');
+
+$side_count = function_exists('wt_get_persistent_cart_count') ? wt_get_persistent_cart_count() : (!WC()->cart->is_empty() ? WC()->cart->get_cart_contents_count() : 0);
+$cart_has_items = $side_count > 0;
 ?>
 
 <main
-    class="<?php echo WC()->cart->is_empty() ? 'max-w-[1504px]' : 'max-w-[1800px]'; ?> mx-auto px-10 py-8 w-full transition-all duration-300">
+    id="shop-main"
+    class="<?php echo $cart_has_items ? 'has-persistent-cart max-w-[1800px]' : 'max-w-[1504px]'; ?> mx-auto px-6 sm:px-10 py-8 w-full transition-all duration-300">
 
     <!-- Breadcrumbs -->
     <nav class="flex items-center gap-2 mb-8">
@@ -232,13 +236,10 @@ get_header('shop');
             ?>
         </section>
 
-        <?php
-        $side_count = function_exists('wt_get_persistent_cart_count') ? wt_get_persistent_cart_count() : (!WC()->cart->is_empty() ? WC()->cart->get_cart_contents_count() : 0);
-        ?>
         <aside
-            class="flex-shrink-0 border-l border-[#e7edf3] dark:border-slate-800 bg-white dark:bg-background-dark w-full lg:w-40 sticky top-20 h-fit <?php echo ($side_count === 0) ? 'hidden' : ''; ?>"
+            class="bg-white dark:bg-background-dark <?php echo !$cart_has_items ? 'hidden' : ''; ?>"
             id="persistent-cart">
-            <div id="side-cart-wrapper">
+            <div id="side-cart-wrapper" class="h-full flex flex-col overflow-hidden">
                 <?php echo wt_render_side_cart(); ?>
             </div>
             <div id="side-cart-status" class="hidden"
