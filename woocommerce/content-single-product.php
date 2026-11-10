@@ -795,63 +795,64 @@ if (post_password_required()) {
                     <?php woocommerce_single_variation(); ?>
 
                     <!-- Variable product add to cart button -->
-                    <div class="flex flex-col gap-4 mt-10">
-                        <div class="flex gap-4">
+                    <div class="flex flex-col gap-4 mt-8">
+                        <!-- Fila 1: Selector de cantidad + Lista de deseos -->
+                        <div class="flex items-center justify-between gap-4">
                             <div
-                                class="flex items-center border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-slate-900 flex-shrink-0">
+                                class="flex items-center border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 h-12 shadow-2xs">
                                 <button type="button"
-                                    class="px-3 md:px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-minus"
+                                    class="px-4 h-full text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-minus flex items-center justify-center transition-colors"
                                     onclick="return false;">
                                     <?php echo wt_get_icon('remove', ''); ?>
                                 </button>
                                 <input type="number"
-                                    class="w-10 md:w-12 p-0 md:px-2 text-center border-none focus:ring-0 bg-transparent text-slate-900 dark:text-white font-bold qty-input"
+                                    class="w-12 p-0 text-center border-none focus:ring-0 bg-transparent text-slate-900 dark:text-white font-bold qty-input"
                                     name="quantity" value="1"
                                     min="<?php echo esc_attr($product->get_min_purchase_quantity() ?: 1); ?>"
                                     max="<?php echo esc_attr($product->get_max_purchase_quantity() > 0 ? $product->get_max_purchase_quantity() : ''); ?>" />
                                 <button type="button"
-                                    class="px-3 md:px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-plus"
+                                    class="px-4 h-full text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-plus flex items-center justify-center transition-colors"
                                     onclick="return false;">
                                     <?php echo wt_get_icon('add', ''); ?>
                                 </button>
                             </div>
 
-                            <button type="submit"
-                                class="flex-1 flex items-center justify-center gap-1.5 md:gap-2 bg-primary text-white px-4 md:px-8 py-3 rounded-lg font-bold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 single_add_to_cart_button button alt">
-                                <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl'); ?>
-                                <span>
-                                    <?php 
-                                    $btn_text = $product->single_add_to_cart_text();
-                                    if (strtolower($btn_text) === 'añadir al carrito' || strtolower($btn_text) === 'add to cart') {
-                                        $short_text = (strtolower($btn_text) === 'add to cart') ? 'Add' : 'Añadir';
-                                        echo '<span class="sm:hidden">' . esc_html($short_text) . '</span>';
-                                        echo '<span class="hidden sm:inline">' . esc_html($btn_text) . '</span>';
-                                    } else {
-                                        echo esc_html($btn_text);
-                                    }
-                                    ?>
-                                </span>
-                            </button>
-
-                            <input type="hidden" name="add-to-cart" value="<?php echo absint($product->get_id()); ?>" />
-                            <input type="hidden" name="product_id" value="<?php echo absint($product->get_id()); ?>" />
-                            <input type="hidden" name="variation_id" class="variation_id" value="0" />
-                            <input type="hidden" name="is_reserva" class="input-is-reserva" value="0" />
-                            <input type="hidden" name="fecha_entrega_reserva" class="input-fecha-reserva" value="" />
-
                             <button type="button"
-                                class="flex items-center justify-center w-14 h-14 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn"
-                                data-product-id="<?php echo esc_attr($product->get_id()); ?>">
-                                <?php echo wt_get_icon('favorite', ''); ?>
+                                class="flex items-center justify-center w-12 h-12 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn bg-white dark:bg-slate-900 shadow-2xs"
+                                data-product-id="<?php echo esc_attr($product->get_id()); ?>"
+                                title="<?php esc_attr_e('Guardar en favoritos', '_wt'); ?>">
+                                <?php echo wt_get_icon('favorite', 'text-xl'); ?>
                             </button>
                         </div>
 
-                        <!-- Botón Reservar con Anticipación -->
-                        <div class="mt-2.5">
+                        <input type="hidden" name="add-to-cart" value="<?php echo absint($product->get_id()); ?>" />
+                        <input type="hidden" name="product_id" value="<?php echo absint($product->get_id()); ?>" />
+                        <input type="hidden" name="variation_id" class="variation_id" value="0" />
+                        <input type="hidden" name="is_reserva" class="input-is-reserva" value="0" />
+                        <input type="hidden" name="fecha_entrega_reserva" class="input-fecha-reserva" value="" />
+                        <input type="hidden" name="wt_buy_now" class="input-buy-now" value="0" />
+
+                        <!-- Botones de Acción Estilo AliExpress -->
+                        <div class="flex flex-col gap-2.5 mt-1">
+                            <!-- Botón 1: Comprar ahora (Inmediato) -->
                             <button type="button"
-                                class="btn-abrir-reserva w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-4 rounded-lg font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] group cursor-pointer">
+                                class="btn-comprar-ahora w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] cursor-pointer">
+                                <?php echo wt_get_icon('bolt', 'text-lg md:text-xl text-amber-300'); ?>
+                                <span><?php esc_html_e('Comprar ahora', '_wt'); ?></span>
+                            </button>
+
+                            <!-- Botón 2: Reservar con anticipación -->
+                            <button type="button"
+                                class="btn-abrir-reserva w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] group cursor-pointer">
                                 <?php echo wt_get_icon('calendar_month', 'text-lg md:text-xl text-white group-hover:scale-110 transition-transform'); ?>
-                                <span><?php esc_html_e('Reservar con anticipación (Pagas 24h antes)', '_wt'); ?></span>
+                                <span><?php esc_html_e('Reservar (Pagas 24h antes)', '_wt'); ?></span>
+                            </button>
+
+                            <!-- Botón 3: Añadir al carrito (Secundario / Outline) -->
+                            <button type="submit"
+                                class="single_add_to_cart_button button alt w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary py-3 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-2xs active:scale-[0.99] cursor-pointer">
+                                <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl text-slate-600 dark:text-slate-300'); ?>
+                                <span><?php esc_html_e('Añadir al carrito', '_wt'); ?></span>
                             </button>
                         </div>
 
@@ -871,62 +872,65 @@ if (post_password_required()) {
                 </form>
             <?php else: ?>
                 <!-- Simple Product Add to Cart -->
-                <form class="cart flex flex-col gap-4"
+                <form class="cart flex flex-col gap-4 mt-6"
                     action="<?php echo esc_url(apply_filters('woocommerce_add_to_cart_form_action', $product->get_permalink())); ?>"
                     method="post" enctype='multipart/form-data'>
-                    <div class="flex gap-4">
+                    <!-- Fila 1: Selector de cantidad + Lista de deseos -->
+                    <div class="flex items-center justify-between gap-4">
                         <div
-                            class="flex items-center border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-slate-900 flex-shrink-0">
+                            class="flex items-center border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 h-12 shadow-2xs">
                             <button type="button"
-                                class="px-3 md:px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-minus">
+                                class="px-4 h-full text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-minus flex items-center justify-center transition-colors"
+                                onclick="return false;">
                                 <?php echo wt_get_icon('remove', ''); ?>
                             </button>
                             <input type="number"
-                                class="w-10 md:w-12 p-0 md:px-2 text-center border-none focus:ring-0 bg-transparent text-slate-900 dark:text-white font-bold qty-input"
+                                class="w-12 p-0 text-center border-none focus:ring-0 bg-transparent text-slate-900 dark:text-white font-bold qty-input"
                                 name="quantity" value="1"
                                 min="<?php echo esc_attr($product->get_min_purchase_quantity()); ?>"
                                 max="<?php echo esc_attr($product->get_max_purchase_quantity() > 0 ? $product->get_max_purchase_quantity() : ''); ?>" />
                             <button type="button"
-                                class="px-3 md:px-4 py-3 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-plus">
+                                class="px-4 h-full text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 qty-plus flex items-center justify-center transition-colors"
+                                onclick="return false;">
                                 <?php echo wt_get_icon('add', ''); ?>
                             </button>
                         </div>
 
-                        <button type="submit"
-                            class="flex-1 single_add_to_cart_button button alt bg-primary text-white px-4 md:px-8 py-3 rounded-lg text-sm font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 md:gap-2">
-                            <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl'); ?>
-                            <span>
-                                <?php 
-                                $btn_text = $product->single_add_to_cart_text();
-                                if (strtolower($btn_text) === 'añadir al carrito' || strtolower($btn_text) === 'add to cart') {
-                                    $short_text = (strtolower($btn_text) === 'add to cart') ? 'Add' : 'Añadir';
-                                    echo '<span class="sm:hidden">' . esc_html($short_text) . '</span>';
-                                    echo '<span class="hidden sm:inline">' . esc_html($btn_text) . '</span>';
-                                } else {
-                                    echo esc_html($btn_text);
-                                }
-                                ?>
-                            </span>
-                        </button>
-
-                        <input type="hidden" name="add-to-cart" value="<?php echo absint($product->get_id()); ?>" />
-                        <input type="hidden" name="product_id" value="<?php echo absint($product->get_id()); ?>" />
-                        <input type="hidden" name="is_reserva" class="input-is-reserva" value="0" />
-                        <input type="hidden" name="fecha_entrega_reserva" class="input-fecha-reserva" value="" />
-
                         <button type="button"
-                            class="flex items-center justify-center w-14 h-14 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn"
-                            data-product-id="<?php echo esc_attr($product->get_id()); ?>">
-                            <?php echo wt_get_icon('favorite', ''); ?>
+                            class="flex items-center justify-center w-12 h-12 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all wishlist-btn bg-white dark:bg-slate-900 shadow-2xs"
+                            data-product-id="<?php echo esc_attr($product->get_id()); ?>"
+                            title="<?php esc_attr_e('Guardar en favoritos', '_wt'); ?>">
+                            <?php echo wt_get_icon('favorite', 'text-xl'); ?>
                         </button>
                     </div>
 
-                    <!-- Botón Reservar con Anticipación -->
-                    <div class="mt-2.5">
+                    <input type="hidden" name="add-to-cart" value="<?php echo absint($product->get_id()); ?>" />
+                    <input type="hidden" name="product_id" value="<?php echo absint($product->get_id()); ?>" />
+                    <input type="hidden" name="is_reserva" class="input-is-reserva" value="0" />
+                    <input type="hidden" name="fecha_entrega_reserva" class="input-fecha-reserva" value="" />
+                    <input type="hidden" name="wt_buy_now" class="input-buy-now" value="0" />
+
+                    <!-- Botones de Acción Estilo AliExpress -->
+                    <div class="flex flex-col gap-2.5 mt-1">
+                        <!-- Botón 1: Comprar ahora (Inmediato) -->
                         <button type="button"
-                            class="btn-abrir-reserva w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-4 rounded-lg font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] group cursor-pointer">
+                            class="btn-comprar-ahora w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] cursor-pointer">
+                            <?php echo wt_get_icon('bolt', 'text-lg md:text-xl text-amber-300'); ?>
+                            <span><?php esc_html_e('Comprar ahora', '_wt'); ?></span>
+                        </button>
+
+                        <!-- Botón 2: Reservar con anticipación -->
+                        <button type="button"
+                            class="btn-abrir-reserva w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-md shadow-primary/20 hover:shadow-lg active:scale-[0.99] group cursor-pointer">
                             <?php echo wt_get_icon('calendar_month', 'text-lg md:text-xl text-white group-hover:scale-110 transition-transform'); ?>
-                            <span><?php esc_html_e('Reservar con anticipación (Pagas 24h antes)', '_wt'); ?></span>
+                            <span><?php esc_html_e('Reservar (Pagas 24h antes)', '_wt'); ?></span>
+                        </button>
+
+                        <!-- Botón 3: Añadir al carrito (Secundario / Outline) -->
+                        <button type="submit"
+                            class="single_add_to_cart_button button alt w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-primary text-slate-800 dark:text-slate-100 hover:text-primary py-3 px-6 rounded-xl font-bold text-sm sm:text-base transition-all shadow-2xs active:scale-[0.99] cursor-pointer">
+                            <?php echo wt_get_icon('shopping_bag', 'text-lg md:text-xl text-slate-600 dark:text-slate-300'); ?>
+                            <span><?php esc_html_e('Añadir al carrito', '_wt'); ?></span>
                         </button>
                     </div>
 

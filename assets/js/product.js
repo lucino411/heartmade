@@ -610,25 +610,30 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     setTimeout(function () {
-        const qtyInput = document.querySelector('.qty-input');
-        const qtyMinus = document.querySelector('.qty-minus');
-        const qtyPlus = document.querySelector('.qty-plus');
-        if (qtyInput && qtyMinus && qtyPlus) {
-            qtyMinus.addEventListener('click', function (e) {
+        document.querySelectorAll('.qty-minus').forEach(function(btn) {
+            btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
+                const container = this.closest('.flex') || this.parentElement;
+                const qtyInput = container ? container.querySelector('.qty-input') : document.querySelector('.qty-input');
+                if (!qtyInput) return;
                 var current = parseInt(qtyInput.value, 10) || 1;
                 var min = parseInt(qtyInput.min, 10) || 1;
                 if (current > min) qtyInput.value = current - 1;
             });
-            qtyPlus.addEventListener('click', function (e) {
+        });
+        document.querySelectorAll('.qty-plus').forEach(function(btn) {
+            btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
+                const container = this.closest('.flex') || this.parentElement;
+                const qtyInput = container ? container.querySelector('.qty-input') : document.querySelector('.qty-input');
+                if (!qtyInput) return;
                 var current = parseInt(qtyInput.value, 10) || 1;
                 var max = parseInt(qtyInput.max, 10) || 9999;
                 if (current < max) qtyInput.value = current + 1;
             });
-        }
+        });
     }, 100);
 
     const tabButtons = document.querySelectorAll('.tab-button');
@@ -873,9 +878,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const inputIsReserva = form.querySelector('.input-is-reserva');
                 const inputFecha = form.querySelector('.input-fecha-reserva');
+                const inputBuyNow = form.querySelector('.input-buy-now');
 
                 if (inputIsReserva) inputIsReserva.value = '1';
                 if (inputFecha) inputFecha.value = validatedDate;
+                if (inputBuyNow) inputBuyNow.value = '0';
 
                 confirmBtn.disabled = true;
                 if (confirmText) confirmText.textContent = 'Añadiendo reserva al carrito...';
@@ -889,5 +896,64 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
         }
+    })();
+
+    // Controller for "Comprar ahora" (AliExpress Style Buy Now)
+    (function initBuyNowController() {
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.btn-comprar-ahora');
+            if (!btn) return;
+
+            e.preventDefault();
+            const form = btn.closest('form.cart');
+            if (!form) return;
+
+            // Set buy now flag
+            const buyNowInput = form.querySelector('.input-buy-now');
+            if (buyNowInput) buyNowInput.value = '1';
+
+            // Reset reservation flags
+            const isReservaInput = form.querySelector('.input-is-reserva');
+            const fechaReservaInput = form.querySelector('.input-fecha-reserva');
+            if (isReservaInput) isReservaInput.value = '0';
+            if (fechaReservaInput) fechaReservaInput.value = '';
+
+            // Check if variable product has variation selected
+            const variationIdInput = form.querySelector('input[name="variation_id"]');
+            if (variationIdInput && (!variationIdInput.value || variationIdInput.value === '0')) {
+                const submitBtn = form.querySelector('.single_add_to_cart_button');
+                if (submitBtn) {
+                    submitBtn.click();
+                }
+                return;
+            }
+
+            // Visual feedback
+            btn.disabled = true;
+            btn.innerHTML = '<svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> <span>Procesando...</span>';
+
+            // Submit form to initiate direct checkout of this single product
+            form.submit();
+        });
+
+        // Ensure "Añadir al carrito" resets the buy-now flag on normal clicks
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.single_add_to_cart_button');
+            if (!btn) return;
+
+            const form = btn.closest('form.cart');
+            if (!form) return;
+
+            const modal = document.getElementById('modal-reserva');
+            const isModalOpen = modal && modal.classList.contains('open');
+            if (!isModalOpen) {
+                const buyNowInput = form.querySelector('.input-buy-now');
+                if (buyNowInput) buyNowInput.value = '0';
+                const isReservaInput = form.querySelector('.input-is-reserva');
+                if (isReservaInput) isReservaInput.value = '0';
+                const fechaReservaInput = form.querySelector('.input-fecha-reserva');
+                if (fechaReservaInput) fechaReservaInput.value = '';
+            }
+        });
     })();
 });

@@ -749,36 +749,54 @@ function wt_ajax_switch_cart_group() {
 }
 
 /**
- * Manejo de "Aparcado" de productos al ir a Checkout y Restauración en Carrito (Estilo AliExpress)
+ * Manejo de "Aparcado" de productos al ir a Checkout y Restauración en Carrito (Estilo AliExpress / Comprar ahora)
  */
 add_action('template_redirect', 'wt_handle_checkout_cart_parking', 5);
 function wt_handle_checkout_cart_parking() {
     if (!function_exists('WC') || !WC()->cart || !WC()->session) return;
 
-    // Al entrar al Checkout: aislar solo los productos del grupo seleccionado
+    // Al entrar al Checkout: aislar solo los productos del grupo seleccionado o del "Comprar ahora"
     if (is_checkout() && !is_order_received_page()) {
-        $groups = wt_get_cart_groups();
-        if ($groups['both']) {
-            $active = wt_get_active_cart_group();
+        $buy_now_key = WC()->session->get('wt_buy_now_item_key');
+        if ($buy_now_key && isset(WC()->cart->get_cart()[$buy_now_key])) {
+            // Si viene por "Comprar ahora", aislar ÚNICAMENTE ese producto
             $parked = array();
-
             foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
-                $is_reserva = !empty($cart_item['is_reserva']);
-                // Si el activo es normal, aparcar reservas; si el activo es reserva, aparcar normales
-                if (($active === 'normal' && $is_reserva) || ($active === 'reserva' && !$is_reserva)) {
+                if ($cart_item_key !== $buy_now_key) {
                     $parked[$cart_item_key] = $cart_item;
                     WC()->cart->remove_cart_item($cart_item_key);
                 }
             }
-
             if (!empty($parked)) {
-                WC()->session->set('wt_parked_cart_items', $parked);
+                $prev_parked = WC()->session->get('wt_parked_cart_items') ?: array();
+                WC()->session->set('wt_parked_cart_items', array_merge($prev_parked, $parked));
+            }
+        } else {
+            // Flujo estándar de grupos (coexistencia normal vs reserva)
+            $groups = wt_get_cart_groups();
+            if ($groups['both']) {
+                $active = wt_get_active_cart_group();
+                $parked = array();
+
+                foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
+                    $is_reserva = !empty($cart_item['is_reserva']);
+                    // Si el activo es normal, aparcar reservas; si el activo es reserva, aparcar normales
+                    if (($active === 'normal' && $is_reserva) || ($active === 'reserva' && !$is_reserva)) {
+                        $parked[$cart_item_key] = $cart_item;
+                        WC()->cart->remove_cart_item($cart_item_key);
+                    }
+                }
+
+                if (!empty($parked)) {
+                    WC()->session->set('wt_parked_cart_items', $parked);
+                }
             }
         }
     }
 
     // Al regresar a la página de Carrito: restaurar cualquier producto aparcado
     if (is_cart()) {
+        WC()->session->__unset('wt_buy_now_item_key');
         $parked = WC()->session->get('wt_parked_cart_items');
         if (!empty($parked) && is_array($parked)) {
             foreach ($parked as $key => $cart_item) {
@@ -804,6 +822,7 @@ function wt_handle_checkout_cart_parking() {
 add_action('woocommerce_checkout_order_processed', 'wt_restore_parked_items_after_order_processed', 10, 3);
 function wt_restore_parked_items_after_order_processed($order_id, $posted_data, $order) {
     if (!function_exists('WC') || !WC()->session) return;
+    WC()->session->__unset('wt_buy_now_item_key');
     $parked = WC()->session->get('wt_parked_cart_items');
     if (!empty($parked) && is_array($parked)) {
         foreach ($parked as $key => $cart_item) {
@@ -819,6 +838,27 @@ function wt_restore_parked_items_after_order_processed($order_id, $posted_data, 
         WC()->cart->calculate_totals();
         WC()->session->__unset('wt_parked_cart_items');
     }
+}
+
+/**
+ * Captura y redirección para el botón "Comprar ahora" estilo AliExpress
+ */
+add_action('woocommerce_add_to_cart', 'wt_handle_buy_now_session', 20, 6);
+function wt_handle_buy_now_session($cart_item_key, $product_id, $quantity, $variation_id, $variation, $cart_item_data) {
+    if (!empty($_POST['wt_buy_now']) && $_POST['wt_buy_now'] == '1') {
+        if (function_exists('WC') && WC()->session) {
+            WC()->session->set('wt_buy_now_item_key', $cart_item_key);
+            WC()->session->set('wt_active_cart_group', 'normal');
+        }
+    }
+}
+
+add_filter('woocommerce_add_to_cart_redirect', 'wt_buy_now_redirect_to_checkout', 20, 2);
+function wt_buy_now_redirect_to_checkout($url, $adding_to_cart = null) {
+    if (!empty($_POST['wt_buy_now']) && $_POST['wt_buy_now'] == '1') {
+        return wc_get_checkout_url();
+    }
+    return $url;
 }
 
 /**
