@@ -41,8 +41,11 @@ $order = !empty($order) ? $order : false;
                 <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">
                     <?php esc_html_e('Tu cupo de horneado ha sido apartado', '_wt'); ?>
                 </h2>
-                <p class="text-slate-600 dark:text-slate-300 max-w-lg mx-auto text-sm">
-                    <?php printf(esc_html__('Hemos programado tu pedido para entrega el %s.', '_wt'), '<strong>' . esc_html(function_exists('wt_format_reserva_date') ? wt_format_reserva_date($fecha_reserva) : $fecha_reserva) . '</strong>'); ?>
+                <p class="text-slate-700 dark:text-slate-200 max-w-xl mx-auto text-base sm:text-lg leading-relaxed mt-2">
+                    <?php printf(
+                        esc_html__('Hemos programado tu pedido para entrega el %s.', '_wt'),
+                        '<strong class="text-primary dark:text-rose-400 font-bold bg-primary/10 dark:bg-primary/20 px-2.5 py-0.5 rounded-lg inline-block">' . esc_html(function_exists('wt_format_reserva_date') ? wt_format_reserva_date($fecha_reserva) : $fecha_reserva) . '</strong>'
+                    ); ?>
                 </p>
             </div>
 
@@ -54,10 +57,10 @@ $order = !empty($order) ? $order : false;
                     </div>
                     <div>
                         <h4 class="font-bold text-base text-on-surface"><?php esc_html_e('¿Cuándo y cómo debes pagar?', '_wt'); ?></h4>
-                        <p class="text-xs text-secondary mt-1 leading-relaxed">
+                        <p class="text-sm text-secondary dark:text-slate-300 mt-1.5 leading-relaxed">
                             <?php printf(
                                 esc_html__('No realizaste ningún pago hoy. Recuerda transferir el total de tu pedido al número Nequi de Heartmade a más tardar el %s (24 horas antes de la entrega) y enviar el comprobante a nuestro WhatsApp para iniciar el horneado de tu pedido fresco.', '_wt'),
-                                '<strong>' . esc_html($fecha_pago_limite) . '</strong>'
+                                '<strong class="text-slate-900 dark:text-white font-bold">' . esc_html($fecha_pago_limite) . '</strong>'
                             ); ?>
                         </p>
                     </div>
