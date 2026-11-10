@@ -507,22 +507,13 @@ function wt_render_side_cart()
         }
         ?>
         <div class="flex flex-col h-full overflow-hidden">
-            <!-- Bloque Superior Fijo (AliExpress Style): Título + Total + CTA + Envío -->
+            <!-- Bloque Superior Fijo (AliExpress Style): Total + CTA + Envío -->
             <div class="flex-shrink-0 px-3.5 pt-3.5 pb-3 border-b border-[#e7edf3] dark:border-slate-800 bg-white dark:bg-slate-900 z-10 shadow-2xs">
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-[0.95rem] font-bold text-[#0d141b] dark:text-white capitalize tracking-tight">
-                        <?php esc_html_e('Tu carrito', '_wt'); ?>
-                    </h2>
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary">
-                        <?php echo $side_item_count; ?>
-                    </span>
-                </div>
-
-                <div class="flex justify-between items-baseline mb-2">
-                    <span class="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <div class="flex justify-between items-baseline mb-2.5">
+                    <span class="text-sm sm:text-base font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                         <?php esc_html_e('TOTAL', '_wt'); ?>
                     </span>
-                    <div class="text-base font-black text-[#d23435] dark:text-rose-400">
+                    <div class="text-lg font-black text-[#d23435] dark:text-rose-400">
                         <?php echo wc_price($side_subtotal); ?>
                     </div>
                 </div>

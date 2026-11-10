@@ -3177,10 +3177,6 @@ input:where([type='file']):focus {
   font-size: 0.85rem;
 }
 
-.text-\[0\.95rem\] {
-  font-size: 0.95rem;
-}
-
 .text-\[10px\] {
   font-size: 10px;
 }
