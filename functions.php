@@ -491,8 +491,8 @@ function wt_render_side_cart()
         </div>
     <?php else: ?>
         <div class="flex flex-col h-auto">
-            <div class="px-3 py-3 border-b border-[#e7edf3] dark:border-slate-800 flex items-center justify-between">
-                <h2 class="text-[0.9rem] font-bold text-[#0d141b] dark:text-white capitalize tracking-tight">
+            <div class="px-3 py-3 border-b border-[#e7edf3] dark:border-slate-800 flex items-center justify-center">
+                <h2 class="text-[0.95rem] font-bold text-[#0d141b] dark:text-white capitalize tracking-tight text-center">
                     <?php esc_html_e('Tu carrito', '_wt'); ?>
                 </h2>
             </div>
@@ -505,9 +505,9 @@ function wt_render_side_cart()
 
                             if ($_product && $_product->exists() && $cart_item['quantity'] > 0 && apply_filters('woocommerce_cart_item_visible', true, $cart_item, $cart_item_key)):
                                 ?>
-                                <li class="py-8 flex flex-col items-center">
+                                <li class="py-6 flex flex-col items-center">
                                     <div
-                                        class="flex-shrink-0 w-32 aspect-[4/5] bg-slate-100 dark:bg-slate-800 rounded-lg overflow-hidden mb-4 shadow-sm group-hover:shadow-md transition-shadow">
+                                        class="flex-shrink-0 w-36 h-36 aspect-square bg-slate-100 dark:bg-slate-800 rounded-xl overflow-hidden mb-3.5 shadow-2xs border border-slate-100 dark:border-slate-800 transition-all">
                                         <?php echo $_product->get_image('medium', array('class' => 'w-full h-full object-cover')); ?>
                                     </div>
 
