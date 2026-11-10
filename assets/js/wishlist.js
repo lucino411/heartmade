@@ -75,7 +75,16 @@
     }
 
     function updateButtons() {
-        const wishlist = getWishlist();
+        let wishlist = getWishlist();
+
+        // Auto-purge ghost/deleted IDs if viewing wishlist page with 0 results
+        if (window.location.search.includes('view=wishlist')) {
+            const hasProducts = document.querySelector('#products-grid .product, #products-grid > .group, #products-grid > div');
+            if (!hasProducts && wishlist.length > 0) {
+                saveWishlist([]);
+                wishlist = [];
+            }
+        }
 
         // Update product grid buttons
         document.querySelectorAll('.wishlist-btn').forEach(btn => {

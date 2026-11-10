@@ -2,7 +2,19 @@
 if (class_exists('WooCommerce')) {
 	$wishlist_ids = isset($_COOKIE['heartmade_wishlist_ids']) ? explode(',', $_COOKIE['heartmade_wishlist_ids']) : array();
 	$wishlist_ids = array_filter(array_map('intval', $wishlist_ids));
-	$wishlist_count = count($wishlist_ids);
+	
+	if (!empty($wishlist_ids)) {
+		$valid_wishlist_ids = get_posts(array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'post__in'       => $wishlist_ids,
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+		));
+		$wishlist_count = count($valid_wishlist_ids);
+	} else {
+		$wishlist_count = 0;
+	}
 } else {
 	$wishlist_count = 0;
 }
