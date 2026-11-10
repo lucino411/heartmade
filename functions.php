@@ -611,10 +611,26 @@ function wt_render_side_cart()
 function wt_get_persistent_cart_count()
 {
     $count = 0;
-    if (function_exists('WC') && WC()->cart) {
-        foreach (WC()->cart->get_cart() as $item) {
-            if (empty($item['is_direct_checkout']) && empty($item['is_buy_now']) && empty($item['is_reserva'])) {
-                $count += isset($item['quantity']) ? intval($item['quantity']) : 1;
+    if (function_exists('WC')) {
+        // Si hay una compra directa o reserva activa, consultar el respaldo de la sesión
+        if (WC()->session) {
+            $backup = WC()->session->get('wt_persistent_cart_backup') ?: WC()->session->get('wt_parked_cart_items');
+            if (!empty($backup) && is_array($backup)) {
+                foreach ($backup as $item) {
+                    if (empty($item['is_direct_checkout']) && empty($item['is_buy_now']) && empty($item['is_reserva'])) {
+                        $count += isset($item['quantity']) ? intval($item['quantity']) : 1;
+                    }
+                }
+                return $count;
+            }
+        }
+
+        // Si no hay respaldo, contar directamente los ítems persistentes de WC()->cart
+        if (WC()->cart) {
+            foreach (WC()->cart->get_cart() as $item) {
+                if (empty($item['is_direct_checkout']) && empty($item['is_buy_now']) && empty($item['is_reserva'])) {
+                    $count += isset($item['quantity']) ? intval($item['quantity']) : 1;
+                }
             }
         }
     }
