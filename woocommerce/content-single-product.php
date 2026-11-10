@@ -831,6 +831,7 @@ if (post_password_required()) {
                         <input type="hidden" name="is_reserva" class="input-is-reserva" value="0" />
                         <input type="hidden" name="fecha_entrega_reserva" class="input-fecha-reserva" value="" />
                         <input type="hidden" name="wt_buy_now" class="input-buy-now" value="0" />
+                        <input type="hidden" name="wt_reserva_now" class="input-reserva-now" value="0" />
 
                         <!-- Botones de Acción Estilo Mercado Libre -->
                         <div class="flex flex-col mt-3">
@@ -911,6 +912,7 @@ if (post_password_required()) {
                     <input type="hidden" name="is_reserva" class="input-is-reserva" value="0" />
                     <input type="hidden" name="fecha_entrega_reserva" class="input-fecha-reserva" value="" />
                     <input type="hidden" name="wt_buy_now" class="input-buy-now" value="0" />
+                    <input type="hidden" name="wt_reserva_now" class="input-reserva-now" value="0" />
 
                     <!-- Botones de Acción Estilo Mercado Libre -->
                     <div class="flex flex-col mt-3">
@@ -1772,6 +1774,9 @@ if (post_password_required()) {
 </script>
 -->
 
+<?php if (false): /* ========================================================
+ * MODAL RESERVA INLINE (PRESERVADO PARA USO FUTURO SI HEARTMADE PERMITE MÁS DE 1 RESERVA)
+ * ======================================================== */ ?>
 <!-- Modal de Reserva con Anticipación -->
 <div id="modal-reserva" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-300">
     <div class="relative w-full max-w-lg bg-surface dark:bg-slate-900 border border-outline-variant/30 dark:border-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8 transform scale-95 transition-transform duration-300 max-h-[90vh] overflow-y-auto">
@@ -1854,5 +1859,6 @@ if (post_password_required()) {
         </div>
     </div>
 </div>
+<?php endif; /* FIN MODAL RESERVA PRESERVADO */ ?>
 
 <?php do_action('woocommerce_after_single_product'); ?>

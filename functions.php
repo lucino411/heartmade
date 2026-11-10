@@ -3733,11 +3733,12 @@ function wt_add_delivery_date_field($checkout) {
     // Obtenemos la fecha de hoy para el atributo HTML "min" (bloquea fechas pasadas en el navegador)
     $today = date('Y-m-d');
     
-    // Comprobar si el pedido actual corresponde a una reserva con fecha predefinida
+    // Comprobar si el pedido actual corresponde a una reserva con fecha predefinida o sin fecha aún
     $fecha_reserva = function_exists('wt_cart_has_reserva') ? wt_cart_has_reserva() : false;
+    $is_reserva_mode = function_exists('wt_cart_is_reserva') && wt_cart_is_reserva();
 
     if ($fecha_reserva) {
-        // En modalidad reserva: mostramos la fecha ya elegida de forma clara y bloqueada
+        // En modalidad reserva con fecha ya predefinida: mostramos la fecha fijada y bloqueada
         $fecha_formateada = function_exists('wt_format_reserva_date') ? wt_format_reserva_date($fecha_reserva) : $fecha_reserva;
         ?>
         <div class="mb-4">
@@ -3788,14 +3789,17 @@ function wt_add_delivery_date_field($checkout) {
         ), $checkout->get_value('delivery_time'));
 
     } else {
-        // En compras normales (Pagar ya): selector de fecha habitual
+        // En compras normales o reservas donde la fecha se selecciona en checkout:
+        $field_label = $is_reserva_mode ? __('Fecha de entrega de tu reserva', '_wt') : __('Fecha deseada', '_wt');
+        $min_date = $is_reserva_mode ? date('Y-m-d', strtotime('+1 day')) : $today;
+
         woocommerce_form_field('delivery_date', array(
             'type'          => 'date',
             'class'         => array('form-row-first'),
-            'label'         => __('Fecha deseada', '_wt'),
+            'label'         => $field_label,
             'required'      => true,
             'custom_attributes' => array(
-                'min' => $today
+                'min' => $min_date
             )
         ), $checkout->get_value('delivery_date'));
 
@@ -3812,20 +3816,25 @@ function wt_add_delivery_date_field($checkout) {
                 '2:00 PM - 5:00 PM'    => '2:00 PM - 5:00 PM'
             )
         ), $checkout->get_value('delivery_time'));
+
+        if ($is_reserva_mode) {
+            echo '<div id="checkout-reserva-feedback" class="hidden my-3 p-3.5 rounded-xl border text-xs"></div>';
+        }
     }
     
     echo '<div class="clear"></div>';
     
-    // Script para manejar domingos y sábados
+    // Script para manejar domingos y sábados y validación de cupos
     ?>
     <script>
     jQuery(document).ready(function($) {
         var $dateField = $('#delivery_date');
         var $timeSelect = $('#delivery_time');
-        var isReserva = <?php echo $fecha_reserva ? 'true' : 'false'; ?>;
+        var isReservaFijada = <?php echo $fecha_reserva ? 'true' : 'false'; ?>;
+        var isReservaMode = <?php echo $is_reserva_mode ? 'true' : 'false'; ?>;
         
-        // Si no es reserva y no hay fecha seleccionada, deshabilitar selector de hora
-        if (!isReserva && !$dateField.val()) {
+        // Si no es reserva fijada y no hay fecha seleccionada, deshabilitar selector de hora
+        if (!isReservaFijada && !$dateField.val()) {
             $timeSelect.empty().append('<option value="">' + <?php echo json_encode(__('Selecciona una fecha primero', '_wt')); ?> + '</option>');
             $timeSelect.prop('disabled', true);
         }
@@ -3838,6 +3847,7 @@ function wt_add_delivery_date_field($checkout) {
             if (!dateVal) {
                 $timeSelect.append('<option value="">' + <?php echo json_encode(__('Selecciona una fecha primero', '_wt')); ?> + '</option>');
                 $timeSelect.prop('disabled', true);
+                $('#checkout-reserva-feedback').addClass('hidden');
                 return;
             }
             
@@ -3850,6 +3860,8 @@ function wt_add_delivery_date_field($checkout) {
                 $(this).val('');
                 $timeSelect.append('<option value="">' + <?php echo json_encode(__('Selecciona una fecha primero', '_wt')); ?> + '</option>');
                 $timeSelect.prop('disabled', true);
+                $('#checkout-reserva-feedback').addClass('hidden');
+                return;
             } else if (day === 6) { // Saturday
                 $timeSelect.append('<option value="">' + <?php echo json_encode(__('Selecciona un horario', '_wt')); ?> + '</option>');
                 $timeSelect.append('<option value="8:00 AM - 10:00 AM">8:00 AM - 10:00 AM</option>');
@@ -3865,10 +3877,43 @@ function wt_add_delivery_date_field($checkout) {
             if (prevTime) {
                 $timeSelect.val(prevTime);
             }
+
+            // Si es reserva, validar cupos en tiempo real con la cocina
+            if (isReservaMode && dateVal) {
+                var $feedback = $('#checkout-reserva-feedback');
+                if ($feedback.length) {
+                    $feedback.removeClass('hidden').attr('class', 'my-3 p-3.5 rounded-xl border text-xs bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center gap-2');
+                    $feedback.html('<svg class="animate-spin h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> <span>Verificando disponibilidad en cocina...</span>');
+                }
+
+                $.ajax({
+                    url: '/wp-admin/admin-ajax.php',
+                    type: 'POST',
+                    data: {
+                        action: 'wt_check_fecha_disponibilidad',
+                        fecha: dateVal
+                    },
+                    success: function(res) {
+                        if (res.success && res.data.disponible) {
+                            if ($feedback.length) {
+                                $feedback.attr('class', 'my-3 p-3.5 rounded-xl border text-xs bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200');
+                                $feedback.html('<strong>✓ Cupo libre en cocina:</strong> ' + res.data.message + ' (Quedan ' + res.data.cupo_libre + ' cupos)');
+                            }
+                        } else {
+                            if ($feedback.length) {
+                                $feedback.attr('class', 'my-3 p-3.5 rounded-xl border text-xs bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200');
+                                $feedback.html('<strong>✗ Fecha no disponible:</strong> ' + (res.data && res.data.message ? res.data.message : 'No hay cupos en cocina para esta fecha. Por favor elige otro día.'));
+                            }
+                            $dateField.val('');
+                            $timeSelect.empty().append('<option value="">' + <?php echo json_encode(__('Selecciona una fecha primero', '_wt')); ?> + '</option>').prop('disabled', true);
+                        }
+                    }
+                });
+            }
         });
         
-        // Disparar en carga si hay valor previo y no es reserva (las opciones de reserva ya vienen precargadas por PHP)
-        if ($dateField.val() && !isReserva) {
+        // Disparar en carga si hay valor previo y no es reserva fija
+        if ($dateField.val() && !isReservaFijada) {
             $dateField.trigger('change');
         }
     });

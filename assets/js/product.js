@@ -720,8 +720,9 @@ document.addEventListener('DOMContentLoaded', function () {
     })();
 
     // ==========================================
-    // Sistema de Reservas - Controlador Modal & Calendario
+    // Sistema de Reservas - Controlador Modal & Calendario (PRESERVADO PARA USO FUTURO)
     // ==========================================
+    /*
     (function initReservaController() {
         const modal = document.getElementById('modal-reserva');
         const openBtns = document.querySelectorAll('.btn-abrir-reserva');
@@ -897,6 +898,48 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
     })();
+    */
+
+    // ==========================================
+    // Controlador para "Reservar" Directo a Checkout (Flujo Simplificado sin Modal)
+    // ==========================================
+    (function initReservaDirectController() {
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.btn-abrir-reserva');
+            if (!btn) return;
+
+            e.preventDefault();
+            const form = btn.closest('form.cart');
+            if (!form) return;
+
+            // Set reserva flags
+            const isReservaInput = form.querySelector('.input-is-reserva');
+            if (isReservaInput) isReservaInput.value = '1';
+            const reservaNowInput = form.querySelector('.input-reserva-now');
+            if (reservaNowInput) reservaNowInput.value = '1';
+
+            // Clear buy now flag
+            const buyNowInput = form.querySelector('.input-buy-now');
+            if (buyNowInput) buyNowInput.value = '0';
+
+            // Check if variable product has variation selected
+            const variationIdInput = form.querySelector('input[name="variation_id"]');
+            if (variationIdInput && (!variationIdInput.value || variationIdInput.value === '0')) {
+                const submitBtn = form.querySelector('.single_add_to_cart_button');
+                if (submitBtn) {
+                    submitBtn.click();
+                }
+                return;
+            }
+
+            // Visual feedback
+            btn.disabled = true;
+            btn.innerHTML = '<svg class="animate-spin h-5 w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> <span>Iniciando reserva...</span>';
+
+            // Submit form to initiate direct checkout in reservation mode
+            form.submit();
+        });
+    })();
 
     // Controller for "Comprar ahora" (AliExpress Style Buy Now)
     (function initBuyNowController() {
@@ -936,7 +979,7 @@ document.addEventListener('DOMContentLoaded', function () {
             form.submit();
         });
 
-        // Ensure "Añadir al carrito" resets the buy-now flag on normal clicks
+        // Ensure "Añadir al carrito" resets the buy-now and reserva-now flags on normal clicks
         document.addEventListener('click', function(e) {
             const btn = e.target.closest('.single_add_to_cart_button');
             if (!btn) return;
@@ -944,16 +987,14 @@ document.addEventListener('DOMContentLoaded', function () {
             const form = btn.closest('form.cart');
             if (!form) return;
 
-            const modal = document.getElementById('modal-reserva');
-            const isModalOpen = modal && modal.classList.contains('open');
-            if (!isModalOpen) {
-                const buyNowInput = form.querySelector('.input-buy-now');
-                if (buyNowInput) buyNowInput.value = '0';
-                const isReservaInput = form.querySelector('.input-is-reserva');
-                if (isReservaInput) isReservaInput.value = '0';
-                const fechaReservaInput = form.querySelector('.input-fecha-reserva');
-                if (fechaReservaInput) fechaReservaInput.value = '';
-            }
+            const buyNowInput = form.querySelector('.input-buy-now');
+            if (buyNowInput) buyNowInput.value = '0';
+            const reservaNowInput = form.querySelector('.input-reserva-now');
+            if (reservaNowInput) reservaNowInput.value = '0';
+            const isReservaInput = form.querySelector('.input-is-reserva');
+            if (isReservaInput) isReservaInput.value = '0';
+            const fechaReservaInput = form.querySelector('.input-fecha-reserva');
+            if (fechaReservaInput) fechaReservaInput.value = '';
         });
     })();
 });

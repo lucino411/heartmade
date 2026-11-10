@@ -19,7 +19,7 @@ if (!$checkout->is_registration_enabled() && $checkout->is_registration_required
     return;
 }
 
-$is_reserva = function_exists('wt_cart_has_reserva') && wt_cart_has_reserva();
+$is_reserva = function_exists('wt_cart_is_reserva') ? wt_cart_is_reserva() : (function_exists('wt_cart_has_reserva') && wt_cart_has_reserva());
 $page_title = $is_reserva ? __('Finalizar Reserva', '_wt') : __('Finalizar compra', '_wt');
 $summary_title = $is_reserva ? __('Resumen de la reserva', '_wt') : __('Resumen del pedido', '_wt');
 ?>

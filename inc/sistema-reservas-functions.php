@@ -336,10 +336,12 @@ function wt_format_reserva_date($fecha) {
  */
 add_filter('woocommerce_add_cart_item_data', 'wt_add_reserva_cart_item_data', 10, 3);
 function wt_add_reserva_cart_item_data($cart_item_data, $product_id, $variation_id) {
-    if (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1' && !empty($_POST['fecha_entrega_reserva'])) {
-        $fecha = sanitize_text_field(wp_unslash($_POST['fecha_entrega_reserva']));
+    if (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') {
         $cart_item_data['is_reserva'] = true;
-        $cart_item_data['fecha_entrega_reserva'] = $fecha;
+        if (!empty($_POST['fecha_entrega_reserva'])) {
+            $fecha = sanitize_text_field(wp_unslash($_POST['fecha_entrega_reserva']));
+            $cart_item_data['fecha_entrega_reserva'] = $fecha;
+        }
         $cart_item_data['unique_key'] = md5(microtime() . rand());
     }
     return $cart_item_data;
@@ -350,17 +352,19 @@ function wt_add_reserva_cart_item_data($cart_item_data, $product_id, $variation_
  */
 add_filter('woocommerce_get_item_data', 'wt_display_reserva_item_data_in_cart', 10, 2);
 function wt_display_reserva_item_data_in_cart($item_data, $cart_item) {
-    if (!empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva'])) {
+    if (!empty($cart_item['is_reserva'])) {
         $item_data[] = array(
             'key'     => __('Modalidad', '_wt'),
             'value'   => '<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary/10 text-primary">Reserva (Pagas 24h antes)</span>',
             'display' => '',
         );
-        $item_data[] = array(
-            'key'     => __('Fecha de entrega', '_wt'),
-            'value'   => '<strong>' . esc_html(wt_format_reserva_date($cart_item['fecha_entrega_reserva'])) . '</strong>',
-            'display' => '',
-        );
+        if (!empty($cart_item['fecha_entrega_reserva'])) {
+            $item_data[] = array(
+                'key'     => __('Fecha de entrega', '_wt'),
+                'value'   => '<strong>' . esc_html(wt_format_reserva_date($cart_item['fecha_entrega_reserva'])) . '</strong>',
+                'display' => '',
+            );
+        }
     }
     return $item_data;
 }
@@ -430,10 +434,13 @@ function wt_validate_cart_reserva_rules($passed, $product_id, $quantity) {
  */
 add_action('woocommerce_checkout_create_order_line_item', 'wt_add_reserva_to_order_line_item', 10, 4);
 function wt_add_reserva_to_order_line_item($item, $cart_item_key, $values, $order) {
-    if (!empty($values['is_reserva']) && !empty($values['fecha_entrega_reserva'])) {
+    if (!empty($values['is_reserva'])) {
+        $fecha = !empty($values['fecha_entrega_reserva']) ? $values['fecha_entrega_reserva'] : (!empty($_POST['delivery_date']) ? sanitize_text_field(wp_unslash($_POST['delivery_date'])) : '');
         $item->add_meta_data('_is_reserva', '1', true);
-        $item->add_meta_data('_fecha_entrega_reserva', $values['fecha_entrega_reserva'], true);
-        $item->add_meta_data(__('Fecha de entrega', '_wt'), wt_format_reserva_date($values['fecha_entrega_reserva']), true);
+        if ($fecha) {
+            $item->add_meta_data('_fecha_entrega_reserva', $fecha, true);
+            $item->add_meta_data(__('Fecha de entrega', '_wt'), wt_format_reserva_date($fecha), true);
+        }
         $item->add_meta_data(__('Modalidad', '_wt'), 'Reserva (Pagar 24h antes por Nequi)', true);
     }
 }
@@ -448,17 +455,25 @@ function wt_mark_order_as_reserva_if_applicable($order, $data) {
 
     if (WC()->cart) {
         foreach (WC()->cart->get_cart() as $cart_item) {
-            if (!empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva'])) {
+            if (!empty($cart_item['is_reserva'])) {
                 $is_reserva = true;
-                $fecha_reserva = $cart_item['fecha_entrega_reserva'];
+                if (!empty($cart_item['fecha_entrega_reserva'])) {
+                    $fecha_reserva = $cart_item['fecha_entrega_reserva'];
+                }
                 break;
             }
         }
     }
 
+    // Si la fecha no venía fijada previamente pero se eligió en Checkout ($_POST['delivery_date'])
+    if ($is_reserva && empty($fecha_reserva) && !empty($_POST['delivery_date'])) {
+        $fecha_reserva = sanitize_text_field(wp_unslash($_POST['delivery_date']));
+    }
+
     if ($is_reserva && !empty($fecha_reserva)) {
         $order->update_meta_data('_is_reserva', '1');
         $order->update_meta_data('_fecha_entrega_reserva', $fecha_reserva);
+        $order->update_meta_data('Fecha de entrega', $fecha_reserva);
         $order->set_status('wc-reserva', sprintf(__('Reserva programada para entrega el %s. Pago pendiente por Nequi 24 horas antes.', '_wt'), wt_format_reserva_date($fecha_reserva)));
     }
 }
@@ -659,10 +674,10 @@ function wt_get_cart_groups() {
             }
 
             $line_total = isset($cart_item['line_total']) ? floatval($cart_item['line_total']) : 0;
-            if (!empty($cart_item['is_reserva']) && !empty($cart_item['fecha_entrega_reserva'])) {
+            if (!empty($cart_item['is_reserva'])) {
                 $reserva_items[$cart_item_key] = $cart_item;
                 $reserva_subtotal += $line_total;
-                if (empty($reserva_date)) {
+                if (empty($reserva_date) && !empty($cart_item['fecha_entrega_reserva'])) {
                     $reserva_date = $cart_item['fecha_entrega_reserva'];
                 }
             } else {
@@ -749,20 +764,23 @@ function wt_ajax_switch_cart_group() {
 }
 
 /**
- * Manejo de "Aparcado" de productos al ir a Checkout y Restauración en Carrito (Estilo AliExpress / Comprar ahora)
+ * Manejo de "Aparcado" de productos al ir a Checkout y Restauración en Carrito (Estilo AliExpress / Comprar ahora / Reservar directa)
  */
 add_action('template_redirect', 'wt_handle_checkout_cart_parking', 5);
 function wt_handle_checkout_cart_parking() {
     if (!function_exists('WC') || !WC()->cart || !WC()->session) return;
 
-    // Al entrar al Checkout: aislar solo los productos del grupo seleccionado o del "Comprar ahora"
+    // Al entrar al Checkout: aislar solo los productos del grupo seleccionado o del "Comprar ahora" / "Reservar directa"
     if (is_checkout() && !is_order_received_page()) {
         $buy_now_key = WC()->session->get('wt_buy_now_item_key');
-        if ($buy_now_key && isset(WC()->cart->get_cart()[$buy_now_key])) {
-            // Si viene por "Comprar ahora", aislar ÚNICAMENTE ese producto
+        $reserva_key = WC()->session->get('wt_reserva_item_key');
+        $target_key = $buy_now_key ?: $reserva_key;
+
+        if ($target_key && isset(WC()->cart->get_cart()[$target_key])) {
+            // Aislar ÚNICAMENTE el producto objetivo directo
             $parked = array();
             foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
-                if ($cart_item_key !== $buy_now_key) {
+                if ($cart_item_key !== $target_key) {
                     $parked[$cart_item_key] = $cart_item;
                     WC()->cart->remove_cart_item($cart_item_key);
                 }
@@ -797,6 +815,7 @@ function wt_handle_checkout_cart_parking() {
     // Al regresar a la página de Carrito: restaurar cualquier producto aparcado
     if (is_cart()) {
         WC()->session->__unset('wt_buy_now_item_key');
+        WC()->session->__unset('wt_reserva_item_key');
         $parked = WC()->session->get('wt_parked_cart_items');
         if (!empty($parked) && is_array($parked)) {
             foreach ($parked as $key => $cart_item) {
@@ -823,6 +842,7 @@ add_action('woocommerce_checkout_order_processed', 'wt_restore_parked_items_afte
 function wt_restore_parked_items_after_order_processed($order_id, $posted_data, $order) {
     if (!function_exists('WC') || !WC()->session) return;
     WC()->session->__unset('wt_buy_now_item_key');
+    WC()->session->__unset('wt_reserva_item_key');
     $parked = WC()->session->get('wt_parked_cart_items');
     if (!empty($parked) && is_array($parked)) {
         foreach ($parked as $key => $cart_item) {
@@ -841,7 +861,7 @@ function wt_restore_parked_items_after_order_processed($order_id, $posted_data, 
 }
 
 /**
- * Captura y redirección para el botón "Comprar ahora" estilo AliExpress
+ * Captura y redirección para el botón "Comprar ahora" y "Reservar ahora" estilo AliExpress
  */
 add_action('woocommerce_add_to_cart', 'wt_handle_buy_now_session', 20, 6);
 function wt_handle_buy_now_session($cart_item_key, $product_id, $quantity, $variation_id, $variation, $cart_item_data) {
@@ -849,6 +869,11 @@ function wt_handle_buy_now_session($cart_item_key, $product_id, $quantity, $vari
         if (function_exists('WC') && WC()->session) {
             WC()->session->set('wt_buy_now_item_key', $cart_item_key);
             WC()->session->set('wt_active_cart_group', 'normal');
+        }
+    } elseif (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') {
+        if (function_exists('WC') && WC()->session) {
+            WC()->session->set('wt_reserva_item_key', $cart_item_key);
+            WC()->session->set('wt_active_cart_group', 'reserva');
         }
     }
 }
@@ -858,11 +883,14 @@ function wt_buy_now_redirect_to_checkout($url, $adding_to_cart = null) {
     if (!empty($_POST['wt_buy_now']) && $_POST['wt_buy_now'] == '1') {
         return wc_get_checkout_url();
     }
+    if (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') {
+        return wc_get_checkout_url();
+    }
     return $url;
 }
 
 /**
- * Verifica si el carrito actual contiene un producto en reserva y devuelve su fecha
+ * Verifica si el carrito actual contiene un producto en reserva y devuelve su fecha fijada
  *
  * @return string|false Fecha YYYY-MM-DD o false
  */
@@ -874,16 +902,39 @@ function wt_cart_has_reserva() {
     }
     if (function_exists('WC') && WC()->cart) {
         $groups = wt_get_cart_groups();
-        // Si no hay productos de reserva válidos, retornar false
         if (!$groups['has_reserva']) {
             return false;
         }
         $active_group = wt_get_active_cart_group();
-        // Si estamos en el carrito o checkout y el grupo seleccionado es normal, no consideramos reserva activa
         if ((is_cart() || is_checkout()) && $active_group !== 'reserva') {
             return false;
         }
         return !empty($groups['reserva_date']) ? $groups['reserva_date'] : false;
+    }
+    return false;
+}
+
+/**
+ * Verifica si el pedido actual en carrito/checkout corresponde a una reserva (con o sin fecha previa fijada)
+ *
+ * @return bool True si es pedido de reserva
+ */
+function wt_cart_is_reserva() {
+    if (!did_action('woocommerce_load_cart_from_session') && !did_action('woocommerce_cart_loaded_from_session')) {
+        if (!function_exists('WC') || !WC()->cart) {
+            return false;
+        }
+    }
+    if (function_exists('WC') && WC()->cart) {
+        $groups = wt_get_cart_groups();
+        if (!$groups['has_reserva']) {
+            return false;
+        }
+        $active_group = wt_get_active_cart_group();
+        if ((is_cart() || is_checkout()) && $active_group !== 'reserva') {
+            return false;
+        }
+        return true;
     }
     return false;
 }

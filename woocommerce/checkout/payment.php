@@ -52,7 +52,7 @@ if (!is_ajax()) {
         <?php do_action('woocommerce_review_order_before_submit'); ?>
 
         <?php 
-        $is_reserva_cart = function_exists('wt_cart_has_reserva') && wt_cart_has_reserva();
+        $is_reserva_cart = function_exists('wt_cart_is_reserva') ? wt_cart_is_reserva() : (function_exists('wt_cart_has_reserva') && wt_cart_has_reserva());
         $order_button_text = $is_reserva_cart ? __('CONFIRMAR RESERVA', '_wt') : __('PAGAR', 'woocommerce');
         echo apply_filters('woocommerce_order_button_html', '<button type="submit" class="w-full mt-8 hover:bg-[#d23435]/90 text-white font-bold py-4 rounded-xl shadow-lg shadow-[#d23435]/20 transition-all active:scale-[0.98] uppercase tracking-wider text-sm font-black" style="background-color: #d23435;" name="woocommerce_checkout_place_order" id="place_order" value="' . esc_attr($order_button_text) . '" data-value="' . esc_attr($order_button_text) . '">' . esc_html($order_button_text) . '</button>'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped 
         ?>
