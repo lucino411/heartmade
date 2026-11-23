@@ -12,6 +12,14 @@
 defined('ABSPATH') || exit;
 
 $page_title = ('billing' === $load_address) ? esc_html__('Billing address', 'woocommerce') : esc_html__('Shipping address', 'woocommerce');
+$is_from_checkout = (isset($_GET['from_checkout']) && (string) $_GET['from_checkout'] === '1')
+    || (isset($_POST['from_checkout']) && (string) $_POST['from_checkout'] === '1');
+$is_reserva_checkout = function_exists('wt_cart_is_reserva')
+    ? wt_cart_is_reserva()
+    : (function_exists('wt_cart_has_reserva') && wt_cart_has_reserva());
+$back_to_checkout_label = $is_reserva_checkout
+    ? __('Volver a Finalizar Reserva', '_wt')
+    : __('Volver a Finalizar Compra', '_wt');
 
 do_action('woocommerce_before_edit_account_address_form');
 ?>
@@ -24,10 +32,10 @@ do_action('woocommerce_before_edit_account_address_form');
 
         <div class="flex items-center justify-between mb-6">
             <h2 class="text-2xl font-bold text-slate-900 dark:text-white"><?php echo apply_filters('woocommerce_my_account_edit_address_title', $page_title, $load_address); ?></h2>
-            <?php if (isset($_GET['from_checkout']) && $_GET['from_checkout'] == '1'): ?>
+            <?php if ($is_from_checkout): ?>
                 <a href="<?php echo esc_url(wc_get_checkout_url()); ?>" class="text-sm font-bold text-primary hover:opacity-80 transition-opacity flex items-center gap-1">
                     <?php echo wt_get_icon('arrow_back', 'text-base'); ?>
-                    <?php esc_html_e('Volver a Finalizar Compra', '_wt'); ?>
+                    <?php echo esc_html($back_to_checkout_label); ?>
                 </a>
             <?php endif; ?>
         </div>
@@ -54,7 +62,7 @@ do_action('woocommerce_before_edit_account_address_form');
                 </button>
                 <?php wp_nonce_field('woocommerce-edit_address', 'woocommerce-edit-address-nonce'); ?>
                 <input type="hidden" name="action" value="edit_address" />
-                <?php if (isset($_GET['from_checkout']) && $_GET['from_checkout'] == '1'): ?>
+                <?php if ($is_from_checkout): ?>
                     <input type="hidden" name="from_checkout" value="1" />
                 <?php endif; ?>
             </p>

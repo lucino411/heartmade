@@ -4073,7 +4073,9 @@ add_filter('login_url', function($login_url, $redirect, $force_reauth) {
 
 // 7. Redirect back to checkout after saving address if they came from checkout
 add_action('woocommerce_customer_save_address', function($user_id, $load_address) {
-    if (isset($_POST['from_checkout']) && $_POST['from_checkout'] == '1') {
+    $is_from_checkout = (isset($_POST['from_checkout']) && (string) $_POST['from_checkout'] === '1')
+        || (isset($_GET['from_checkout']) && (string) $_GET['from_checkout'] === '1');
+    if ($is_from_checkout) {
         wp_safe_redirect(wc_get_checkout_url());
         exit;
     }

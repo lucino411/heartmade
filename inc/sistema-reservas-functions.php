@@ -808,6 +808,13 @@ function wt_handle_checkout_cart_parking() {
         return;
     }
 
+    // CASO 1.5: Editando dirección desde Checkout / Reserva -> Conservar producto directo y respaldo del carrito
+    $is_from_checkout_param = (isset($_GET['from_checkout']) && (string) $_GET['from_checkout'] === '1')
+        || (isset($_POST['from_checkout']) && (string) $_POST['from_checkout'] === '1');
+    if ($is_from_checkout_param && function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('edit-address')) {
+        return;
+    }
+
     // CASO 2: Fuera de Checkout (Carrito, Tienda, Home, Producto, Página de Gracias, etc.)
     // El carrito persistente solo pertenece a "Añadir al carrito".
     // Purgar de inmediato cualquier producto temporal de "Comprar ahora" o "Reservar" y restaurar el carrito real.
