@@ -1208,10 +1208,6 @@ input:where([type='file']):focus {
   margin-top: 2rem;
 }
 
-.mt-\[-4px\] {
-  margin-top: -4px;
-}
-
 .mt-auto {
   margin-top: auto;
 }
@@ -1304,6 +1300,11 @@ input:where([type='file']):focus {
   height: 1.5rem;
 }
 
+.size-9 {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
 .size-\[58px\] {
   width: 58px;
   height: 58px;
@@ -1393,12 +1394,16 @@ input:where([type='file']):focus {
   height: 2.25rem;
 }
 
+.h-\[18px\] {
+  height: 18px;
+}
+
 .h-\[1px\] {
   height: 1px;
 }
 
-.h-\[26px\] {
-  height: 26px;
+.h-\[22px\] {
+  height: 22px;
 }
 
 .h-\[400px\] {
@@ -1413,6 +1418,10 @@ input:where([type='file']):focus {
   height: 600px;
 }
 
+.h-auto {
+  height: auto;
+}
+
 .h-full {
   height: 100%;
 }
@@ -1421,8 +1430,8 @@ input:where([type='file']):focus {
   max-height: 24rem;
 }
 
-.min-h-\[40px\] {
-  min-height: 40px;
+.min-h-\[36px\] {
+  min-height: 36px;
 }
 
 .min-h-full {
@@ -1517,8 +1526,16 @@ input:where([type='file']):focus {
   width: 2.25rem;
 }
 
-.w-\[26px\] {
-  width: 26px;
+.w-\[18px\] {
+  width: 18px;
+}
+
+.w-\[22px\] {
+  width: 22px;
+}
+
+.w-\[230px\] {
+  width: 230px;
 }
 
 .w-\[95\%\] {
@@ -1599,12 +1616,16 @@ input:where([type='file']):focus {
   max-width: 1504px;
 }
 
-.max-w-\[210px\] {
-  max-width: 210px;
+.max-w-\[165px\] {
+  max-width: 165px;
 }
 
 .max-w-\[240px\] {
   max-width: 240px;
+}
+
+.max-w-\[82vw\] {
+  max-width: 82vw;
 }
 
 .max-w-container-max {
@@ -3005,6 +3026,10 @@ input:where([type='file']):focus {
   padding-bottom: 13px;
 }
 
+.pl-10 {
+  padding-left: 2.5rem;
+}
+
 .pl-11 {
   padding-left: 2.75rem;
 }
@@ -3240,12 +3265,6 @@ input:where([type='file']):focus {
   font-weight: 400;
 }
 
-.text-body-md {
-  font-size: 16px;
-  line-height: 1.6;
-  font-weight: 400;
-}
-
 .text-headline-lg {
   font-size: 32px;
   line-height: 1.3;
@@ -3415,6 +3434,11 @@ input:where([type='file']):focus {
 .text-\[\#0d141b\] {
   --tw-text-opacity: 1;
   color: rgb(13 20 27 / var(--tw-text-opacity, 1));
+}
+
+.text-\[\#2b2b2b\] {
+  --tw-text-opacity: 1;
+  color: rgb(43 43 43 / var(--tw-text-opacity, 1));
 }
 
 .text-\[\#4c739a\] {
@@ -3975,6 +3999,23 @@ input:where([type='file']):focus {
 
 /* ===== FRONT-PAGE.PHP - Hero Slider ===== */
 
+.hero-slider-section {
+  height: 500px;
+}
+
+@media (min-width: 768px) {
+  .hero-slider-section {
+    height: 600px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-slider-section {
+    height: clamp(540px, calc(100vh - var(--wt-header-height, 108px)), 920px);
+    height: clamp(540px, calc(100svh - var(--wt-header-height, 108px)), 920px);
+  }
+}
+
 .hero-slider-section:hover .hero-nav-btn {
   opacity: 1;
 }
@@ -4002,6 +4043,120 @@ input:where([type='file']):focus {
 .hero-pagination .swiper-pagination-bullet-active {
   background: #fff;
   transform: scale(1.25);
+}
+
+@keyframes heroLogoBlurReveal {
+  0% {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(-6px) scale(0.96);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hero-logo-reveal {
+  position: relative;
+  z-index: 1;
+  animation: heroLogoBlurReveal 1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  will-change: opacity, filter, transform;
+}
+
+.hero-swiper.swiper-initialized .swiper-slide:not(.swiper-slide-active) .hero-logo-reveal {
+  opacity: 0;
+  animation: none;
+}
+
+.hero-logo-timed {
+  position: relative;
+  z-index: 1;
+  will-change: opacity, filter, transform;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-logo-timed.is-logo-hidden {
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(-6px) scale(0.96);
+}
+
+.hero-logo-timed.is-logo-visible {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) scale(1);
+}
+
+.hero-logo-effect--halo {
+  isolation: isolate;
+}
+
+.hero-logo-effect--halo::before {
+  content: "";
+  position: absolute;
+  inset: -28% -34%;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(24px);
+}
+
+.hero-logo-effect--halo.hero-logo-tone--dark::before {
+  background: radial-gradient(ellipse at center, rgba(250, 241, 232, 0.85) 0%, rgba(250, 241, 232, 0.48) 46%, rgba(250, 241, 232, 0) 76%);
+}
+
+.hero-logo-effect--halo.hero-logo-tone--light::before {
+  background: radial-gradient(ellipse at center, rgba(20, 14, 12, 0.56) 0%, rgba(20, 14, 12, 0.28) 48%, rgba(20, 14, 12, 0) 76%);
+}
+
+.hero-logo-effect--glass {
+  padding: 1.25rem 2rem;
+  border-radius: 1.5rem;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.hero-logo-effect--glass.hero-logo-tone--dark {
+  background: rgba(250, 241, 232, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 12px 36px rgba(43, 43, 43, 0.10);
+}
+
+.hero-logo-effect--glass.hero-logo-tone--light {
+  background: rgba(20, 14, 12, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+}
+
+.hero-logo-effect--blur-only.hero-logo-tone--dark svg {
+  filter: drop-shadow(0 2px 10px rgba(250, 241, 232, 0.65));
+}
+
+.hero-logo-effect--blur-only.hero-logo-tone--light svg {
+  filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.5));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo-reveal {
+    animation: none;
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .hero-logo-timed {
+    transition: opacity 0.2s linear;
+  }
+
+  .hero-logo-timed.is-logo-hidden {
+    filter: none;
+    transform: none;
+  }
 }
 
 /* ===== PAGE-BLOG.PHP - Pagination & Blog ===== */
@@ -4288,7 +4443,7 @@ header {
 .mega-menu-content {
   display: none;
   position: absolute;
-  top: calc(100% + 18px);
+  top: calc(100% + 10px);
   left: 0;
   right: 0;
   margin-left: auto;
@@ -4324,7 +4479,7 @@ header {
   color: #5e5e5e;
   /* secondary */
   font-family: 'Be Vietnam Pro', sans-serif;
-  font-size: 15px;
+  font-size: 13px;
   /* nav-link */
   font-weight: 500;
   line-height: 1.2;
@@ -4347,12 +4502,13 @@ header {
   /* primary-fixed-dim */
 }
 
-.custom-logo-wrapper img.custom-logo {
+.custom-logo-wrapper img.custom-logo,
+.custom-logo-wrapper svg.custom-logo {
   width: 100%;
   height: auto;
   -o-object-fit: contain;
      object-fit: contain;
-  max-height: 80px;
+  max-height: 46px;
   /* Previene que logos muy altos deformen el header */
 }
 
@@ -5137,7 +5293,7 @@ footer .footer-menu-links a:hover {
    ============================================================ */
 
 :root {
-  --site-header-height: 145px;
+  --site-header-height: 108px;
 }
 
 #persistent-cart.hidden {
@@ -5148,11 +5304,11 @@ footer .footer-menu-links a:hover {
   .single-product #persistent-cart:not(.hidden) {
     position: fixed !important;
     right: 0 !important;
-    top: var(--site-header-height, 145px) !important;
+    top: var(--site-header-height, 108px) !important;
     bottom: 0 !important;
     width: 14.5rem !important;
-    height: calc(100vh - var(--site-header-height, 145px)) !important;
-    max-height: calc(100vh - var(--site-header-height, 145px)) !important;
+    height: calc(100vh - var(--site-header-height, 108px)) !important;
+    max-height: calc(100vh - var(--site-header-height, 108px)) !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
@@ -5164,9 +5320,9 @@ footer .footer-menu-links a:hover {
   }
 
   body.admin-bar.single-product #persistent-cart:not(.hidden) {
-    top: calc(var(--site-header-height, 145px) + 32px) !important;
-    height: calc(100vh - var(--site-header-height, 145px) - 32px) !important;
-    max-height: calc(100vh - var(--site-header-height, 145px) - 32px) !important;
+    top: calc(var(--site-header-height, 108px) + 32px) !important;
+    height: calc(100vh - var(--site-header-height, 108px) - 32px) !important;
+    max-height: calc(100vh - var(--site-header-height, 108px) - 32px) !important;
   }
 
   .dark .single-product #persistent-cart:not(.hidden) {
@@ -5670,6 +5826,10 @@ ul.wc-bacs-bank-details li strong {
 
 .hover\:opacity-80:hover {
   opacity: 0.8;
+}
+
+.hover\:opacity-85:hover {
+  opacity: 0.85;
 }
 
 .hover\:opacity-90:hover {
@@ -6394,12 +6554,16 @@ ul.wc-bacs-bank-details li strong {
     width: 2.75rem;
   }
 
+  .sm\:w-\[290px\] {
+    width: 290px;
+  }
+
   .sm\:w-auto {
     width: auto;
   }
 
-  .sm\:max-w-\[240px\] {
-    max-width: 240px;
+  .sm\:max-w-\[185px\] {
+    max-width: 185px;
   }
 
   .sm\:grid-cols-2 {
@@ -6490,6 +6654,10 @@ ul.wc-bacs-bank-details li strong {
   .sm\:py-5 {
     padding-top: 1.25rem;
     padding-bottom: 1.25rem;
+  }
+
+  .sm\:pt-8 {
+    padding-top: 2rem;
   }
 
   .sm\:text-2xl {
@@ -6614,10 +6782,6 @@ ul.wc-bacs-bank-details li strong {
     height: 500px;
   }
 
-  .md\:h-\[700px\] {
-    height: 700px;
-  }
-
   .md\:h-\[716px\] {
     height: 716px;
   }
@@ -6630,12 +6794,16 @@ ul.wc-bacs-bank-details li strong {
     height: 100%;
   }
 
-  .md\:min-h-\[50px\] {
-    min-height: 50px;
+  .md\:min-h-\[40px\] {
+    min-height: 40px;
   }
 
   .md\:w-12 {
     width: 3rem;
+  }
+
+  .md\:w-\[340px\] {
+    width: 340px;
   }
 
   .md\:-translate-x-12 {
@@ -6764,6 +6932,10 @@ ul.wc-bacs-bank-details li strong {
 
   .md\:pl-4 {
     padding-left: 1rem;
+  }
+
+  .md\:pt-10 {
+    padding-top: 2.5rem;
   }
 
   .md\:pt-16 {
@@ -6908,8 +7080,12 @@ ul.wc-bacs-bank-details li strong {
     width: 24rem;
   }
 
-  .lg\:max-w-\[300px\] {
-    max-width: 300px;
+  .lg\:w-\[390px\] {
+    width: 390px;
+  }
+
+  .lg\:max-w-\[200px\] {
+    max-width: 200px;
   }
 
   .lg\:flex-1 {
@@ -7000,17 +7176,17 @@ ul.wc-bacs-bank-details li strong {
     padding-bottom: 4rem;
   }
 
-  .lg\:py-4 {
-    padding-top: 1rem;
-    padding-bottom: 1rem;
+  .lg\:py-2\.5 {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
   }
 
   .lg\:pb-0 {
     padding-bottom: 0px;
   }
 
-  .lg\:pb-4 {
-    padding-bottom: 1rem;
+  .lg\:pb-2\.5 {
+    padding-bottom: 0.625rem;
   }
 
   .lg\:pl-6 {
@@ -7019,6 +7195,10 @@ ul.wc-bacs-bank-details li strong {
 
   .lg\:pr-8 {
     padding-right: 2rem;
+  }
+
+  .lg\:pt-12 {
+    padding-top: 3rem;
   }
 
   .lg\:text-4xl {

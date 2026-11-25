@@ -423,11 +423,13 @@ function _wt_scripts()
     }
 
     // Centralized scripts
-    wp_enqueue_script('wt-navigation', get_template_directory_uri() . '/assets/js/navigation.js', array(), _WT_VERSION, true);
+    $nav_js_ver = file_exists(get_template_directory() . '/assets/js/navigation.js') ? filemtime(get_template_directory() . '/assets/js/navigation.js') : _WT_VERSION;
+    wp_enqueue_script('wt-navigation', get_template_directory_uri() . '/assets/js/navigation.js', array(), $nav_js_ver, true);
     wp_enqueue_script('wt-quantity', get_template_directory_uri() . '/assets/js/quantity.js', array('jquery'), _WT_VERSION, true);
 
     if (is_front_page()) {
-        wp_enqueue_script('wt-home', get_template_directory_uri() . '/assets/js/front-page.js', array(), _WT_VERSION, true);
+        $front_js_ver = file_exists(get_template_directory() . '/assets/js/front-page.js') ? filemtime(get_template_directory() . '/assets/js/front-page.js') : _WT_VERSION;
+        wp_enqueue_script('wt-home', get_template_directory_uri() . '/assets/js/front-page.js', array(), $front_js_ver, true);
         wp_localize_script('wt-home', 'wt_front_params', array(
             'prev_slide' => esc_html__('Previous slide', '_wt'),
             'next_slide' => esc_html__('Next slide', '_wt'),
@@ -4609,3 +4611,30 @@ add_filter('woocommerce_structured_data_product_offer', function($offer, $produc
 
     return $offer;
 }, 10, 2);
+
+/**
+ * Default SVG Site Icon (Heartmade heart) when no Site Icon is configured in WP Customizer.
+ */
+function wt_default_svg_site_icon()
+{
+    if (function_exists('has_site_icon') && has_site_icon()) {
+        return;
+    }
+
+    $favicon_rel = '/assets/img/heartmade-favicon.svg';
+    $favicon_path = get_template_directory() . $favicon_rel;
+    if (!file_exists($favicon_path)) {
+        return;
+    }
+
+    $favicon_url = add_query_arg(
+        'v',
+        filemtime($favicon_path),
+        get_template_directory_uri() . $favicon_rel
+    );
+
+    echo '<link rel="icon" type="image/svg+xml" href="' . esc_url($favicon_url) . '" />' . "\n";
+}
+add_action('wp_head', 'wt_default_svg_site_icon', 99);
+add_action('admin_head', 'wt_default_svg_site_icon', 99);
+add_action('login_head', 'wt_default_svg_site_icon', 99);

@@ -20,7 +20,7 @@ get_header(); ?>
     $has_slides = $hero_slides_query->have_posts();
     $default_bg = 'https://lh3.googleusercontent.com/aida-public/AB6AXuDmFRoY_URyZf9cwl8GmCWs1o8qOqjRAmyxFjVa1BIa949Ycgy_tOQ5tE_lp3m3VnPhf39wrQvbuvwf8MWxj0jqUMBwMSE2qTeIyv26dTsLPbKQuOB0oyyc-5UYnYdaBE3AYxWhpybFY14npH6ZEzwZcO2sGsvb0tp5W3yFy7JWH2uNVml_FPzLvXXIYsksiSR1LxqaV3fWvdHqaQt4HldrfENevO5sMZH-anT9feHxHmWxRsKun9GP1JaepTFvhLHzLYU1B9-6pfo';
     ?>
-    <section class="relative h-[500px] md:h-[700px] w-full overflow-hidden hero-slider-section">
+    <section class="relative w-full overflow-hidden hero-slider-section">
 
         <!-- Swiper container -->
         <div class="swiper hero-swiper h-full w-full">
@@ -30,6 +30,52 @@ get_header(); ?>
                         $hero_slides_query->the_post();
                         $slide_bg = get_field('hero_slide_background') ?: $default_bg;
                         $slide_video = get_field('hero_slide_video');
+                        $show_logo = (bool) get_field('hero_slide_show_logo');
+                        $logo_position = get_field('hero_slide_logo_position') ?: 'top';
+                        if (!in_array($logo_position, array('top', 'center'), true)) {
+                            $logo_position = 'top';
+                        }
+                        $logo_tone = get_field('hero_slide_logo_tone') ?: 'dark';
+                        if (!in_array($logo_tone, array('dark', 'light'), true)) {
+                            $logo_tone = 'dark';
+                        }
+                        $logo_effect = get_field('hero_slide_logo_effect') ?: 'halo';
+                        if (!in_array($logo_effect, array('halo', 'glass', 'blur-only'), true)) {
+                            $logo_effect = 'halo';
+                        }
+                        $logo_intervals = array();
+                        $logo_intervals_raw = trim((string) get_field('hero_slide_logo_intervals'));
+                        if ($show_logo && !empty($slide_video) && $logo_intervals_raw !== '') {
+                            $parts = preg_split('/[,;]+/', $logo_intervals_raw);
+                            foreach ($parts as $part) {
+                                $part = trim($part);
+                                if ($part === '') {
+                                    continue;
+                                }
+                                if (preg_match('/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?|fin|end)?$/i', $part, $m)) {
+                                    $start = (float) $m[1];
+                                    $end_raw = isset($m[2]) ? strtolower(trim($m[2])) : '';
+                                    $end = ($end_raw === '' || $end_raw === 'fin' || $end_raw === 'end') ? null : (float) $m[2];
+                                    if ($end === null || $end > $start) {
+                                        $logo_intervals[] = array(
+                                            'start' => $start,
+                                            'end'   => $end,
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                        $has_timed_logo = !empty($logo_intervals);
+                        $logo_anim_class = $has_timed_logo ? 'hero-logo-timed is-logo-hidden' : 'hero-logo-reveal';
+                        $logo_intervals_attr = $has_timed_logo ? ' data-logo-intervals="' . esc_attr(wp_json_encode($logo_intervals)) . '"' : '';
+                        $logo_tone_class = ($logo_tone === 'light') ? 'text-white' : 'text-[#2b2b2b]';
+                        $logo_wrap_classes = sprintf(
+                            '%s hero-logo-effect--%s hero-logo-tone--%s %s w-[230px] sm:w-[290px] md:w-[340px] lg:w-[390px] max-w-[82vw]',
+                            $logo_anim_class,
+                            $logo_effect,
+                            $logo_tone,
+                            $logo_tone_class
+                        );
                         $slide_title = get_field('hero_slide_title');
                         $slide_subtitle = get_field('hero_slide_subtitle');
                         $cta_label = get_field('hero_slide_cta_label');
@@ -53,6 +99,17 @@ get_header(); ?>
                                     style='background-image: url("<?php echo esc_url($slide_bg); ?>");'>
                                 </div>
                             <?php endif; ?>
+                            <?php if ($show_logo && !$has_content):
+                                $logo_pos_classes = ($logo_position === 'center')
+                                    ? 'items-center p-6'
+                                    : 'items-start pt-6 sm:pt-8 md:pt-10 lg:pt-12 px-6';
+                                ?>
+                                <div class="absolute inset-0 z-10 pointer-events-none flex justify-center <?php echo esc_attr($logo_pos_classes); ?>">
+                                    <div class="<?php echo esc_attr($logo_wrap_classes); ?>"<?php echo $logo_intervals_attr; ?>>
+                                        <?php get_template_part('template-parts/hero-logo', 'svg', array('class' => 'w-full h-auto block')); ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
                             <?php
                             $slide_alignment = get_field('hero_slide_alignment') ?: 'center';
                             $align_classes = 'items-center text-center px-6 md:px-8';
@@ -62,7 +119,13 @@ get_header(); ?>
                                 $align_classes = 'items-end text-right px-6 md:px-24';
                             }
                             ?>
+                            <?php if ($has_content): ?>
                             <div class="relative h-full flex flex-col <?php echo esc_attr($align_classes); ?> justify-center py-6 md:py-8">
+                                <?php if ($show_logo): ?>
+                                    <div class="<?php echo esc_attr($logo_wrap_classes); ?> mb-6"<?php echo $logo_intervals_attr; ?>>
+                                        <?php get_template_part('template-parts/hero-logo', 'svg', array('class' => 'w-full h-auto block')); ?>
+                                    </div>
+                                <?php endif; ?>
                                 <?php if ($slide_title): ?>
                                     <h1
                                         class="text-white text-4xl font-black leading-tight tracking-[-0.033em] md:text-7xl max-w-4xl mb-6 hero-slide-title"
@@ -86,6 +149,7 @@ get_header(); ?>
                                     </div>
                                 <?php endif; ?>
                             </div>
+                            <?php endif; ?>
                         </div>
 
                     <?php endwhile;

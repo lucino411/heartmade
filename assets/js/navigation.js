@@ -8,6 +8,24 @@
         if (initialized) return;
         initialized = true;
 
+        const headerEl = document.querySelector('header');
+        let lastSiteHeaderHeight = null;
+        function syncSiteHeaderHeight() {
+            if (!headerEl) return;
+            const h = Math.round(headerEl.offsetHeight);
+            if (h > 0 && h !== lastSiteHeaderHeight) {
+                lastSiteHeaderHeight = h;
+                document.documentElement.style.setProperty('--site-header-height', h + 'px');
+            }
+        }
+        syncSiteHeaderHeight();
+        window.addEventListener('load', syncSiteHeaderHeight);
+        let headerResizeRaf = null;
+        window.addEventListener('resize', function () {
+            if (headerResizeRaf) cancelAnimationFrame(headerResizeRaf);
+            headerResizeRaf = requestAnimationFrame(syncSiteHeaderHeight);
+        });
+
         const nav = document.getElementById('main-navigation');
         const overlay = document.getElementById('mega-menu-overlay');
 

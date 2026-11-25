@@ -16,6 +16,23 @@
 }
 
 /* ===== FRONT-PAGE.PHP - Hero Slider ===== */
+.hero-slider-section {
+    height: 500px;
+}
+
+@media (min-width: 768px) {
+    .hero-slider-section {
+        height: 600px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hero-slider-section {
+        height: clamp(540px, calc(100vh - var(--wt-header-height, 108px)), 920px);
+        height: clamp(540px, calc(100svh - var(--wt-header-height, 108px)), 920px);
+    }
+}
+
 .hero-slider-section:hover .hero-nav-btn {
     opacity: 1;
 }
@@ -43,6 +60,119 @@
 .hero-pagination .swiper-pagination-bullet-active {
     background: #fff;
     transform: scale(1.25);
+}
+
+@keyframes heroLogoBlurReveal {
+    0% {
+        opacity: 0;
+        filter: blur(14px);
+        transform: translateY(-6px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0) scale(1);
+    }
+}
+
+.hero-logo-reveal {
+    position: relative;
+    z-index: 1;
+    animation: heroLogoBlurReveal 1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    will-change: opacity, filter, transform;
+}
+
+.hero-swiper.swiper-initialized .swiper-slide:not(.swiper-slide-active) .hero-logo-reveal {
+    opacity: 0;
+    animation: none;
+}
+
+.hero-logo-timed {
+    position: relative;
+    z-index: 1;
+    will-change: opacity, filter, transform;
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-logo-timed.is-logo-hidden {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(-6px) scale(0.96);
+}
+
+.hero-logo-timed.is-logo-visible {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+}
+
+.hero-logo-effect--halo {
+    isolation: isolate;
+}
+
+.hero-logo-effect--halo::before {
+    content: "";
+    position: absolute;
+    inset: -28% -34%;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 9999px;
+    filter: blur(24px);
+}
+
+.hero-logo-effect--halo.hero-logo-tone--dark::before {
+    background: radial-gradient(ellipse at center, rgba(250, 241, 232, 0.85) 0%, rgba(250, 241, 232, 0.48) 46%, rgba(250, 241, 232, 0) 76%);
+}
+
+.hero-logo-effect--halo.hero-logo-tone--light::before {
+    background: radial-gradient(ellipse at center, rgba(20, 14, 12, 0.56) 0%, rgba(20, 14, 12, 0.28) 48%, rgba(20, 14, 12, 0) 76%);
+}
+
+.hero-logo-effect--glass {
+    padding: 1.25rem 2rem;
+    border-radius: 1.5rem;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.hero-logo-effect--glass.hero-logo-tone--dark {
+    background: rgba(250, 241, 232, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 12px 36px rgba(43, 43, 43, 0.10);
+}
+
+.hero-logo-effect--glass.hero-logo-tone--light {
+    background: rgba(20, 14, 12, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+}
+
+.hero-logo-effect--blur-only.hero-logo-tone--dark svg {
+    filter: drop-shadow(0 2px 10px rgba(250, 241, 232, 0.65));
+}
+
+.hero-logo-effect--blur-only.hero-logo-tone--light svg {
+    filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.5));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-logo-reveal {
+        animation: none;
+        opacity: 1;
+        filter: none;
+        transform: none;
+    }
+
+    .hero-logo-timed {
+        transition: opacity 0.2s linear;
+    }
+
+    .hero-logo-timed.is-logo-hidden {
+        filter: none;
+        transform: none;
+    }
 }
 
 /* ===== PAGE-BLOG.PHP - Pagination & Blog ===== */
@@ -318,7 +448,7 @@ header {
 .mega-menu-content {
     display: none;
     position: absolute;
-    top: calc(100% + 18px);
+    top: calc(100% + 10px);
     left: 0;
     right: 0;
     margin-left: auto;
@@ -354,7 +484,7 @@ header {
     color: #5e5e5e;
     /* secondary */
     font-family: 'Be Vietnam Pro', sans-serif;
-    font-size: 15px;
+    font-size: 13px;
     /* nav-link */
     font-weight: 500;
     line-height: 1.2;
@@ -377,11 +507,12 @@ header {
     /* primary-fixed-dim */
 }
 
-.custom-logo-wrapper img.custom-logo {
+.custom-logo-wrapper img.custom-logo,
+.custom-logo-wrapper svg.custom-logo {
     width: 100%;
     height: auto;
     object-fit: contain;
-    max-height: 80px;
+    max-height: 46px;
     /* Previene que logos muy altos deformen el header */
 }
 
@@ -1123,7 +1254,7 @@ footer .footer-menu-links a:hover {
    Carrito lateral persistente en Single Product pegado a la derecha (Estilo Amazon / AliExpress)
    ============================================================ */
 :root {
-    --site-header-height: 145px;
+    --site-header-height: 108px;
 }
 
 #persistent-cart.hidden {
@@ -1134,11 +1265,11 @@ footer .footer-menu-links a:hover {
     .single-product #persistent-cart:not(.hidden) {
         position: fixed !important;
         right: 0 !important;
-        top: var(--site-header-height, 145px) !important;
+        top: var(--site-header-height, 108px) !important;
         bottom: 0 !important;
         width: 14.5rem !important;
-        height: calc(100vh - var(--site-header-height, 145px)) !important;
-        max-height: calc(100vh - var(--site-header-height, 145px)) !important;
+        height: calc(100vh - var(--site-header-height, 108px)) !important;
+        max-height: calc(100vh - var(--site-header-height, 108px)) !important;
         overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
@@ -1149,9 +1280,9 @@ footer .footer-menu-links a:hover {
         transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease !important;
     }
     body.admin-bar.single-product #persistent-cart:not(.hidden) {
-        top: calc(var(--site-header-height, 145px) + 32px) !important;
-        height: calc(100vh - var(--site-header-height, 145px) - 32px) !important;
-        max-height: calc(100vh - var(--site-header-height, 145px) - 32px) !important;
+        top: calc(var(--site-header-height, 108px) + 32px) !important;
+        height: calc(100vh - var(--site-header-height, 108px) - 32px) !important;
+        max-height: calc(100vh - var(--site-header-height, 108px) - 32px) !important;
     }
     .dark .single-product #persistent-cart:not(.hidden) {
         background-color: #0f172a !important;

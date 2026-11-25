@@ -103,9 +103,9 @@ if (class_exists('WooCommerce')) {
 </div>
 
 <header class="bg-surface shadow-[0_8px_30px_rgba(74,74,74,0.08)] relative lg:sticky lg:top-0 z-[100] transition-all duration-300">
-	<div class="flex flex-col w-full max-w-container-max mx-auto px-4 lg:px-margin-desktop py-2 lg:py-4">
+	<div class="flex flex-col w-full max-w-container-max mx-auto px-4 lg:px-margin-desktop py-2 lg:py-2.5">
 		<!-- Top Zone: Logo, Search, Actions -->
-		<div class="flex items-center justify-between w-full lg:pb-4">
+		<div class="flex items-center justify-between w-full lg:pb-2.5">
 			
 			<!-- Left Zone: Hamburger (Mobile Only) -->
 			<div class="flex flex-1 items-center justify-start lg:hidden">
@@ -116,19 +116,11 @@ if (class_exists('WooCommerce')) {
 			
 			<!-- Brand Logo -->
 			<div class="flex flex-[2] lg:flex-none justify-center lg:justify-start items-center">
-				<?php if (has_custom_logo()): ?>
-					<div class="custom-logo-wrapper max-w-[210px] sm:max-w-[240px] lg:max-w-[300px] w-full min-h-[40px] md:min-h-[50px] flex justify-center lg:justify-start">
-						<?php the_custom_logo(); ?>
-					</div>
-				<?php else: ?>
-					<a class="flex items-center gap-2 group" href="<?php echo esc_url(home_url('/')); ?>" rel="home">
-						<svg class="w-8 h-8 text-primary group-hover:scale-110 transition-transform duration-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Zm0-108q96-86 158-147.5t98-107q36-45.5 50-81t14-70.5q0-60-40-100t-100-40q-47 0-87 26.5T518-680h-76q-15-41-55-67.5T300-774q-60 0-100 40t-40 100q0 35 14 70.5t50 81q36 45.5 98 107T480-228Zm0-273Z"/></svg>
-						<div class="flex flex-col text-left">
-							<span class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight"><?php echo esc_html(get_bloginfo('name')); ?></span>
-							<span class="font-body-md text-sm text-secondary tracking-widest uppercase mt-[-4px] ml-1"><?php echo esc_html(get_bloginfo('description') ? get_bloginfo('description') : 'Eliana'); ?></span>
-						</div>
+				<div class="custom-logo-wrapper max-w-[165px] sm:max-w-[185px] lg:max-w-[200px] w-full min-h-[36px] md:min-h-[40px] flex items-center justify-center lg:justify-start">
+					<a class="custom-logo-link block w-full text-[#2b2b2b] dark:text-white transition-opacity duration-200 hover:opacity-85" href="<?php echo esc_url(home_url('/')); ?>" rel="home" aria-label="<?php echo esc_attr(get_bloginfo('name')); ?>">
+						<?php get_template_part('template-parts/header-logo', 'svg', array('class' => 'custom-logo w-full h-auto block')); ?>
 					</a>
-				<?php endif; ?>
+				</div>
 			</div>
 
 			<!-- Center Zone: Search Bar -->
@@ -136,9 +128,9 @@ if (class_exists('WooCommerce')) {
 				<form role="search" method="get" class="w-full max-w-xl mx-auto" action="<?php echo esc_url(home_url('/')); ?>">
 					<div class="relative w-full group">
 						<div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-secondary group-focus-within:text-primary transition-colors duration-200">
-							<svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+							<svg class="w-[18px] h-[18px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
 						</div>
-						<input class="w-full bg-surface-container-lowest text-on-surface placeholder-secondary-fixed-dim rounded-full py-2.5 pl-11 pr-4 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none font-body-md text-body-md transition-all shadow-sm hover:shadow-md" placeholder="<?php echo esc_attr_x('Encuentra tu torta favorita...', 'placeholder', '_wt'); ?>" type="search" value="<?php echo get_search_query(); ?>" name="s"/>
+						<input class="w-full bg-surface-container-lowest text-on-surface placeholder-secondary-fixed-dim rounded-full py-2 pl-10 pr-4 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none font-body-md text-sm transition-all shadow-sm hover:shadow-md" placeholder="<?php echo esc_attr_x('Encuentra tu torta favorita...', 'placeholder', '_wt'); ?>" type="search" value="<?php echo get_search_query(); ?>" name="s"/>
 						<?php if (class_exists('WooCommerce')): ?>
 							<input type="hidden" name="post_type" value="product" />
 						<?php endif; ?>
@@ -150,11 +142,11 @@ if (class_exists('WooCommerce')) {
 			<div class="flex flex-1 lg:flex-none items-center justify-end gap-4 md:gap-6">
 				<?php if (class_exists('WooCommerce')): ?>
 					<a href="<?php echo esc_url(add_query_arg('view', 'wishlist', get_permalink(wc_get_page_id('shop')))); ?>" aria-label="Wishlist" class="icon-hover-fill text-secondary hover:text-primary dark:hover:text-primary-fixed transition-all duration-200 group hidden lg:flex items-center gap-2 relative">
-						<svg class="w-[26px] h-[26px] group-hover:scale-110 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Zm0-108q96-86 158-147.5t98-107q36-45.5 50-81t14-70.5q0-60-40-100t-100-40q-47 0-87 26.5T518-680h-76q-15-41-55-67.5T300-774q-60 0-100 40t-40 100q0 35 14 70.5t50 81q36 45.5 98 107T480-228Zm0-273Z"/></svg>
+						<svg class="w-[22px] h-[22px] group-hover:scale-110 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Zm0-108q96-86 158-147.5t98-107q36-45.5 50-81t14-70.5q0-60-40-100t-100-40q-47 0-87 26.5T518-680h-76q-15-41-55-67.5T300-774q-60 0-100 40t-40 100q0 35 14 70.5t50 81q36 45.5 98 107T480-228Zm0-273Z"/></svg>
 						<span id="wishlist-count" class="absolute -top-1 -right-2 bg-primary text-on-primary text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-sm <?php echo ($wishlist_count > 0) ? '' : 'hidden'; ?>"><?php echo $wishlist_count; ?></span>
 					</a>
 					<a href="<?php echo esc_url( is_user_logged_in() ? wc_get_cart_url() : home_url('/login/') ); ?>" aria-label="Shopping Cart" class="icon-hover-fill text-secondary hover:text-primary dark:hover:text-primary-fixed transition-all duration-200 group relative flex items-center gap-2">
-						<svg class="w-[26px] h-[26px] group-hover:scale-110 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M280-80q-33 0-56.5-23.5T200-160q0-33 23.5-56.5T280-240q33 0 56.5 23.5T360-160q0 33-23.5 56.5T280-80Zm400 0q-33 0-56.5-23.5T600-160q0-33 23.5-56.5T680-240q33 0 56.5 23.5T760-160q0 33-23.5 56.5T680-80ZM246-720l96 200h280l110-200H246Zm-38-80h590q23 0 35 20.5t1 41.5L692-482q-11 20-29.5 31T622-440H324l-44 80h480v80H280q-45 0-68-39.5t-2-78.5l54-98-144-304H40v-80h130l38 80Zm134 280h280-280Z"/></svg>
+						<svg class="w-[22px] h-[22px] group-hover:scale-110 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M280-80q-33 0-56.5-23.5T200-160q0-33 23.5-56.5T280-240q33 0 56.5 23.5T360-160q0 33-23.5 56.5T280-80Zm400 0q-33 0-56.5-23.5T600-160q0-33 23.5-56.5T680-240q33 0 56.5 23.5T760-160q0 33-23.5 56.5T680-80ZM246-720l96 200h280l110-200H246Zm-38-80h590q23 0 35 20.5t1 41.5L692-482q-11 20-29.5 31T622-440H324l-44 80h480v80H280q-45 0-68-39.5t-2-78.5l54-98-144-304H40v-80h130l38 80Zm134 280h280-280Z"/></svg>
 						<div id="header-cart-count">
 							<?php echo function_exists('wt_render_header_cart_count') ? wt_render_header_cart_count() : ''; ?>
 						</div>
@@ -164,12 +156,12 @@ if (class_exists('WooCommerce')) {
 					if ($current_user->ID != 0):
 						$avatar_url = get_avatar_url($current_user->ID);
 					?>
-						<a href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>" class="hidden lg:block ml-2 rounded-full size-10 border border-outline-variant overflow-hidden group">
+						<a href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>" class="hidden lg:block ml-2 rounded-full size-9 border border-outline-variant overflow-hidden group">
 							<img src="<?php echo esc_url($avatar_url); ?>" class="header-user-avatar w-full h-full object-cover group-hover:scale-110 transition-transform" alt="Avatar">
 						</a>
 					<?php else: ?>
 						<a href="<?php echo esc_url(home_url('/login/')); ?>" aria-label="Login" class="hidden lg:flex items-center gap-2 text-secondary hover:text-primary transition-all duration-200 group lg:border-l border-outline-variant lg:pl-6 lg:ml-2">
-							<svg class="w-[26px] h-[26px] group-hover:scale-110 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-120v-80h280v-560H480v-80h280q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H480Zm-80-160-56-56 104-104H120v-80h328L344-624l56-56 200 200-200 200Z"/></svg>
+							<svg class="w-[22px] h-[22px] group-hover:scale-110 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-120v-80h280v-560H480v-80h280q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H480Zm-80-160-56-56 104-104H120v-80h328L344-624l56-56 200 200-200 200Z"/></svg>
 							<span class="hidden lg:block font-nav-link text-nav-link font-medium">Iniciar sesión</span>
 						</a>
 					<?php endif; ?>
@@ -178,7 +170,7 @@ if (class_exists('WooCommerce')) {
 		</div>
 
 		<!-- Bottom Zone: Navigation Links -->
-		<nav class="hidden lg:flex items-center justify-center pt-4 border-t border-surface-container-high w-full" id="main-navigation">
+		<nav class="hidden lg:flex items-center justify-center pt-2 border-t border-surface-container-high w-full" id="main-navigation">
 			<div class="flex justify-center gap-10 static w-full" id="primary-menu-container">
 				<?php
 				wp_nav_menu(
