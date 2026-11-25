@@ -29,7 +29,18 @@ get_header(); ?>
                     while ($hero_slides_query->have_posts()):
                         $hero_slides_query->the_post();
                         $slide_bg = get_field('hero_slide_background') ?: $default_bg;
+                        $slide_bg_mobile = get_field('hero_slide_background_mobile');
+                        $slide_image_fit = get_field('hero_slide_image_fit') ?: 'cover';
+                        if (!in_array($slide_image_fit, array('cover', 'contain'), true)) {
+                            $slide_image_fit = 'cover';
+                        }
+                        $slide_bg_color = sanitize_hex_color((string) get_field('hero_slide_bg_color')) ?: '#0d0d0d';
                         $slide_video = get_field('hero_slide_video');
+                        $slide_img_fit_class = ($slide_image_fit === 'contain') ? 'object-contain' : 'object-cover';
+                        $slide_style_attr = (!$slide_video && $slide_image_fit === 'contain')
+                            ? ' style="background-color: ' . esc_attr($slide_bg_color) . ';"'
+                            : '';
+                        $is_first_slide = ($hero_slides_query->current_post === 0);
                         $show_logo = (bool) get_field('hero_slide_show_logo');
                         $logo_position = get_field('hero_slide_logo_position') ?: 'top';
                         if (!in_array($logo_position, array('top', 'center'), true)) {
@@ -87,7 +98,7 @@ get_header(); ?>
                         $btn_text_color = get_field('hero_slide_btn_text_color') ?: '#ffffff';
                         $has_content = $slide_title || $slide_subtitle || $cta_label;
                         ?>
-                        <div class="swiper-slide relative<?php echo $slide_link ? ' hero-slide-linked cursor-pointer' : ''; ?>"
+                        <div class="swiper-slide relative<?php echo $slide_link ? ' hero-slide-linked cursor-pointer' : ''; ?>"<?php echo $slide_style_attr; ?>
                             <?php if ($slide_link): ?> data-link="<?php echo esc_url($slide_link); ?>"
                                 data-target="<?php echo esc_attr($slide_link_target); ?>" <?php endif; ?>>
                             <?php if ($slide_video): ?>
@@ -95,9 +106,16 @@ get_header(); ?>
                                     <source src="<?php echo esc_url($slide_video); ?>" type="video/mp4">
                                 </video>
                             <?php else: ?>
-                                <div class="absolute inset-0 bg-cover bg-center z-0 pointer-events-none"
-                                    style='background-image: url("<?php echo esc_url($slide_bg); ?>");'>
-                                </div>
+                                <picture class="absolute inset-0 w-full h-full z-0 pointer-events-none">
+                                    <?php if ($slide_bg_mobile): ?>
+                                        <source media="(max-width: 767px)" srcset="<?php echo esc_url($slide_bg_mobile); ?>">
+                                    <?php endif; ?>
+                                    <img src="<?php echo esc_url($slide_bg); ?>"
+                                        alt="<?php echo esc_attr($slide_title ?: get_the_title()); ?>"
+                                        class="w-full h-full <?php echo esc_attr($slide_img_fit_class); ?> object-center"
+                                        loading="<?php echo $is_first_slide ? 'eager' : 'lazy'; ?>"
+                                        <?php if ($is_first_slide): ?>fetchpriority="high"<?php endif; ?> />
+                                </picture>
                             <?php endif; ?>
                             <?php if ($show_logo && !$has_content):
                                 $logo_pos_classes = ($logo_position === 'center')
