@@ -42,8 +42,19 @@ get_header(); ?>
                             : '';
                         $is_first_slide = ($hero_slides_query->current_post === 0);
                         $show_logo = (bool) get_field('hero_slide_show_logo');
+                        $logo_position_map = array(
+                            'top-left'      => 'items-start justify-start pt-6 sm:pt-8 md:pt-10 lg:pt-12 px-6 sm:px-10 md:px-14 lg:px-16',
+                            'top'           => 'items-start justify-center pt-6 sm:pt-8 md:pt-10 lg:pt-12 px-6',
+                            'top-right'     => 'items-start justify-end pt-6 sm:pt-8 md:pt-10 lg:pt-12 px-6 sm:px-10 md:px-14 lg:px-16',
+                            'center-left'   => 'items-center justify-start py-6 px-14 sm:px-20 md:px-24',
+                            'center'        => 'items-center justify-center p-6',
+                            'center-right'  => 'items-center justify-end py-6 px-14 sm:px-20 md:px-24',
+                            'bottom-left'   => 'items-end justify-start pb-14 sm:pb-16 px-6 sm:px-10 md:px-14 lg:px-16',
+                            'bottom-center' => 'items-end justify-center pb-14 sm:pb-16 px-6',
+                            'bottom-right'  => 'items-end justify-end pb-14 sm:pb-16 px-6 sm:px-10 md:px-14 lg:px-16',
+                        );
                         $logo_position = get_field('hero_slide_logo_position') ?: 'top';
-                        if (!in_array($logo_position, array('top', 'center'), true)) {
+                        if (!isset($logo_position_map[$logo_position])) {
                             $logo_position = 'top';
                         }
                         $logo_tone = get_field('hero_slide_logo_tone') ?: 'dark';
@@ -98,9 +109,7 @@ get_header(); ?>
                         $btn_text_color = get_field('hero_slide_btn_text_color') ?: '#ffffff';
                         $has_content = $slide_title || $slide_subtitle || $cta_label;
                         ?>
-                        <div class="swiper-slide relative<?php echo $slide_link ? ' hero-slide-linked cursor-pointer' : ''; ?>"<?php echo $slide_style_attr; ?>
-                            <?php if ($slide_link): ?> data-link="<?php echo esc_url($slide_link); ?>"
-                                data-target="<?php echo esc_attr($slide_link_target); ?>" <?php endif; ?>>
+                        <div class="swiper-slide relative"<?php echo $slide_style_attr; ?>>
                             <?php if ($slide_video): ?>
                                 <video class="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none" autoplay loop muted playsinline poster="<?php echo esc_url($slide_bg); ?>">
                                     <source src="<?php echo esc_url($slide_video); ?>" type="video/mp4">
@@ -117,19 +126,27 @@ get_header(); ?>
                                         <?php if ($is_first_slide): ?>fetchpriority="high"<?php endif; ?> />
                                 </picture>
                             <?php endif; ?>
-                            <?php if ($show_logo && !$has_content):
-                                $logo_pos_classes = ($logo_position === 'center')
-                                    ? 'items-center p-6'
-                                    : 'items-start pt-6 sm:pt-8 md:pt-10 lg:pt-12 px-6';
-                                ?>
-                                <div class="absolute inset-0 z-10 pointer-events-none flex justify-center <?php echo esc_attr($logo_pos_classes); ?>">
+                            <?php if ($show_logo): ?>
+                                <div class="absolute inset-0 z-10 pointer-events-none flex <?php echo esc_attr($logo_position_map[$logo_position]); ?>">
                                     <div class="<?php echo esc_attr($logo_wrap_classes); ?>"<?php echo $logo_intervals_attr; ?>>
                                         <?php get_template_part('template-parts/hero-logo', 'svg', array('class' => 'w-full h-auto block')); ?>
                                     </div>
                                 </div>
                             <?php endif; ?>
+                            <?php if ($slide_link): ?>
+                                <a href="<?php echo esc_url($slide_link); ?>"
+                                    target="<?php echo esc_attr($slide_link_target); ?>"
+                                    <?php if ($slide_link_target === '_blank'): ?>rel="noopener noreferrer"<?php endif; ?>
+                                    class="hero-slide-link-overlay absolute inset-0 z-[15]"
+                                    aria-label="<?php echo esc_attr($slide_title ?: get_the_title()); ?>">
+                                    <span class="sr-only"><?php echo esc_html($slide_title ?: get_the_title()); ?></span>
+                                </a>
+                            <?php endif; ?>
                             <?php
                             $slide_alignment = get_field('hero_slide_alignment') ?: 'center';
+                            if (!in_array($slide_alignment, array('left', 'center', 'right'), true)) {
+                                $slide_alignment = 'center';
+                            }
                             $align_classes = 'items-center text-center px-6 md:px-8';
                             if ($slide_alignment === 'left') {
                                 $align_classes = 'items-start text-left px-6 md:px-24';
@@ -138,29 +155,25 @@ get_header(); ?>
                             }
                             ?>
                             <?php if ($has_content): ?>
-                            <div class="relative h-full flex flex-col <?php echo esc_attr($align_classes); ?> justify-center py-6 md:py-8">
-                                <?php if ($show_logo): ?>
-                                    <div class="<?php echo esc_attr($logo_wrap_classes); ?> mb-6"<?php echo $logo_intervals_attr; ?>>
-                                        <?php get_template_part('template-parts/hero-logo', 'svg', array('class' => 'w-full h-auto block')); ?>
-                                    </div>
-                                <?php endif; ?>
+                            <div class="absolute inset-0 z-[5] pointer-events-none hero-content-scrim hero-content-scrim--<?php echo esc_attr($slide_alignment); ?>"></div>
+                            <div class="relative z-20 pointer-events-none h-full flex flex-col <?php echo esc_attr($align_classes); ?> justify-center py-6 md:py-8">
                                 <?php if ($slide_title): ?>
                                     <h1
-                                        class="text-white text-4xl font-black leading-tight tracking-[-0.033em] md:text-7xl max-w-4xl mb-6 hero-slide-title"
+                                        class="text-white max-w-2xl mb-3 md:mb-4 hero-slide-title"
                                         style="color: <?php echo esc_attr($text_color); ?>;">
                                         <?php echo esc_html($slide_title); ?>
                                     </h1>
                                 <?php endif; ?>
                                 <?php if ($slide_subtitle): ?>
-                                    <p class="text-white/90 text-base md:text-xl font-normal leading-relaxed max-w-2xl mb-10"
-                                        style="color: <?php echo esc_attr($text_color); ?>; opacity: 0.9;">
+                                    <p class="text-white max-w-xl mb-6 md:mb-8 hero-slide-subtitle"
+                                        style="color: <?php echo esc_attr($text_color); ?>; opacity: 0.95;">
                                         <?php echo esc_html($slide_subtitle); ?>
                                     </p>
                                 <?php endif; ?>
                                 <?php if ($cta_label && $cta_url): ?>
                                     <div class="flex flex-col sm:flex-row gap-4">
                                         <a href="<?php echo esc_url($cta_url); ?>"
-                                            class="hero-cta-btn flex min-w-[180px] cursor-pointer items-center justify-center rounded-lg h-12 md:h-14 px-8 bg-primary text-white text-base font-semibold tracking-[0.015em] hover:brightness-110 transition-all"
+                                            class="hero-cta-btn pointer-events-auto inline-flex min-w-[180px] cursor-pointer items-center justify-center rounded-xl h-12 md:h-14 px-8 bg-primary text-white text-sm md:text-base font-semibold tracking-wide shadow-lg shadow-black/25 hover:brightness-110 transition-all"
                                             style="<?php echo $btn_bg_color ? 'background-color: ' . esc_attr($btn_bg_color) . ';' : ''; ?> color: <?php echo esc_attr($btn_text_color); ?>;">
                                             <?php echo esc_html($cta_label); ?>
                                         </a>
@@ -202,7 +215,7 @@ get_header(); ?>
 
             <?php if ($hero_slides_query->post_count > 1): ?>
                 <!-- Swiper Pagination (dots) -->
-                <div class="swiper-pagination hero-pagination"></div>
+                <div class="swiper-pagination hero-pagination z-20"></div>
             <?php endif; ?>
         </div><!-- /.swiper -->
 

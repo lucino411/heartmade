@@ -1000,6 +1000,14 @@ input:where([type='file']):focus {
   z-index: 150;
 }
 
+.z-\[15\] {
+  z-index: 15;
+}
+
+.z-\[5\] {
+  z-index: 5;
+}
+
 .z-\[90\] {
   z-index: 90;
 }
@@ -2854,6 +2862,11 @@ input:where([type='file']):focus {
   padding-right: 3rem;
 }
 
+.px-14 {
+  padding-left: 3.5rem;
+  padding-right: 3.5rem;
+}
+
 .px-2 {
   padding-left: 0.5rem;
   padding-right: 0.5rem;
@@ -2980,6 +2993,10 @@ input:where([type='file']):focus {
 
 .pb-12 {
   padding-bottom: 3rem;
+}
+
+.pb-14 {
+  padding-bottom: 3.5rem;
 }
 
 .pb-2 {
@@ -3836,6 +3853,11 @@ input:where([type='file']):focus {
   --tw-shadow: var(--tw-shadow-colored);
 }
 
+.shadow-black\/25 {
+  --tw-shadow-color: rgb(0 0 0 / 0.25);
+  --tw-shadow: var(--tw-shadow-colored);
+}
+
 .shadow-primary\/20 {
   --tw-shadow-color: rgb(151 34 41 / 0.2);
   --tw-shadow: var(--tw-shadow-colored);
@@ -4139,6 +4161,42 @@ input:where([type='file']):focus {
 
 .hero-logo-effect--blur-only.hero-logo-tone--light svg {
   filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.5));
+}
+
+.hero-slide-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(2.25rem, 4.5vw, 4.1rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.42), 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.hero-slide-subtitle {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: clamp(1.05rem, 1.6vw, 1.45rem);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  text-wrap: pretty;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.hero-cta-btn {
+  font-family: 'Montserrat', sans-serif;
+}
+
+.hero-content-scrim--left {
+  background: linear-gradient(90deg, rgba(15, 10, 8, 0.54) 0%, rgba(15, 10, 8, 0.24) 46%, rgba(15, 10, 8, 0) 76%);
+}
+
+.hero-content-scrim--right {
+  background: linear-gradient(270deg, rgba(15, 10, 8, 0.54) 0%, rgba(15, 10, 8, 0.24) 46%, rgba(15, 10, 8, 0) 76%);
+}
+
+.hero-content-scrim--center {
+  background: radial-gradient(ellipse at center, rgba(15, 10, 8, 0.46) 0%, rgba(15, 10, 8, 0.18) 55%, rgba(15, 10, 8, 0) 85%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6631,6 +6689,11 @@ ul.wc-bacs-bank-details li strong {
     padding-right: 2.5rem;
   }
 
+  .sm\:px-20 {
+    padding-left: 5rem;
+    padding-right: 5rem;
+  }
+
   .sm\:px-4 {
     padding-left: 1rem;
     padding-right: 1rem;
@@ -6654,6 +6717,10 @@ ul.wc-bacs-bank-details li strong {
   .sm\:py-5 {
     padding-top: 1.25rem;
     padding-bottom: 1.25rem;
+  }
+
+  .sm\:pb-16 {
+    padding-bottom: 4rem;
   }
 
   .sm\:pt-8 {
@@ -6740,8 +6807,16 @@ ul.wc-bacs-bank-details li strong {
     margin-bottom: 4rem;
   }
 
+  .md\:mb-4 {
+    margin-bottom: 1rem;
+  }
+
   .md\:mb-6 {
     margin-bottom: 1.5rem;
+  }
+
+  .md\:mb-8 {
+    margin-bottom: 2rem;
   }
 
   .md\:block {
@@ -6903,6 +6978,11 @@ ul.wc-bacs-bank-details li strong {
   .md\:px-10 {
     padding-left: 2.5rem;
     padding-right: 2.5rem;
+  }
+
+  .md\:px-14 {
+    padding-left: 3.5rem;
+    padding-right: 3.5rem;
   }
 
   .md\:px-24 {
@@ -7159,6 +7239,11 @@ ul.wc-bacs-bank-details li strong {
   .lg\:px-10 {
     padding-left: 2.5rem;
     padding-right: 2.5rem;
+  }
+
+  .lg\:px-16 {
+    padding-left: 4rem;
+    padding-right: 4rem;
   }
 
   .lg\:px-8 {

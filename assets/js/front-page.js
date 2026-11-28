@@ -29,19 +29,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 prevSlideMessage: (typeof wt_front_params !== 'undefined') ? wt_front_params.prev_slide : 'Previous slide',
                 nextSlideMessage: (typeof wt_front_params !== 'undefined') ? wt_front_params.next_slide : 'Next slide',
             },
-            on: {
-                click: function (swiper, event) {
-                    if (event.target.closest('.hero-cta-btn')) return;
-
-                    const activeSlide = swiper.slides[swiper.activeIndex];
-                    const link = activeSlide ? activeSlide.dataset.link : null;
-                    const target = activeSlide ? activeSlide.dataset.target : '_self';
-
-                    if (link) {
-                        window.open(link, target);
-                    }
-                },
-            },
         });
 
         // Sync timed hero SVG logo visibility with video currentTime

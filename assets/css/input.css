@@ -157,6 +157,42 @@
     filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.5));
 }
 
+.hero-slide-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(2.25rem, 4.5vw, 4.1rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.42), 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.hero-slide-subtitle {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: clamp(1.05rem, 1.6vw, 1.45rem);
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    text-wrap: pretty;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.hero-cta-btn {
+    font-family: 'Montserrat', sans-serif;
+}
+
+.hero-content-scrim--left {
+    background: linear-gradient(90deg, rgba(15, 10, 8, 0.54) 0%, rgba(15, 10, 8, 0.24) 46%, rgba(15, 10, 8, 0) 76%);
+}
+
+.hero-content-scrim--right {
+    background: linear-gradient(270deg, rgba(15, 10, 8, 0.54) 0%, rgba(15, 10, 8, 0.24) 46%, rgba(15, 10, 8, 0) 76%);
+}
+
+.hero-content-scrim--center {
+    background: radial-gradient(ellipse at center, rgba(15, 10, 8, 0.46) 0%, rgba(15, 10, 8, 0.18) 55%, rgba(15, 10, 8, 0) 85%);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .hero-logo-reveal {
         animation: none;
