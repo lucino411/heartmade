@@ -418,6 +418,7 @@ function _wt_scripts()
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('wt-cart-nonce'),
             'i18n_added_to_cart' => esc_html__('Se agregó el producto al carrito', '_wt'),
+            'i18n_added_reserva' => esc_html__('Se agregó el producto a tus reservas en el carrito', '_wt'),
             'i18n_qty_updated' => esc_html__('Cantidad actualizada', '_wt')
         ));
     }
@@ -483,7 +484,7 @@ function wt_render_side_cart()
     ob_start();
     $cart_contents = (function_exists('WC') && WC()->cart) ? WC()->cart->get_cart() : array();
     $cart_items = array_filter($cart_contents, function($item) {
-        return empty($item['is_direct_checkout']) && empty($item['is_buy_now']) && empty($item['is_reserva']);
+        return empty($item['is_direct_checkout']) && empty($item['is_buy_now']);
     });
 
     if (empty($cart_items)): ?>
@@ -549,6 +550,12 @@ function wt_render_side_cart()
                                     </div>
 
                                     <div class="flex flex-col items-center gap-3 w-full">
+                                        <?php if (!empty($cart_item['is_reserva'])): ?>
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20 uppercase tracking-wider">
+                                                <?php esc_html_e('Reserva', '_wt'); ?>
+                                            </span>
+                                        <?php endif; ?>
+
                                         <p class="text-sm font-bold text-[#0d141b] dark:text-white text-center">
                                             <?php echo apply_filters('woocommerce_cart_item_price', WC()->cart->get_product_price($_product), $cart_item, $cart_item_key); ?>
                                         </p>
@@ -614,29 +621,28 @@ function wt_render_side_cart()
 }
 
 /**
- * Devuelve el número de artículos reales del carrito persistente (excluye compras directas y reservas)
+ * Devuelve el número de artículos del carrito persistente (incluye reservas y excluye compras directas)
  */
 function wt_get_persistent_cart_count()
 {
     $count = 0;
+    $seen_keys = array();
     if (function_exists('WC')) {
-        // Si hay una compra directa o reserva activa, consultar el respaldo de la sesión
         if (WC()->session) {
             $backup = WC()->session->get('wt_persistent_cart_backup') ?: WC()->session->get('wt_parked_cart_items');
             if (!empty($backup) && is_array($backup)) {
-                foreach ($backup as $item) {
-                    if (empty($item['is_direct_checkout']) && empty($item['is_buy_now']) && empty($item['is_reserva'])) {
+                foreach ($backup as $key => $item) {
+                    if (empty($item['is_direct_checkout']) && empty($item['is_buy_now'])) {
+                        $seen_keys[$key] = true;
                         $count += isset($item['quantity']) ? intval($item['quantity']) : 1;
                     }
                 }
-                return $count;
             }
         }
 
-        // Si no hay respaldo, contar directamente los ítems persistentes de WC()->cart
         if (WC()->cart) {
-            foreach (WC()->cart->get_cart() as $item) {
-                if (empty($item['is_direct_checkout']) && empty($item['is_buy_now']) && empty($item['is_reserva'])) {
+            foreach (WC()->cart->get_cart() as $key => $item) {
+                if (!isset($seen_keys[$key]) && empty($item['is_direct_checkout']) && empty($item['is_buy_now'])) {
                     $count += isset($item['quantity']) ? intval($item['quantity']) : 1;
                 }
             }
@@ -670,14 +676,14 @@ function wt_render_cart_bag_count_badge()
     ob_start();
     ?>
     <span id="cart-bag-count-badge" class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">
-        <?php printf(_n('%d artículo en tu bolsa', '%d artículos en tu bolsa', $count, '_wt'), $count); ?>
+        <?php printf(_n('%d artículo en tu carrito', '%d artículos en tu carrito', $count, '_wt'), $count); ?>
     </span>
     <?php
     return ob_get_clean();
 }
 
 /**
- * Update cart fragments to include the side cart and header count
+ * Update cart fragments to include the side cart, header count, and group badges
  */
 function wt_add_to_cart_fragments($fragments)
 {
@@ -687,6 +693,29 @@ function wt_add_to_cart_fragments($fragments)
     $fragments['#header-cart-count'] = '<div id="header-cart-count">' . wt_render_header_cart_count() . '</div>';
     $fragments['#cart-bag-count-badge'] = wt_render_cart_bag_count_badge();
     $fragments['.woocommerce-notices-wrapper'] = '<div class="woocommerce-notices-wrapper">' . wc_print_notices(true) . '</div>';
+
+    if (function_exists('wt_get_cart_groups')) {
+        $groups = wt_get_cart_groups();
+        if (function_exists('wt_render_cart_both_groups_banner')) {
+            $fragments['#cart-both-groups-banner-wrapper'] = wt_render_cart_both_groups_banner($groups);
+        }
+
+        $normal_qty = 0;
+        if (!empty($groups['normal_items'])) {
+            foreach ($groups['normal_items'] as $item) {
+                $normal_qty += isset($item['quantity']) ? intval($item['quantity']) : 0;
+            }
+        }
+        $reserva_qty = 0;
+        if (!empty($groups['reserva_items'])) {
+            foreach ($groups['reserva_items'] as $item) {
+                $reserva_qty += isset($item['quantity']) ? intval($item['quantity']) : 0;
+            }
+        }
+
+        $fragments['#cart-normal-count-badge'] = '<span id="cart-normal-count-badge" class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">' . sprintf(_n('%d artículo en tu carrito', '%d artículos en tu carrito', $normal_qty, '_wt'), $normal_qty) . '</span>';
+        $fragments['#cart-reserva-count-badge'] = '<span id="cart-reserva-count-badge" class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">' . sprintf(_n('%d artículo en reserva', '%d artículos en reserva', $reserva_qty, '_wt'), $reserva_qty) . '</span>';
+    }
 
     return $fragments;
 }
@@ -901,40 +930,59 @@ function wt_update_cart_page()
 
     WC()->cart->calculate_totals();
 
+    $groups = function_exists('wt_get_cart_groups') ? wt_get_cart_groups() : array('both' => false, 'normal_items' => array(), 'reserva_items' => array(), 'normal_subtotal' => 0, 'reserva_subtotal' => 0);
+    $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart_group() : 'normal';
+
+    $normal_qty = 0;
+    if (!empty($groups['normal_items'])) {
+        foreach ($groups['normal_items'] as $item) {
+            $normal_qty += isset($item['quantity']) ? intval($item['quantity']) : 0;
+        }
+    }
+    $reserva_qty = 0;
+    if (!empty($groups['reserva_items'])) {
+        foreach ($groups['reserva_items'] as $item) {
+            $reserva_qty += isset($item['quantity']) ? intval($item['quantity']) : 0;
+        }
+    }
+
     ob_start();
     ?>
     <div class="flex justify-between items-center cart-subtotal">
-        <span class="text-[#4c739a] font-medium"><?php esc_html_e('Subtotal', 'woocommerce'); ?></span>
-        <span class="text-[#0d141b] dark:text-slate-50 font-bold"
-            data-title="<?php esc_attr_e('Subtotal', 'woocommerce'); ?>"><?php wc_cart_totals_subtotal_html(); ?></span>
+        <span class="text-secondary text-sm font-medium"><?php esc_html_e('Subtotal', 'woocommerce'); ?></span>
+        <span class="text-on-surface font-semibold text-sm sm:text-base" id="summary-subtotal-val"
+            data-title="<?php esc_attr_e('Subtotal', 'woocommerce'); ?>">
+            <?php
+            if (!empty($groups['both'])) {
+                echo wc_price(($active_group === 'reserva') ? $groups['reserva_subtotal'] : $groups['normal_subtotal']);
+            } else {
+                wc_cart_totals_subtotal_html();
+            }
+            ?>
+        </span>
     </div>
     <?php
     $subtotal_html = ob_get_clean();
 
     ob_start();
     ?>
-    <div class="pt-4 border-t border-[#e7edf3] dark:border-slate-800 flex justify-between items-center order-total">
-        <span class="text-[#0d141b] dark:text-white text-xl font-black"><?php esc_html_e('Total', 'woocommerce'); ?></span>
-        <span class="text-[#0d141b] dark:text-white text-2xl font-black"
-            data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>"><?php wc_cart_totals_order_total_html(); ?></span>
+    <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex justify-between items-baseline order-total">
+        <span class="text-on-surface text-base sm:text-lg font-bold"><?php esc_html_e('Total', 'woocommerce'); ?></span>
+        <span class="text-on-surface text-2xl font-black tracking-tight" id="summary-total-val"
+            data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>">
+            <?php
+            if (!empty($groups['both'])) {
+                echo wc_price(($active_group === 'reserva') ? $groups['reserva_subtotal'] : $groups['normal_subtotal']);
+            } else {
+                wc_cart_totals_order_total_html();
+            }
+            ?>
+        </span>
     </div>
     <?php
     $total_html = ob_get_clean();
 
-    $count = WC()->cart->get_cart_contents_count();
-
-    ob_start();
-    ?>
-    <div id="header-cart-count">
-        <?php if ($count > 0): ?>
-            <span
-                class="absolute top-1 right-0.5 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center border-2 border-white dark:border-background-dark">
-                <?php echo $count; ?>
-            </span>
-        <?php endif; ?>
-    </div>
-    <?php
-    $header_count_html = ob_get_clean();
+    $count = wt_get_persistent_cart_count();
 
     $fragments = array(
         'div.cart-subtotal' => $subtotal_html,
@@ -942,15 +990,21 @@ function wt_update_cart_page()
         '#side-cart-wrapper' => '<div id="side-cart-wrapper" class="h-full flex flex-col overflow-hidden">' . wt_render_side_cart() . '</div>',
         '#side-cart-status' => '<div id="side-cart-status" class="hidden" data-items-count="' . $count . '"></div>',
         '#cart-bag-count-badge' => wt_render_cart_bag_count_badge(),
-        '#header-cart-count' => $header_count_html,
+        '#header-cart-count' => '<div id="header-cart-count">' . wt_render_header_cart_count() . '</div>',
+        '#cart-normal-count-badge' => '<span id="cart-normal-count-badge" class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">' . sprintf(_n('%d artículo en tu carrito', '%d artículos en tu carrito', $normal_qty, '_wt'), $normal_qty) . '</span>',
+        '#cart-reserva-count-badge' => '<span id="cart-reserva-count-badge" class="text-xs sm:text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-secondary border border-slate-200/60 dark:border-slate-700/60">' . sprintf(_n('%d artículo en reserva', '%d artículos en reserva', $reserva_qty, '_wt'), $reserva_qty) . '</span>',
     );
+
+    if (function_exists('wt_render_cart_both_groups_banner')) {
+        $fragments['#cart-both-groups-banner-wrapper'] = wt_render_cart_both_groups_banner($groups);
+    }
 
     // Product subtotals
     foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
         $_product = apply_filters('woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key);
         if ($_product && $_product->exists()) {
             $product_subtotal = WC()->cart->get_product_subtotal($_product, $cart_item['quantity']);
-            $fragments['td.product-subtotal[data-cart-key="' . $cart_item_key . '"]'] = '<td class="px-4 py-6 text-right text-[#0d141b] dark:text-slate-50 font-bold product-subtotal" data-cart-key="' . esc_attr($cart_item_key) . '" data-title="' . esc_attr__('Total', 'woocommerce') . '">' . $product_subtotal . '</td>';
+            $fragments['td.product-subtotal[data-cart-key="' . $cart_item_key . '"]'] = '<td class="px-3 sm:px-4 py-4 sm:py-5 text-right text-on-surface font-bold text-base sm:text-lg product-subtotal" data-cart-key="' . esc_attr($cart_item_key) . '" data-title="' . esc_attr__('Total', 'woocommerce') . '">' . $product_subtotal . '</td>';
         }
     }
 
@@ -1395,10 +1449,12 @@ add_filter('woocommerce_loop_add_to_cart_link', function ($html, $product) {
     return $html;
 }, 10, 2);
 
-// For the cart page Specifically (Proceed to checkout button)
+// For the cart page Specifically (Dynamic: Comprar vs Finalizar Reserva)
 add_action('woocommerce_proceed_to_checkout', function () {
     remove_action('woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20);
-    echo '<a href="' . esc_url(wc_get_checkout_url()) . '" id="btn-cart-proceed" class="w-full py-3.5 sm:py-4 px-6 bg-[#d23435] text-white font-bold rounded-xl shadow-md shadow-[#d23435]/20 hover:bg-[#b82728] hover:shadow-lg active:scale-[0.99] transition-all text-center text-base sm:text-lg flex items-center justify-center gap-2"><span>' . esc_html__('Comprar', '_wt') . '</span></a>';
+    $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart_group() : 'normal';
+    $btn_text = ($active_group === 'reserva') ? __('Finalizar Reserva', '_wt') : __('Finalizar Compra', '_wt');
+    echo '<a href="' . esc_url(wc_get_checkout_url()) . '" id="btn-cart-proceed" class="w-full py-3.5 sm:py-4 px-6 bg-[#d23435] text-white font-bold rounded-xl shadow-md shadow-[#d23435]/20 hover:bg-[#b82728] hover:shadow-lg active:scale-[0.99] transition-all text-center text-base sm:text-lg flex items-center justify-center gap-2"><span>' . esc_html($btn_text) . '</span></a>';
 }, 1);
 
 /**

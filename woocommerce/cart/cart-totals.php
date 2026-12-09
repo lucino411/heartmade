@@ -15,8 +15,13 @@ defined('ABSPATH') || exit;
 
     <?php do_action('woocommerce_before_cart_totals'); ?>
 
+    <?php
+    $groups = function_exists('wt_get_cart_groups') ? wt_get_cart_groups() : array('both' => false, 'has_reserva' => false, 'normal_subtotal' => 0, 'reserva_subtotal' => 0, 'reserva_date' => '');
+    $active_group = function_exists('wt_get_active_cart_group') ? wt_get_active_cart_group() : 'normal';
+    ?>
+
     <h2 class="text-on-surface text-lg sm:text-xl font-bold tracking-tight pb-3 border-b border-slate-100 dark:border-slate-800 mb-5" id="summary-title">
-        <?php esc_html_e('Resumen del pedido', '_wt'); ?>
+        <?php echo esc_html(($active_group === 'reserva') ? __('Resumen de la reserva', '_wt') : __('Resumen del pedido', '_wt')); ?>
     </h2>
 
     <div class="space-y-3.5 mb-6">
@@ -25,7 +30,13 @@ defined('ABSPATH') || exit;
             <span class="text-secondary text-sm font-medium"><?php esc_html_e('Subtotal', 'woocommerce'); ?></span>
             <span class="text-on-surface font-semibold text-sm sm:text-base" id="summary-subtotal-val"
                 data-title="<?php esc_attr_e('Subtotal', 'woocommerce'); ?>">
-                <?php wc_cart_totals_subtotal_html(); ?>
+                <?php
+                if (!empty($groups['both'])) {
+                    echo wc_price(($active_group === 'reserva') ? $groups['reserva_subtotal'] : $groups['normal_subtotal']);
+                } else {
+                    wc_cart_totals_subtotal_html();
+                }
+                ?>
             </span>
         </div>
 
@@ -119,15 +130,41 @@ defined('ABSPATH') || exit;
                 class="text-on-surface text-base sm:text-lg font-bold"><?php esc_html_e('Total', 'woocommerce'); ?></span>
             <span class="text-on-surface text-2xl font-black tracking-tight" id="summary-total-val"
                 data-title="<?php esc_attr_e('Total', 'woocommerce'); ?>">
-                <?php wc_cart_totals_order_total_html(); ?>
+                <?php
+                if (!empty($groups['both'])) {
+                    echo wc_price(($active_group === 'reserva') ? $groups['reserva_subtotal'] : $groups['normal_subtotal']);
+                } else {
+                    wc_cart_totals_order_total_html();
+                }
+                ?>
             </span>
+        </div>
+
+        <div id="summary-normal-badge-bottom" class="<?php echo (!empty($groups['both']) && $active_group === 'normal') ? '' : 'hidden'; ?> mt-4 p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-xl flex items-start gap-3">
+            <span class="text-xl leading-none">🛍️</span>
+            <div class="leading-normal">
+                <span class="font-bold text-on-surface block text-sm"><?php esc_html_e('Tramitando Pedido', '_wt'); ?></span>
+                <span class="text-xs sm:text-sm text-secondary mt-0.5 block"><?php esc_html_e('Tu cupo en el horno se confirma al pagar (entrega en 24 horas). Tu reserva sigue guardada en el carrito.', '_wt'); ?></span>
+            </div>
+        </div>
+
+        <div id="summary-reserva-badge-bottom" class="<?php echo ($active_group === 'reserva') ? '' : 'hidden'; ?> mt-4 p-4 bg-primary/[0.04] dark:bg-primary/[0.08] border border-primary/20 rounded-xl">
+            <div class="flex items-center gap-1.5 text-primary font-bold text-xs uppercase tracking-wider mb-1">
+                <?php echo wt_get_icon('calendar_month', 'text-sm'); ?>
+                <span><?php esc_html_e('Tramitando Reserva', '_wt'); ?></span>
+            </div>
+            <p class="text-base font-bold text-on-surface<?php echo empty($groups['reserva_date']) ? ' hidden' : ''; ?>" id="summary-reserva-date-val">
+                <?php echo !empty($groups['reserva_date']) ? esc_html(wt_format_reserva_date($groups['reserva_date'])) : ''; ?>
+            </p>
+            <p class="text-xs sm:text-sm text-secondary mt-1 leading-normal">
+                <?php esc_html_e('Apartas tu cupo en el horno para una fecha futura sin pagar hoy. Elegirás la fecha en el siguiente paso y pagas por Nequi 24 horas antes.', '_wt'); ?>
+            </p>
         </div>
 
         <?php do_action('woocommerce_cart_totals_after_order_total'); ?>
     </div>
 
     <div class="wc-proceed-to-checkout space-y-4">
-        <!-- The button is wrapped in a hook-rendered element usually, but we want the styling -->
         <?php do_action('woocommerce_proceed_to_checkout'); ?>
     </div>
 

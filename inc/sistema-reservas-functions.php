@@ -29,6 +29,9 @@ if (!defined('WT_RESERVA_MIN_DIAS')) {
 if (!defined('WT_RESERVA_MAX_DIAS')) {
     define('WT_RESERVA_MAX_DIAS', 365); // Hasta 1 año de antelación
 }
+if (!defined('WT_RESERVA_MAX_ACTIVAS_CLIENTE')) {
+    define('WT_RESERVA_MAX_ACTIVAS_CLIENTE', 3); // Máximo de reservas activas (sin pagar) por cliente
+}
 
 /**
  * Obtener límite diario configurable por categoría
@@ -168,27 +171,36 @@ function wt_get_available_reserva_capacity($fecha, $tipo = 'tortas') {
 }
 
 // ==========================================
-// 5. Regla: Máximo 1 Reserva Activa por Cliente
+// 5. Regla: Máximo 3 Reservas Activas por Cliente
 // ==========================================
 
 /**
- * Verifica si un cliente ya tiene una reserva activa (pendiente de entrega)
+ * Verifica si un cliente alcanzó el límite de reservas activas (sin pagar, pendientes de entrega)
  *
  * @param int|string|null $user_or_email ID de usuario o correo electrónico
- * @return array ['has_active' => bool, 'order_id' => int|null, 'fecha_entrega' => string|null]
+ * @return array ['has_active' => bool, 'active_count' => int, 'max_allowed' => int, 'order_id' => int|null, 'fecha_entrega' => string|null]
  */
 function wt_customer_has_active_reserva($user_or_email = null) {
+    $max_allowed = WT_RESERVA_MAX_ACTIVAS_CLIENTE;
+    $empty_result = array(
+        'has_active'    => false,
+        'active_count'  => 0,
+        'max_allowed'   => $max_allowed,
+        'order_id'      => null,
+        'fecha_entrega' => null,
+    );
+
     if (empty($user_or_email)) {
         if (is_user_logged_in()) {
             $user_or_email = get_current_user_id();
         } else {
-            return array('has_active' => false);
+            return $empty_result;
         }
     }
 
     $args = array(
         'status' => array('wc-reserva'),
-        'limit'  => 1,
+        'limit'  => -1,
     );
 
     if (is_numeric($user_or_email)) {
@@ -196,27 +208,36 @@ function wt_customer_has_active_reserva($user_or_email = null) {
     } elseif (is_email($user_or_email)) {
         $args['billing_email'] = sanitize_email($user_or_email);
     } else {
-        return array('has_active' => false);
+        return $empty_result;
     }
 
     $orders = wc_get_orders($args);
+    $active_count = 0;
+    $first_order_id = null;
+    $first_fecha = null;
+    $hoy = date_i18n('Y-m-d');
 
     if (!empty($orders)) {
-        $order = reset($orders);
-        $fecha_entrega = $order->get_meta('_fecha_entrega_reserva');
-        $hoy = date_i18n('Y-m-d');
-
-        // Solo cuenta si la fecha de entrega aún no ha pasado
-        if (empty($fecha_entrega) || $fecha_entrega >= $hoy) {
-            return array(
-                'has_active'    => true,
-                'order_id'      => $order->get_id(),
-                'fecha_entrega' => $fecha_entrega,
-            );
+        foreach ($orders as $order) {
+            $fecha_entrega = $order->get_meta('_fecha_entrega_reserva');
+            // Solo cuenta si la fecha de entrega aún no ha pasado (o si no tiene fecha fijada)
+            if (empty($fecha_entrega) || $fecha_entrega >= $hoy) {
+                $active_count++;
+                if ($first_order_id === null) {
+                    $first_order_id = $order->get_id();
+                    $first_fecha = $fecha_entrega;
+                }
+            }
         }
     }
 
-    return array('has_active' => false);
+    return array(
+        'has_active'    => ($active_count >= $max_allowed),
+        'active_count'  => $active_count,
+        'max_allowed'   => $max_allowed,
+        'order_id'      => $first_order_id,
+        'fecha_entrega' => $first_fecha,
+    );
 }
 
 // ==========================================
@@ -289,13 +310,14 @@ function wt_ajax_check_fecha_disponibilidad() {
         ));
     }
 
-    // Verificar si el usuario ya tiene reserva activa (si está logueado)
+    // Verificar si el usuario alcanzó el límite de reservas activas (si está logueado)
     $active_check = wt_customer_has_active_reserva();
     $warning_cliente = '';
     if ($active_check['has_active']) {
         $warning_cliente = sprintf(
-            __('Nota: Ya tienes una reserva activa programada para el %s. Recuerda que la web permite 1 reserva activa por cliente.', '_wt'),
-            wt_format_reserva_date($active_check['fecha_entrega'])
+            __('Nota: Ya tienes %1$d de %2$d reservas activas sin pagar. Al pagar una de tus reservas se libera un cupo para una nueva.', '_wt'),
+            $active_check['active_count'],
+            $active_check['max_allowed']
         );
     }
 
@@ -337,7 +359,7 @@ function wt_format_reserva_date($fecha) {
 add_filter('woocommerce_add_cart_item_data', 'wt_add_reserva_cart_item_data', 10, 3);
 function wt_add_reserva_cart_item_data($cart_item_data, $product_id, $variation_id) {
     $is_buy_now = !empty($_POST['wt_buy_now']) && $_POST['wt_buy_now'] == '1';
-    $is_reserva_request = (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') || (!empty($_POST['wt_reserva_now']) && $_POST['wt_reserva_now'] == '1');
+    $is_reserva_request = !empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1';
 
     if ($is_buy_now) {
         $cart_item_data['is_buy_now'] = true;
@@ -345,8 +367,6 @@ function wt_add_reserva_cart_item_data($cart_item_data, $product_id, $variation_
         $cart_item_data['unique_key'] = md5(microtime() . rand());
     } elseif ($is_reserva_request) {
         $cart_item_data['is_reserva'] = true;
-        $cart_item_data['is_direct_checkout'] = true;
-        $cart_item_data['unique_key'] = md5(microtime() . rand());
         if (!empty($_POST['fecha_entrega_reserva'])) {
             $fecha = sanitize_text_field(wp_unslash($_POST['fecha_entrega_reserva']));
             $cart_item_data['fecha_entrega_reserva'] = $fecha;
@@ -385,13 +405,14 @@ function wt_validate_cart_reserva_rules($passed, $product_id, $quantity) {
     $is_new_reserva = !empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1';
 
     if ($is_new_reserva) {
-        // 1. Verificar si el cliente ya tiene una reserva activa en pedidos
+        // 1. Verificar si el cliente alcanzó el máximo de reservas activas sin pagar
         $active = wt_customer_has_active_reserva();
         if ($active['has_active']) {
             wc_add_notice(
                 sprintf(
-                    __('Ya tienes una reserva activa programada para el %s. La web permite un máximo de 1 reserva por cliente. Si deseas pedidos adicionales, por favor contáctanos por WhatsApp.', '_wt'),
-                    wt_format_reserva_date($active['fecha_entrega'])
+                    __('Ya tienes el máximo de %1$d reservas activas pendientes de pago (%2$d/%1$d). Cuando pagues alguna de ellas se liberará un cupo automáticamente. Si necesitas más pedidos, escríbenos por WhatsApp.', '_wt'),
+                    $active['max_allowed'],
+                    $active['active_count']
                 ),
                 'error'
             );
@@ -478,12 +499,28 @@ function wt_mark_order_as_reserva_if_applicable($order, $data) {
         $fecha_reserva = sanitize_text_field(wp_unslash($_POST['delivery_date']));
     }
 
-    if ($is_reserva && !empty($fecha_reserva)) {
+    if ($is_reserva) {
         $order->update_meta_data('_is_reserva', '1');
-        $order->update_meta_data('_fecha_entrega_reserva', $fecha_reserva);
-        $order->update_meta_data('Fecha de entrega', $fecha_reserva);
-        $order->set_status('wc-reserva', sprintf(__('Reserva programada para entrega el %s. Pago pendiente por Nequi 24 horas antes.', '_wt'), wt_format_reserva_date($fecha_reserva)));
+        if (!empty($fecha_reserva)) {
+            $order->update_meta_data('_fecha_entrega_reserva', $fecha_reserva);
+            $order->update_meta_data('Fecha de entrega', $fecha_reserva);
+            $note = sprintf(__('Reserva programada para entrega el %s. Pago pendiente por Nequi 24 horas antes.', '_wt'), wt_format_reserva_date($fecha_reserva));
+        } else {
+            $note = __('Reserva confirmada. Pago pendiente por Nequi 24 horas antes de la entrega.', '_wt');
+        }
+        $order->set_status('wc-reserva', $note);
     }
+}
+
+/**
+ * Evita que la pasarela BACS sobrescriba el estado 'wc-reserva' a 'on-hold' al procesar el pago
+ */
+add_filter('woocommerce_bacs_process_payment_order_status', 'wt_keep_reserva_status_on_bacs', 20, 2);
+function wt_keep_reserva_status_on_bacs($status, $order) {
+    if ($order instanceof WC_Order && $order->get_meta('_is_reserva') === '1') {
+        return 'reserva';
+    }
+    return $status;
 }
 
 /**
@@ -765,24 +802,75 @@ function wt_ajax_switch_cart_group() {
         'summary_title'    => ($group === 'reserva') ? __('Resumen de la reserva', '_wt') : __('Resumen del pedido', '_wt'),
         'subtotal_html'    => wc_price($subtotal),
         'items_count'      => $count,
-        'button_text'      => ($group === 'reserva') ? __('Finalizar Reserva', '_wt') : __('Comprar', '_wt'),
+        'button_text'      => ($group === 'reserva') ? __('Finalizar Reserva', '_wt') : __('Finalizar Compra', '_wt'),
         'is_reserva'       => ($group === 'reserva'),
         'reserva_date'     => $groups['reserva_date'] ? wt_format_reserva_date($groups['reserva_date']) : '',
     ));
 }
 
 /**
- * Manejo de "Aparcado" de productos al ir a Checkout y Restauración en Carrito (Estilo AliExpress / Comprar ahora / Reservar directa)
+ * Restaura los artículos aparcados del carrito persistente cuando corresponde
+ */
+function wt_restore_persistent_cart_backup() {
+    if (!function_exists('WC') || !WC()->cart || !WC()->session) {
+        return false;
+    }
+
+    $backup = WC()->session->get('wt_persistent_cart_backup') ?: WC()->session->get('wt_parked_cart_items');
+    if (empty($backup) || !is_array($backup)) {
+        return false;
+    }
+
+    $restored = false;
+    foreach ($backup as $key => $cart_item) {
+        if (!isset(WC()->cart->cart_contents[$key])) {
+            if (empty($cart_item['data']) || !is_object($cart_item['data']) || !$cart_item['data']->exists()) {
+                $prod_id = !empty($cart_item['variation_id']) ? $cart_item['variation_id'] : ($cart_item['product_id'] ?? 0);
+                if ($prod_id) {
+                    $cart_item['data'] = wc_get_product($prod_id);
+                }
+            }
+            if (!empty($cart_item['data']) && is_object($cart_item['data']) && $cart_item['data']->exists()) {
+                WC()->cart->cart_contents[$key] = $cart_item;
+                $restored = true;
+            }
+        }
+    }
+
+    WC()->session->__unset('wt_persistent_cart_backup');
+    WC()->session->__unset('wt_parked_cart_items');
+    WC()->session->__unset('wt_direct_checkout_key');
+    WC()->session->__unset('wt_buy_now_item_key');
+    WC()->session->__unset('wt_reserva_item_key');
+
+    if ($restored) {
+        WC()->cart->set_session();
+        WC()->cart->calculate_totals();
+    }
+
+    return $restored;
+}
+
+/**
+ * Red de seguridad en Thank You para restaurar el otro grupo del carrito si quedó aparcado
+ */
+add_action('woocommerce_thankyou', 'wt_restore_parked_items_on_thankyou', 5, 1);
+function wt_restore_parked_items_on_thankyou($order_id) {
+    wt_restore_persistent_cart_backup();
+}
+
+/**
+ * Manejo de "Aparcado" de productos al ir a Checkout y Restauración en Carrito (Estilo AliExpress / Comprar ahora)
  */
 add_action('template_redirect', 'wt_handle_checkout_cart_parking', 5);
 function wt_handle_checkout_cart_parking() {
     if (!function_exists('WC') || !WC()->cart || !WC()->session) return;
 
-    // CASO 1: En Checkout (no página de gracias) -> Asegurar aislamiento del producto directo
+    // CASO 1: En Checkout (no página de gracias) -> Aislamiento por "Comprar ahora" o por grupo activo (Normal vs Reserva)
     if (is_checkout() && !is_order_received_page()) {
-        $direct_key = WC()->session->get('wt_direct_checkout_key') 
-            ?: (WC()->session->get('wt_buy_now_item_key') ?: WC()->session->get('wt_reserva_item_key'));
+        $direct_key = WC()->session->get('wt_direct_checkout_key') ?: WC()->session->get('wt_buy_now_item_key');
 
+        // Subcaso 1A: "Comprar ahora" (aísla ese único ítem y respalda todo lo demás)
         if ($direct_key && isset(WC()->cart->get_cart()[$direct_key])) {
             $parked = array();
             foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
@@ -796,14 +884,33 @@ function wt_handle_checkout_cart_parking() {
                 WC()->session->set('wt_persistent_cart_backup', array_merge($prev_backup, $parked));
             }
 
-            $target_item = WC()->cart->get_cart()[$direct_key];
-            if (!empty($target_item['is_reserva'])) {
-                WC()->session->set('wt_active_cart_group', 'reserva');
-            } else {
-                WC()->session->set('wt_active_cart_group', 'normal');
-            }
-
+            WC()->session->set('wt_active_cart_group', 'normal');
+            WC()->cart->set_session();
             WC()->cart->calculate_totals();
+            return;
+        }
+
+        // Subcaso 1B: Checkout desde Carrito con ambos grupos (Normal + Reserva) -> Aísla solo el grupo activo
+        $groups = wt_get_cart_groups();
+        if (!empty($groups['both'])) {
+            $active_group = wt_get_active_cart_group();
+            $parked = array();
+            foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
+                $is_reserva_item = !empty($cart_item['is_reserva']);
+                $belongs_to_inactive = ($active_group === 'normal' && $is_reserva_item)
+                    || ($active_group === 'reserva' && !$is_reserva_item);
+
+                if ($belongs_to_inactive) {
+                    $parked[$cart_item_key] = $cart_item;
+                    WC()->cart->remove_cart_item($cart_item_key);
+                }
+            }
+            if (!empty($parked)) {
+                $prev_backup = WC()->session->get('wt_persistent_cart_backup') ?: array();
+                WC()->session->set('wt_persistent_cart_backup', array_merge($prev_backup, $parked));
+                WC()->cart->set_session();
+                WC()->cart->calculate_totals();
+            }
         }
         return;
     }
@@ -816,32 +923,17 @@ function wt_handle_checkout_cart_parking() {
     }
 
     // CASO 2: Fuera de Checkout (Carrito, Tienda, Home, Producto, Página de Gracias, etc.)
-    // El carrito persistente solo pertenece a "Añadir al carrito".
-    // Purgar de inmediato cualquier producto temporal de "Comprar ahora" o "Reservar" y restaurar el carrito real.
+    // Purgar únicamente ítems temporales de "Comprar ahora" (NUNCA purgar reservas del carrito) y restaurar lo aparcado.
     $has_direct_item = false;
     foreach (WC()->cart->get_cart() as $cart_key => $cart_item) {
-        if (!empty($cart_item['is_direct_checkout']) || !empty($cart_item['is_buy_now']) || !empty($cart_item['is_reserva'])) {
+        if (!empty($cart_item['is_direct_checkout']) || !empty($cart_item['is_buy_now'])) {
             WC()->cart->remove_cart_item($cart_key);
             $has_direct_item = true;
         }
     }
 
-    $backup = WC()->session->get('wt_persistent_cart_backup') ?: WC()->session->get('wt_parked_cart_items');
-    if (!empty($backup) && is_array($backup)) {
-        foreach ($backup as $key => $cart_item) {
-            if (empty($cart_item['data']) || !is_object($cart_item['data']) || !$cart_item['data']->exists()) {
-                $prod_id = !empty($cart_item['variation_id']) ? $cart_item['variation_id'] : ($cart_item['product_id'] ?? 0);
-                if ($prod_id) {
-                    $cart_item['data'] = wc_get_product($prod_id);
-                }
-            }
-            WC()->cart->cart_contents[$key] = $cart_item;
-        }
-        WC()->session->__unset('wt_persistent_cart_backup');
-        WC()->session->__unset('wt_parked_cart_items');
-        WC()->cart->set_session();
-        WC()->cart->calculate_totals();
-    } elseif ($has_direct_item) {
+    $restored = wt_restore_persistent_cart_backup();
+    if (!$restored && $has_direct_item) {
         WC()->cart->set_session();
         WC()->cart->calculate_totals();
     }
@@ -849,52 +941,30 @@ function wt_handle_checkout_cart_parking() {
     WC()->session->__unset('wt_direct_checkout_key');
     WC()->session->__unset('wt_buy_now_item_key');
     WC()->session->__unset('wt_reserva_item_key');
-    WC()->session->set('wt_active_cart_group', 'normal');
-}
 
-/**
- * Restaura el carrito persistente una vez finalizado el pedido de compra directa / reserva
- */
-add_action('woocommerce_checkout_order_processed', 'wt_restore_parked_items_after_order_processed', 10, 3);
-function wt_restore_parked_items_after_order_processed($order_id, $posted_data, $order) {
-    if (!function_exists('WC') || !WC()->session) return;
-    WC()->session->__unset('wt_direct_checkout_key');
-    WC()->session->__unset('wt_buy_now_item_key');
-    WC()->session->__unset('wt_reserva_item_key');
-    WC()->session->set('wt_active_cart_group', 'normal');
-
-    $backup = WC()->session->get('wt_persistent_cart_backup') ?: WC()->session->get('wt_parked_cart_items');
-    if (!empty($backup) && is_array($backup)) {
-        foreach ($backup as $key => $cart_item) {
-            if (empty($cart_item['data']) || !is_object($cart_item['data']) || !$cart_item['data']->exists()) {
-                $prod_id = !empty($cart_item['variation_id']) ? $cart_item['variation_id'] : ($cart_item['product_id'] ?? 0);
-                if ($prod_id) {
-                    $cart_item['data'] = wc_get_product($prod_id);
-                }
-            }
-            WC()->cart->cart_contents[$key] = $cart_item;
-        }
-        WC()->cart->set_session();
-        WC()->cart->calculate_totals();
-        WC()->session->__unset('wt_persistent_cart_backup');
-        WC()->session->__unset('wt_parked_cart_items');
+    // Validar que wt_active_cart_group sea coherente con el carrito actual sin forzarlo a 'normal' si solo hay reservas
+    $groups = wt_get_cart_groups();
+    $saved_group = WC()->session->get('wt_active_cart_group');
+    if ($saved_group === 'reserva' && empty($groups['has_reserva'])) {
+        WC()->session->__unset('wt_active_cart_group');
+    } elseif ($saved_group === 'normal' && empty($groups['has_normal'])) {
+        WC()->session->__unset('wt_active_cart_group');
     }
 }
 
 /**
- * Captura y aislamiento para "Comprar ahora" y "Reservar": no modifican el carrito persistente
+ * Captura y aislamiento exclusivo para "Comprar ahora": respalda el carrito persistente (normal + reservas)
  */
 add_action('woocommerce_add_to_cart', 'wt_handle_buy_now_session', 20, 6);
 function wt_handle_buy_now_session($cart_item_key, $product_id, $quantity, $variation_id, $variation, $cart_item_data) {
     $is_buy_now = !empty($cart_item_data['is_buy_now']) || (!empty($_POST['wt_buy_now']) && $_POST['wt_buy_now'] == '1');
-    $is_reserva = !empty($cart_item_data['is_reserva']) || (!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') || (!empty($_POST['wt_reserva_now']) && $_POST['wt_reserva_now'] == '1');
 
-    if ($is_buy_now || $is_reserva) {
+    if ($is_buy_now) {
         if (function_exists('WC') && WC()->session && WC()->cart) {
-            // Respaldar cualquier producto que estaba previamente en el carrito regular
+            // Respaldar cualquier producto que estaba previamente en el carrito (normales y reservas)
             $existing_items = array();
             foreach (WC()->cart->get_cart() as $key => $item) {
-                if ($key !== $cart_item_key && empty($item['is_direct_checkout'])) {
+                if ($key !== $cart_item_key && empty($item['is_direct_checkout']) && empty($item['is_buy_now'])) {
                     $existing_items[$key] = $item;
                     WC()->cart->remove_cart_item($key);
                 }
@@ -905,16 +975,9 @@ function wt_handle_buy_now_session($cart_item_key, $product_id, $quantity, $vari
             }
 
             WC()->session->set('wt_direct_checkout_key', $cart_item_key);
-
-            if ($is_reserva) {
-                WC()->session->set('wt_reserva_item_key', $cart_item_key);
-                WC()->session->__unset('wt_buy_now_item_key');
-                WC()->session->set('wt_active_cart_group', 'reserva');
-            } else {
-                WC()->session->set('wt_buy_now_item_key', $cart_item_key);
-                WC()->session->__unset('wt_reserva_item_key');
-                WC()->session->set('wt_active_cart_group', 'normal');
-            }
+            WC()->session->set('wt_buy_now_item_key', $cart_item_key);
+            WC()->session->__unset('wt_reserva_item_key');
+            WC()->session->set('wt_active_cart_group', 'normal');
 
             WC()->cart->calculate_totals();
         }
@@ -924,9 +987,6 @@ function wt_handle_buy_now_session($cart_item_key, $product_id, $quantity, $vari
 add_filter('woocommerce_add_to_cart_redirect', 'wt_buy_now_redirect_to_checkout', 20, 2);
 function wt_buy_now_redirect_to_checkout($url, $adding_to_cart = null) {
     if (!empty($_POST['wt_buy_now']) && $_POST['wt_buy_now'] == '1') {
-        return wc_get_checkout_url();
-    }
-    if ((!empty($_POST['is_reserva']) && $_POST['is_reserva'] == '1') || (!empty($_POST['wt_reserva_now']) && $_POST['wt_reserva_now'] == '1')) {
         return wc_get_checkout_url();
     }
     return $url;
@@ -999,8 +1059,8 @@ function wt_render_cart_both_groups_banner($groups = null) {
                 💡
             </div>
             <div class="text-sm sm:text-base leading-relaxed">
-                <strong class="font-bold text-amber-950 dark:text-amber-100"><?php esc_html_e('Tienes productos para hoy y pedidos en reserva:', '_wt'); ?></strong>
-                <span class="text-amber-900/90 dark:text-amber-200/90 ml-1"><?php esc_html_e('Selecciona con el botón circular qué pedido deseas tramitar. Los demás productos quedarán guardados en tu bolsa para tu próxima compra.', '_wt'); ?></span>
+                <strong class="font-bold text-amber-950 dark:text-amber-100"><?php esc_html_e('Tienes productos en tu carrito y pedidos en reserva:', '_wt'); ?></strong>
+                <span class="text-amber-900/90 dark:text-amber-200/90 ml-1"><?php esc_html_e('Selecciona con el botón circular cuál deseas tramitar primero. Los demás productos quedarán guardados en tu carrito.', '_wt'); ?></span>
             </div>
         </div>
         <?php endif; ?>
@@ -1025,7 +1085,7 @@ function wt_checkout_template_hierarchy($template) {
 
 /**
  * Validación estricta al procesar el Checkout:
- * Si es una reserva, comprueba que el cliente no tenga ya una reserva activa.
+ * Si es una reserva, comprueba que el cliente no haya alcanzado el límite de reservas activas sin pagar.
  */
 add_action('woocommerce_checkout_process', 'wt_validate_customer_single_reserva_at_checkout');
 function wt_validate_customer_single_reserva_at_checkout() {
@@ -1043,8 +1103,9 @@ function wt_validate_customer_single_reserva_at_checkout() {
         if ($check['has_active']) {
             wc_add_notice(
                 sprintf(
-                    __('No se puede completar la reserva: Ya cuentas con una reserva activa programada para el %s. Recuerda que la tienda permite máximo 1 reserva activa por cliente. Si deseas pedidos adicionales, por favor contáctanos por WhatsApp.', '_wt'),
-                    wt_format_reserva_date($check['fecha_entrega'])
+                    __('No se puede completar la reserva: Ya tienes el máximo de %1$d reservas activas pendientes de pago (%2$d/%1$d). Al pagar una de tus reservas se liberará un cupo automáticamente. Si deseas pedidos adicionales, por favor contáctanos por WhatsApp.', '_wt'),
+                    $check['max_allowed'],
+                    $check['active_count']
                 ),
                 'error'
             );

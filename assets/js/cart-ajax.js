@@ -3,6 +3,7 @@
 
     $(document).ready(function () {
         const $body = $(document.body);
+        let lastAddedWasReserva = false;
 
         // Hide/show minus button based on quantity
         function toggleMinusButton($input) {
@@ -22,8 +23,26 @@
             toggleMinusButton($(this));
         });
 
-        // Sincronizar el badge de cantidad de artículos en la página del carrito
+        // Sincronizar badges de cantidad de artículos en la página del carrito
         function updateCartBagBadge(customCount) {
+            const $normalBadge = $('#cart-normal-count-badge');
+            if ($normalBadge.length) {
+                let normalCount = 0;
+                $('.cart-section-normal .qty').each(function() {
+                    normalCount += parseInt($(this).val()) || 0;
+                });
+                $normalBadge.text(normalCount === 1 ? '1 artículo en tu carrito' : normalCount + ' artículos en tu carrito');
+            }
+
+            const $reservaBadge = $('#cart-reserva-count-badge');
+            if ($reservaBadge.length) {
+                let reservaCount = 0;
+                $('.cart-section-reserva .qty').each(function() {
+                    reservaCount += parseInt($(this).val()) || 0;
+                });
+                $reservaBadge.text(reservaCount === 1 ? '1 artículo en reserva' : reservaCount + ' artículos en reserva');
+            }
+
             const $badge = $('#cart-bag-count-badge');
             if (!$badge.length) return;
 
@@ -36,7 +55,7 @@
                 });
             }
 
-            const label = count === 1 ? '1 artículo en tu bolsa' : count + ' artículos en tu bolsa';
+            const label = count === 1 ? '1 artículo en tu carrito' : count + ' artículos en tu carrito';
             $badge.text(label);
         }
 
@@ -129,10 +148,50 @@
             }
         };
 
+        // Sincronizar visibilidad del banner de doble grupo (AliExpress) y selectores
+        function syncCartGroupsBanner() {
+            const $normalItems = $('.cart-section-normal .cart_item');
+            const $reservaItems = $('.cart-section-reserva .cart_item');
+            const hasNormal = $normalItems.length > 0;
+            const hasReserva = $reservaItems.length > 0;
+            const hasBoth = hasNormal && hasReserva;
+
+            const $bannerWrapper = $('#cart-both-groups-banner-wrapper');
+            const $banner = $('#cart-both-groups-banner');
+
+            if (!hasBoth) {
+                if ($banner.length) {
+                    $banner.stop(true, true).slideUp(150, function() {
+                        $(this).remove();
+                    });
+                }
+                $bannerWrapper.empty();
+
+                // Remover selectores circulares si ya no coexisten ambos grupos
+                $('.radio-cart-group').closest('label').remove();
+
+                // Restaurar opacidad si el grupo restante estaba inactivo
+                $('.cart-group-box').removeClass('opacity-70 opacity-60 is-inactive-group');
+
+                // Ocultar badge de compra inmediata y ajustar resumen al grupo restante
+                $('#summary-normal-badge-bottom').addClass('hidden');
+                if (hasReserva && !hasNormal) {
+                    $('#summary-title').text('Resumen de la reserva');
+                    $('#btn-cart-proceed span').text('Finalizar Reserva');
+                    $('#summary-reserva-badge-bottom').removeClass('hidden');
+                } else if (hasNormal && !hasReserva) {
+                    $('#summary-title').text('Resumen del pedido');
+                    $('#btn-cart-proceed span').text('Finalizar Compra');
+                    $('#summary-reserva-badge-bottom').addClass('hidden');
+                }
+            }
+        }
+
         // Standard WooCommerce fragment refresh events
         $body.on('removed_from_cart updated_cart_totals added_to_cart updated_wc_div item_removed_from_classic_cart wc_fragments_refreshed', function () {
             updateLayout();
             updateCartBagBadge();
+            syncCartGroupsBanner();
         });
 
         // Al remover ítem mediante llamada AJAX de WooCommerce, forzar actualización del contador del header
@@ -142,15 +201,21 @@
 
         // Show success notification on add to cart
         $body.on('added_to_cart', function () {
-            if (typeof toastr !== 'undefined' && typeof wt_cart_params !== 'undefined' && wt_cart_params.i18n_added_to_cart) {
-                toastr.options = {
-                    "positionClass": "toast-top-right",
-                    "progressBar": true,
-                    "timeOut": "3000",
-                    "preventDuplicates": true
-                };
-                toastr.success(wt_cart_params.i18n_added_to_cart);
+            if (typeof toastr !== 'undefined' && typeof wt_cart_params !== 'undefined') {
+                const msg = (lastAddedWasReserva && wt_cart_params.i18n_added_reserva)
+                    ? wt_cart_params.i18n_added_reserva
+                    : wt_cart_params.i18n_added_to_cart;
+                if (msg) {
+                    toastr.options = {
+                        "positionClass": "toast-top-right",
+                        "progressBar": true,
+                        "timeOut": "3000",
+                        "preventDuplicates": true
+                    };
+                    toastr.success(msg);
+                }
             }
+            lastAddedWasReserva = false;
         });
 
         // Event for standard AJAX Add to Cart button from WooCommerce
@@ -226,16 +291,17 @@
         $body.on('submit', 'form.cart', function (e) {
             const $form = $(this);
             const isBuyNow = $form.find('.input-buy-now').val() === '1';
-            const isReservaNow = $form.find('.input-reserva-now').val() === '1' || $form.find('.input-is-reserva').val() === '1';
 
-            // Si es Comprar ahora o Reservar directo a checkout, permitir envío HTTP estándar
-            if (isBuyNow || isReservaNow) {
+            // ÚNICAMENTE "Comprar ahora" salta el carrito con envío HTTP estándar directo a Checkout
+            if (isBuyNow) {
                 return true;
             }
 
             e.preventDefault();
 
+            const isReservaSubmit = $form.find('.input-is-reserva').val() === '1';
             const $btn = $form.find('button[type="submit"]');
+            const $reservaBtn = $form.find('.btn-abrir-reserva');
 
             // Show loading state
             $btn.css('opacity', '0.7').css('pointer-events', 'none');
@@ -276,6 +342,8 @@
                     }
 
                     if (response.fragments) {
+                        lastAddedWasReserva = isReservaSubmit;
+
                         // Standard WooCommerce fragment replacement logic
                         $.each(response.fragments, function (key, value) {
                             $(key).replaceWith(value);
@@ -291,6 +359,16 @@
                 },
                 complete: function () {
                     $btn.css('opacity', '').css('pointer-events', '');
+
+                    // Restaurar botón "Reservar" y reiniciar banderas para futuros clics en "Añadir al carrito"
+                    $reservaBtn.each(function () {
+                        this.disabled = false;
+                        if (this.dataset && this.dataset.originalHtml) {
+                            this.innerHTML = this.dataset.originalHtml;
+                        }
+                    });
+                    $form.find('.input-is-reserva').val('0');
+                    $form.find('.input-reserva-now').val('0');
                 }
             });
         });
@@ -398,9 +476,143 @@
                     characterData: true
                 });
             }
-
-
         }
+
+        // ==========================================
+        // Manejador AliExpress: Alternar Grupo de Carrito (Normal vs Reserva)
+        // ==========================================
+        $(document).on('change', '.radio-cart-group', function() {
+            var selectedGroup = $(this).val();
+            var $allBoxes = $('.cart-group-box');
+            var $targetBox = $('.cart-group-box[data-group="' + selectedGroup + '"]');
+
+            // Sincronizar todos los radios de fila del mismo grupo
+            $('.radio-cart-group[value="' + selectedGroup + '"]').prop('checked', true);
+            $('.radio-cart-group[value!="' + selectedGroup + '"]').prop('checked', false);
+
+            // 1. Efecto visual inmediato
+            $allBoxes.removeClass('border-slate-900 dark:border-slate-100 border-primary bg-white dark:bg-slate-900 bg-primary/[0.03] dark:bg-primary/[0.08] shadow-md ring-2 ring-slate-900/10 ring-primary/20 is-active-group')
+                     .addClass('border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/30 opacity-70 hover:opacity-100 is-inactive-group');
+
+            var hasBothGroups = $('.cart-group-box').length > 1;
+
+            if (selectedGroup === 'reserva') {
+                $targetBox.removeClass('border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/30 opacity-70 hover:opacity-100 is-inactive-group')
+                          .addClass('border-primary bg-primary/[0.03] dark:bg-primary/[0.08] shadow-md ring-2 ring-primary/20 is-active-group');
+                $('#summary-title').text('Resumen de la reserva');
+                $('#btn-cart-proceed span').text('Finalizar Reserva');
+                $('#summary-normal-badge-bottom').addClass('hidden');
+                $('#summary-reserva-badge-bottom').removeClass('hidden');
+            } else {
+                $targetBox.removeClass('border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/30 opacity-70 hover:opacity-100 is-inactive-group')
+                          .addClass('border-slate-900 dark:border-slate-100 bg-white dark:bg-slate-900 shadow-md ring-2 ring-slate-900/10 is-active-group');
+                $('#summary-title').text('Resumen del pedido');
+                $('#btn-cart-proceed span').text('Finalizar Compra');
+                $('#summary-reserva-badge-bottom').addClass('hidden');
+                if (hasBothGroups) {
+                    $('#summary-normal-badge-bottom').removeClass('hidden');
+                } else {
+                    $('#summary-normal-badge-bottom').addClass('hidden');
+                }
+            }
+
+            // 2. Notificar al servidor vía AJAX para actualizar sesión y fragmentos de WooCommerce
+            var ajaxUrl = (typeof wt_cart_params !== 'undefined' && wt_cart_params.ajax_url) ? wt_cart_params.ajax_url : '/wp-admin/admin-ajax.php';
+
+            $.ajax({
+                type: 'POST',
+                url: ajaxUrl,
+                data: {
+                    action: 'wt_switch_cart_group',
+                    group: selectedGroup
+                },
+                success: function(response) {
+                    if (response.success && response.data) {
+                        if (response.data.summary_title) {
+                            $('#summary-title').text(response.data.summary_title);
+                        }
+                        $('#summary-subtotal-val').html(response.data.subtotal_html);
+                        $('#summary-total-val').html(response.data.subtotal_html);
+                        if (response.data.button_text) {
+                            $('#btn-cart-proceed span').text(response.data.button_text);
+                        }
+
+                        var $bottomNormalBadge = $('#summary-normal-badge-bottom');
+                        var $bottomReservaBadge = $('#summary-reserva-badge-bottom');
+                        var $dateEl = $('#summary-reserva-date-val');
+                        var hasBoth = $('.cart-group-box').length > 1;
+
+                        if (response.data.is_reserva) {
+                            if (response.data.reserva_date) {
+                                $dateEl.text(response.data.reserva_date).removeClass('hidden');
+                            } else {
+                                $dateEl.text('').addClass('hidden');
+                            }
+                            $bottomReservaBadge.removeClass('hidden');
+                            $bottomNormalBadge.addClass('hidden');
+                        } else {
+                            $bottomReservaBadge.addClass('hidden');
+                            if (hasBoth) {
+                                $bottomNormalBadge.removeClass('hidden');
+                            } else {
+                                $bottomNormalBadge.addClass('hidden');
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        // Permitir seleccionar grupo haciendo clic en el contenedor inactivo
+        $(document).on('click', '.cart-group-box.is-inactive-group', function(e) {
+            if ($(e.target).closest('a, button, input[type="number"], .quantity').length) {
+                return;
+            }
+            var $radio = $(this).find('.radio-cart-group');
+            if ($radio.length && !$radio.prop('checked')) {
+                $radio.prop('checked', true).trigger('change');
+            }
+        });
+
+        // Tooltips accesibles en carrito (táctil/clic + teclado)
+        function closeAllCartTooltips() {
+            $('.wt-cart-tooltip-panel.is-open')
+                .removeClass('is-open opacity-100 visible pointer-events-auto')
+                .addClass('opacity-0 invisible pointer-events-none');
+            $('.wt-cart-tooltip-btn').attr('aria-expanded', 'false').trigger('blur');
+        }
+
+        $(document).on('click', '.wt-cart-tooltip-btn', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var $btn = $(this);
+            var $panel = $btn.siblings('.wt-cart-tooltip-panel');
+            var wasOpen = $panel.hasClass('is-open');
+
+            closeAllCartTooltips();
+
+            if (!wasOpen) {
+                $panel
+                    .removeClass('opacity-0 invisible pointer-events-none')
+                    .addClass('is-open opacity-100 visible pointer-events-auto');
+                $btn.attr('aria-expanded', 'true');
+            } else {
+                $btn.blur();
+            }
+        });
+
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('.wt-cart-tooltip').length) {
+                closeAllCartTooltips();
+            }
+        });
+
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAllCartTooltips();
+            }
+        });
     });
 
 })(jQuery);

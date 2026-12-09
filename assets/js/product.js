@@ -720,9 +720,9 @@ document.addEventListener('DOMContentLoaded', function () {
     })();
 
     // ==========================================
-    // Controlador para "Reservar" Directo a Checkout (Flujo Simplificado sin Modal)
+    // Controlador para "Reservar" vía Carrito Persistente (AJAX)
     // ==========================================
-    (function initReservaDirectController() {
+    (function initReservaCartController() {
         document.addEventListener('click', function(e) {
             const btn = e.target.closest('.btn-abrir-reserva');
             if (!btn) return;
@@ -731,11 +731,11 @@ document.addEventListener('DOMContentLoaded', function () {
             const form = btn.closest('form.cart');
             if (!form) return;
 
-            // Set reserva flags
+            // Set reserva flags (persistent cart group, not direct checkout)
             const isReservaInput = form.querySelector('.input-is-reserva');
             if (isReservaInput) isReservaInput.value = '1';
             const reservaNowInput = form.querySelector('.input-reserva-now');
-            if (reservaNowInput) reservaNowInput.value = '1';
+            if (reservaNowInput) reservaNowInput.value = '0';
 
             // Clear buy now flag
             const buyNowInput = form.querySelector('.input-buy-now');
@@ -756,12 +756,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
+            // Preserve original label so cart-ajax.js can restore it on complete
+            if (!btn.dataset.originalHtml) {
+                btn.dataset.originalHtml = btn.innerHTML;
+            }
+
             // Visual feedback
             btn.disabled = true;
-            btn.innerHTML = '<svg class="animate-spin h-5 w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> <span>Iniciando reserva...</span>';
+            btn.innerHTML = '<svg class="animate-spin h-5 w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> <span>Agregando reserva...</span>';
 
-            // Submit form to initiate direct checkout in reservation mode
-            form.submit();
+            // Trigger jQuery submit so cart-ajax.js handles AJAX add to cart cleanly
+            if (typeof jQuery !== 'undefined') {
+                jQuery(form).trigger('submit');
+            } else {
+                form.submit();
+            }
         });
     })();
 
