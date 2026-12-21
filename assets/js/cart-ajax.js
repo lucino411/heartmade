@@ -201,18 +201,16 @@
 
         // Show success notification on add to cart
         $body.on('added_to_cart', function () {
-            if (typeof toastr !== 'undefined' && typeof wt_cart_params !== 'undefined') {
+            if (typeof wtToast !== 'undefined' && typeof wt_cart_params !== 'undefined') {
                 const msg = (lastAddedWasReserva && wt_cart_params.i18n_added_reserva)
                     ? wt_cart_params.i18n_added_reserva
                     : wt_cart_params.i18n_added_to_cart;
                 if (msg) {
-                    toastr.options = {
-                        "positionClass": "toast-top-right",
-                        "progressBar": true,
-                        "timeOut": "3000",
-                        "preventDuplicates": true
-                    };
-                    toastr.success(msg);
+                    wtToast.success(msg, {
+                        progressBar: true,
+                        timeOut: 3000,
+                        preventDuplicates: true
+                    });
                 }
             }
             lastAddedWasReserva = false;
@@ -258,17 +256,16 @@
                         });
 
                         // Show appropriate toast message
-                        if (typeof toastr !== 'undefined' && typeof wt_cart_params !== 'undefined') {
-                            toastr.options = {
-                                "positionClass": "toast-top-right",
-                                "progressBar": true,
-                                "timeOut": "3000",
-                                "preventDuplicates": true
+                        if (typeof wtToast !== 'undefined' && typeof wt_cart_params !== 'undefined') {
+                            const toastOpts = {
+                                progressBar: true,
+                                timeOut: 3000,
+                                preventDuplicates: true
                             };
                             if (isAdding) {
-                                toastr.success(wt_cart_params.i18n_added_to_cart);
+                                wtToast.success(wt_cart_params.i18n_added_to_cart, toastOpts);
                             } else {
-                                toastr.info(wt_cart_params.i18n_qty_updated || 'Cantidad actualizada');
+                                wtToast.info(wt_cart_params.i18n_qty_updated || 'Cantidad actualizada', toastOpts);
                             }
                         }
 
@@ -333,7 +330,7 @@
                             $.each(response.fragments, function (key, value) {
                                 $(key).replaceWith(value);
                             });
-                            // Trigger fragment refresh so Toastr catches the error
+                            // Trigger fragment refresh so wtToast catches the error
                             $body.trigger('wc_fragment_refreshed');
                         } else if (response.product_url) {
                             return window.location = response.product_url;
@@ -376,21 +373,19 @@
         // Initial check
         updateLayout();
 
-        // Convert WooCommerce notices to Toastr
-        if (typeof toastr !== 'undefined') {
-            toastr.options = {
-                "positionClass": "toast-top-right",
-                "progressBar": true,
-                "timeOut": "4000",
-                "preventDuplicates": true
-            };
-
-            function convertNoticesToToastr() {
+        // Convert WooCommerce notices to wtToast
+        if (typeof wtToast !== 'undefined') {
+            function convertNoticesToToast() {
                 var $notices = $('.woocommerce-message, .woocommerce-success, .woocommerce-info, .woocommerce-error');
-                
+                var toastOpts = {
+                    progressBar: true,
+                    timeOut: 4000,
+                    preventDuplicates: true
+                };
+
                 $notices.each(function() {
                     var $this = $(this);
-                    
+
                     // If it's a list (like checkout errors), show a toast for each item
                     if ($this.is('ul')) {
                         $this.find('li').each(function() {
@@ -402,11 +397,11 @@
                                     return;
                                 }
                                 if ($this.hasClass('woocommerce-success') || $this.hasClass('woocommerce-message')) {
-                                    toastr.success(message);
+                                    wtToast.success(message, toastOpts);
                                 } else if ($this.hasClass('woocommerce-info')) {
-                                    toastr.info(message);
+                                    wtToast.info(message, toastOpts);
                                 } else if ($this.hasClass('woocommerce-error')) {
-                                    toastr.error(message);
+                                    wtToast.error(message, toastOpts);
                                 }
                             }
                         });
@@ -421,29 +416,29 @@
                                 return;
                             }
                             if ($this.hasClass('woocommerce-success') || $this.hasClass('woocommerce-message')) {
-                                toastr.success(message);
+                                wtToast.success(message, toastOpts);
                             } else if ($this.hasClass('woocommerce-info')) {
-                                toastr.info(message);
+                                wtToast.info(message, toastOpts);
                             } else if ($this.hasClass('woocommerce-error')) {
-                                toastr.error(message);
+                                wtToast.error(message, toastOpts);
                             }
                         }
                         $this.hide();
                     }
                 });
-                
+
                 // Also hide the wrapper groups so they don't leave empty spaces or raw text if unformatted
                 $('.woocommerce-NoticeGroup').hide();
             }
 
             // Check on page load
-            convertNoticesToToastr();
+            convertNoticesToToast();
 
             // Check for success messages on events (added checkout_error)
             $(document.body).on('wc_fragment_refreshed updated_checkout checkout_error', function(e) {
                 // Add a small delay to ensure WooCommerce has finished injecting the DOM elements
                 setTimeout(function() {
-                    convertNoticesToToastr();
+                    convertNoticesToToast();
                 }, 50);
             });
 
@@ -451,14 +446,14 @@
             if ($('.woocommerce-MyAccount-content').length) {
                 // Wait for page to fully load and check for address success message
                 setTimeout(function() {
-                    convertNoticesToToastr();
-                    
+                    convertNoticesToToast();
+
                     // Check if this looks like an address form page
                     if ($('button[name="save_address"]').length) {
                         // Check for address changed message
                         var addressMessage = $('.woocommerce-MyAccount-content').text();
                         if (addressMessage.indexOf('Address') !== -1 && addressMessage.indexOf('changed') !== -1) {
-                            convertNoticesToToastr();
+                            convertNoticesToToast();
                         }
                     }
                 }, 500);
@@ -467,9 +462,9 @@
             // Use MutationObserver to detect new notices on My Account pages
             if ($('.woocommerce-MyAccount-content').length && typeof MutationObserver !== 'undefined') {
                 var observer = new MutationObserver(function(mutations) {
-                    convertNoticesToToastr();
+                    convertNoticesToToast();
                 });
-                
+
                 observer.observe(document.body, {
                     childList: true,
                     subtree: true,

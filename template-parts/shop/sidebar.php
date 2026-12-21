@@ -479,8 +479,8 @@ $shop_url = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('sh
             })
             .catch(error => {
                 console.error('Error fetching filtered products:', error);
-                if (typeof toastr !== 'undefined') {
-                    toastr.error('<?php echo esc_js(__('Error al cargar los productos', '_wt')); ?>');
+                if (typeof wtToast !== 'undefined') {
+                    wtToast.error('<?php echo esc_js(__('Error al cargar los productos', '_wt')); ?>');
                 }
                 contentWrapper.classList.remove('is-loading');
             });

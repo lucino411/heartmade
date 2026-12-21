@@ -1291,6 +1291,7 @@ footer .footer-menu-links a:hover {
    ============================================================ */
 :root {
     --site-header-height: 108px;
+    --wt-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 #persistent-cart.hidden {
@@ -1362,7 +1363,7 @@ footer .footer-menu-links a:hover {
     }
 }
 /* ===== WOOCOMMERCE NOTICES (FOUC FIX) ===== */
-/* Hide raw WooCommerce notices by default to prevent a flash before Toastr takes over */
+/* Hide raw WooCommerce notices by default to prevent a flash before wtToast takes over */
 .woocommerce-message, 
 .woocommerce-error, 
 .woocommerce-info, 
@@ -1466,4 +1467,242 @@ ul.wc-bacs-bank-details li strong {
     margin: 0 !important;
     line-height: 1.5;
 }
+
+/* ============================================================
+   Heartmade Native Toasts (Sonner-inspired)
+   ============================================================ */
+.wt-toast-region {
+    position: fixed;
+    top: calc(var(--site-header-height, 108px) + 12px);
+    right: 16px;
+    z-index: 100001;
+    width: min(380px, calc(100vw - 24px));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+@media (min-width: 783px) {
+    body.admin-bar .wt-toast-region {
+        top: calc(var(--site-header-height, 108px) + 44px);
+    }
+}
+
+@media (max-width: 640px) {
+    .wt-toast-region {
+        top: auto;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+        left: 12px;
+        right: 12px;
+        width: auto;
+        flex-direction: column-reverse;
+    }
+
+    .wt-toast[data-state="entering"],
+    .wt-toast[data-state="exiting"] {
+        transform: translateY(14px) scale(0.96);
+    }
+}
+
+.wt-toast {
+    position: relative;
+    pointer-events: auto;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(27, 28, 28, 0.08);
+    box-shadow: 0 12px 32px -8px rgba(27, 28, 28, 0.14), 0 4px 10px -2px rgba(27, 28, 28, 0.06);
+    font-family: "Be Vietnam Pro", "Inter", system-ui, -apple-system, sans-serif;
+    color: #1b1c1c;
+    will-change: transform, opacity;
+    transition: opacity 280ms ease, transform 340ms var(--wt-ease-out);
+}
+
+.dark .wt-toast {
+    background: rgba(30, 41, 59, 0.96);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #f8fafc;
+    box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.45);
+}
+
+.wt-toast[data-state="entering"],
+.wt-toast[data-state="exiting"] {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+}
+
+.wt-toast[data-state="visible"] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.wt-toast[data-dragging="true"] {
+    transition: none;
+    cursor: grabbing;
+}
+
+.wt-toast__icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+}
+
+.wt-toast--success .wt-toast__icon {
+    color: #15803d;
+    background: #ecfdf5;
+}
+
+.wt-toast--error .wt-toast__icon {
+    color: #972229;
+    background: #fef2f2;
+}
+
+.wt-toast--warning .wt-toast__icon {
+    color: #b45309;
+    background: #fffbeb;
+}
+
+.wt-toast--info .wt-toast__icon {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.dark .wt-toast--success .wt-toast__icon {
+    color: #4ade80;
+    background: rgba(22, 163, 74, 0.18);
+}
+
+.dark .wt-toast--error .wt-toast__icon {
+    color: #fca5a5;
+    background: rgba(185, 28, 28, 0.22);
+}
+
+.dark .wt-toast--warning .wt-toast__icon {
+    color: #fcd34d;
+    background: rgba(217, 119, 6, 0.22);
+}
+
+.dark .wt-toast--info .wt-toast__icon {
+    color: #93c5fd;
+    background: rgba(37, 99, 235, 0.22);
+}
+
+.wt-toast__body {
+    flex: 1;
+    min-width: 0;
+    padding-top: 3px;
+}
+
+.wt-toast__title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 2px;
+}
+
+.wt-toast__message {
+    font-size: 0.84rem;
+    font-weight: 500;
+    line-height: 1.42;
+    color: #334155;
+    word-break: break-word;
+}
+
+.dark .wt-toast__message {
+    color: #e2e8f0;
+}
+
+.wt-toast__close {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 150ms var(--wt-ease-out), background-color 150ms ease, color 150ms ease;
+}
+
+.wt-toast__close:active {
+    transform: scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .wt-toast__close:hover {
+        background-color: rgba(27, 28, 28, 0.06);
+        color: #1b1c1c;
+    }
+    .dark .wt-toast__close:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+    }
+}
+
+.wt-toast__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    background: rgba(27, 28, 28, 0.05);
+    overflow: hidden;
+}
+
+.dark .wt-toast__progress {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.wt-toast__progress-bar {
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    transform: scaleX(1);
+    will-change: transform;
+}
+
+.wt-toast--success .wt-toast__progress-bar {
+    background: #16a34a;
+}
+
+.wt-toast--error .wt-toast__progress-bar {
+    background: #ba1a1a;
+}
+
+.wt-toast--warning .wt-toast__progress-bar {
+    background: #d97706;
+}
+
+.wt-toast--info .wt-toast__progress-bar {
+    background: #2563eb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wt-toast {
+        transition: opacity 200ms ease;
+    }
+    .wt-toast[data-state="entering"],
+    .wt-toast[data-state="exiting"] {
+        opacity: 0;
+        transform: none;
+    }
+}
+
 

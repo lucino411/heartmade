@@ -80,12 +80,12 @@ $avatar_url = get_avatar_url($current_user->ID, array('size' => 160));
                         const headerAvatars = document.querySelectorAll('.header-user-avatar');
                         headerAvatars.forEach(img => img.src = data.data.url);
 
-                        if (typeof toastr !== 'undefined') {
-                            toastr.success(data.data.message || 'Avatar actualizado correctamente');
+                        if (typeof wtToast !== 'undefined') {
+                            wtToast.success(data.data.message || 'Avatar actualizado correctamente');
                         }
                     } else {
-                        if (typeof toastr !== 'undefined') {
-                            toastr.error(data.data.message || 'Error al subir la imagen');
+                        if (typeof wtToast !== 'undefined') {
+                            wtToast.error(data.data.message || 'Error al subir la imagen');
                         } else {
                             alert(data.data.message || 'Error al subir la imagen');
                         }
@@ -93,8 +93,8 @@ $avatar_url = get_avatar_url($current_user->ID, array('size' => 160));
                 })
                 .catch(error => {
                     console.error('Error:', error);
-                    if (typeof toastr !== 'undefined') {
-                        toastr.error('Error al conectar con el servidor');
+                    if (typeof wtToast !== 'undefined') {
+                        wtToast.error('Error al conectar con el servidor');
                     } else {
                         alert('Error al conectar con el servidor');
                     }

@@ -242,13 +242,6 @@ endif;
 add_action('after_setup_theme', '_wt_setup');
 
 /**
- * Remove WooCommerce default styles. 
- * This prevents WooCommerce from loading its own CSS files, 
- * giving full control to our Tailwind-based design.
- */
-add_filter('woocommerce_enqueue_styles', '__return_empty_array');
-
-/**
  * Remove the auto-generated headings inside WooCommerce product tab panels
  * so they don't duplicate the tab button labels.
  */
@@ -378,103 +371,6 @@ function _wt_widgets_init()
     );
 }
 add_action('widgets_init', '_wt_widgets_init');
-
-/**
- * Enqueue scripts and styles.
- */
-function _wt_scripts()
-{
-    $css_version = file_exists(get_template_directory() . '/assets/css/styles.css') ? filemtime(get_template_directory() . '/assets/css/styles.css') : _WT_VERSION;
-    wp_enqueue_style('_wt-style', get_stylesheet_uri(), array(), _WT_VERSION);
-    wp_enqueue_style('_wt-custom-styles', get_template_directory_uri() . '/assets/css/styles.css', array('_wt-style'), $css_version);
-    wp_enqueue_style('toastr', 'https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css', array(), '2.1.4');
-    wp_enqueue_script('toastr', 'https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js', array('jquery'), '2.1.4', true);
-    wp_enqueue_script('_wt-script', get_template_directory_uri() . '/assets/js/script.min.js', array(), _WT_VERSION, true);
-    wp_enqueue_script('wishlist', get_template_directory_uri() . '/assets/js/wishlist.js', array('toastr'), _WT_VERSION, true);
-    wp_localize_script('wishlist', 'wt_wishlist_params', array(
-        'i18n_added' => esc_html__('Se agregó a favoritos', '_wt'),
-        'i18n_removed' => esc_html__('Se eliminó de favoritos', '_wt')
-    ));
-
-    // Blog scripts
-    if (is_page('blog') || is_post_type_archive('blog')) {
-        wp_enqueue_script('wt-blog', get_template_directory_uri() . '/assets/js/blog.js', array('jquery'), _WT_VERSION, true);
-        wp_localize_script('wt-blog', 'wtBlogData', array(
-            'ajax_url' => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce('wt_blog_nonce'),
-        ));
-    }
-    if (is_singular('blog')) {
-        wp_enqueue_script('wt-single-blog', get_template_directory_uri() . '/assets/js/single-blog.js', array(), _WT_VERSION, true);
-    }
-
-    if (is_singular() && comments_open() && get_option('thread_comments')) {
-        wp_enqueue_script('comment-reply');
-    }
-
-    if (is_shop() || is_product_category() || is_product_tag() || is_product() || is_cart() || is_account_page()) {
-        wp_enqueue_script('wt-cart-ajax', get_template_directory_uri() . '/assets/js/cart-ajax.js', array('jquery', 'toastr'), time(), true);
-        wp_localize_script('wt-cart-ajax', 'wt_cart_params', array(
-            'ajax_url' => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce('wt-cart-nonce'),
-            'i18n_added_to_cart' => esc_html__('Se agregó el producto al carrito', '_wt'),
-            'i18n_added_reserva' => esc_html__('Se agregó el producto a tus reservas en el carrito', '_wt'),
-            'i18n_qty_updated' => esc_html__('Cantidad actualizada', '_wt')
-        ));
-    }
-
-    // Centralized scripts
-    $nav_js_ver = file_exists(get_template_directory() . '/assets/js/navigation.js') ? filemtime(get_template_directory() . '/assets/js/navigation.js') : _WT_VERSION;
-    wp_enqueue_script('wt-navigation', get_template_directory_uri() . '/assets/js/navigation.js', array(), $nav_js_ver, true);
-    wp_enqueue_script('wt-quantity', get_template_directory_uri() . '/assets/js/quantity.js', array('jquery'), _WT_VERSION, true);
-
-    if (is_front_page()) {
-        $front_js_ver = file_exists(get_template_directory() . '/assets/js/front-page.js') ? filemtime(get_template_directory() . '/assets/js/front-page.js') : _WT_VERSION;
-        wp_enqueue_script('wt-home', get_template_directory_uri() . '/assets/js/front-page.js', array(), $front_js_ver, true);
-        wp_localize_script('wt-home', 'wt_front_params', array(
-            'prev_slide' => esc_html__('Previous slide', '_wt'),
-            'next_slide' => esc_html__('Next slide', '_wt'),
-        ));
-    }
-
-    if (is_product()) {
-        $product = wc_get_product( get_the_ID() );
-        $product_js_ver = file_exists(get_template_directory() . '/assets/js/product.js') ? filemtime(get_template_directory() . '/assets/js/product.js') : _WT_VERSION;
-        wp_enqueue_script('wt-product', get_template_directory_uri() . '/assets/js/product.js', array('jquery'), $product_js_ver, true);
-        wp_localize_script('wt-product', 'wt_product_params', array(
-            'default_price' => is_a( $product, 'WC_Product' ) ? $product->get_price_html() : '',
-        ));
-    }
-
-    // Add custom checkout spinner style
-    if (function_exists('is_checkout') && is_checkout()) {
-        $custom_css = '
-            form.checkout.processing {
-                position: relative;
-            }
-            form.checkout.processing::after {
-                content: "";
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                width: 60px;
-                height: 60px;
-                margin-top: -30px;
-                margin-left: -30px;
-                border: 6px solid rgba(220, 38, 38, 0.2);
-                border-left-color: #dc2626;
-                border-radius: 50%;
-                animation: wt-spin 1s linear infinite;
-                z-index: 100000;
-            }
-            @keyframes wt-spin {
-                to { transform: rotate(360deg); }
-            }
-        ';
-        wp_add_inline_style('_wt-custom-styles', $custom_css);
-    }
-}
-add_action('wp_enqueue_scripts', '_wt_scripts');
 
 /**
  * Render the side cart inner content
@@ -1018,33 +914,6 @@ add_action('wp_ajax_wt_update_cart_page', 'wt_update_cart_page');
 add_action('wp_ajax_nopriv_wt_update_cart_page', 'wt_update_cart_page');
 
 /**
- * Enqueue the block editor script.
- */
-function _wt_enqueue_block_editor_script()
-{
-    $current_screen = function_exists('get_current_screen') ? get_current_screen() : null;
-
-    if (
-        $current_screen &&
-        $current_screen->is_block_editor() &&
-        'widgets' !== $current_screen->id
-    ) {
-        wp_enqueue_script(
-            '_wt-editor',
-            get_template_directory_uri() . '/assets/js/block-editor.min.js',
-            array(
-                'wp-blocks',
-                'wp-edit-post',
-            ),
-            _WT_VERSION,
-            true
-        );
-        wp_add_inline_script('_wt-editor', "tailwindTypographyClasses = '" . esc_attr(_WT_TYPOGRAPHY_CLASSES) . "'.split(' ');", 'before');
-    }
-}
-add_action('enqueue_block_assets', '_wt_enqueue_block_editor_script');
-
-/**
  * Add the Tailwind Typography classes to TinyMCE.
  *
  * @param array $settings TinyMCE settings.
@@ -1080,6 +949,7 @@ add_filter('register_block_type_args', '_wt_modify_heading_levels', 10, 2);
 /**
  * Require files
  */
+require get_template_directory() . '/inc/enqueue.php';
 require get_template_directory() . '/inc/icons.php';
 require get_template_directory() . '/inc/template-tags.php';
 
@@ -1735,18 +1605,16 @@ add_filter('login_redirect', function ($redirect_to, $request, $user) {
 }, 10, 3);
 
 
-// Redirigir usuarios deslogueados que visitan /my-account/ a la home
+// Redirigir usuarios deslogueados que visitan Mi Cuenta (o subrutas como /orders/) a /login/
 add_action('template_redirect', function () {
-    if (!is_user_logged_in() && function_exists('wc_get_page_permalink')) {
-        $myaccount_url = wc_get_page_permalink('myaccount');
-        $current_url = (is_ssl() ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
-        // Normalizar URLs para comparar solo la ruta
-        $myaccount_path = wp_parse_url($myaccount_url, PHP_URL_PATH);
-        $current_path = wp_parse_url($current_url, PHP_URL_PATH);
-        if (rtrim($current_path, '/') === rtrim($myaccount_path, '/')) {
-            wp_safe_redirect(home_url('/'));
-            exit;
+    if (!is_user_logged_in() && function_exists('is_account_page') && is_account_page()) {
+        if (function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('lost-password')) {
+            return;
         }
+        $current_url = esc_url_raw((is_ssl() ? 'https://' : 'http://') . wp_unslash($_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']));
+        $login_url = add_query_arg('redirect_to', urlencode($current_url), home_url('/login/'));
+        wp_safe_redirect($login_url);
+        exit;
     }
 });
 
@@ -1849,7 +1717,7 @@ function render_luxe_login_form($redirect = '')
                     <?php esc_html_e('Iniciar sesión', '_wt'); ?>
                 </h1>
                 <p class="text-slate-500 dark:text-slate-400">
-                    <?php esc_html_e('Bienvenido de nuevo a Heartmade e-commerce', '_wt'); ?>
+                    <?php esc_html_e('Bienvenido de nuevo a Heartmade Pastelería Artesanal', '_wt'); ?>
                 </p>
             </div>
             <!-- Mensaje de error -->
@@ -2326,8 +2194,8 @@ function render_luxe_registration_form($redirect = '')
                 form.addEventListener('submit', function (e) {
                     if (pass.value !== confirm.value) {
                         e.preventDefault();
-                        if (typeof toastr !== 'undefined') {
-                            toastr.error('<?php echo esc_js(__('Las contraseñas no coinciden', '_wt')); ?>');
+                        if (typeof wtToast !== 'undefined') {
+                            wtToast.error('<?php echo esc_js(__('Las contraseñas no coinciden', '_wt')); ?>');
                         }
                         confirm.focus();
                         confirm.classList.add('border-red-500');
@@ -2857,15 +2725,15 @@ function render_luxe_verify_email_page()
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        if (typeof toastr !== 'undefined') {
-                            toastr.success(data.data.message);
+                        if (typeof wtToast !== 'undefined') {
+                            wtToast.success(data.data.message);
                         } else {
                             msg.textContent = '✅ ' + data.data.message;
                             msg.className = 'text-xs text-green-600 dark:text-green-400 mt-4';
                         }
                     } else {
-                        if (typeof toastr !== 'undefined') {
-                            toastr.error(data.data.message);
+                        if (typeof wtToast !== 'undefined') {
+                            wtToast.error(data.data.message);
                         } else {
                             msg.textContent = '❌ ' + data.data.message;
                             msg.className = 'text-xs text-red-600 dark:text-red-400 mt-4';
@@ -2875,8 +2743,8 @@ function render_luxe_verify_email_page()
                     btn.innerHTML = '<?php echo wt_get_icon('send', ''); ?> <?php echo esc_js(__('Reenviar email', '_wt')); ?>';
                 })
                 .catch(error => {
-                    if (typeof toastr !== 'undefined') {
-                        toastr.error('<?php echo esc_js(__('Error de conexión', '_wt')); ?>');
+                    if (typeof wtToast !== 'undefined') {
+                        wtToast.error('<?php echo esc_js(__('Error de conexión', '_wt')); ?>');
                     } else {
                         msg.textContent = '❌ Error de conexión';
                         msg.className = 'text-xs text-red-600 dark:text-red-400 mt-4';
@@ -3247,16 +3115,6 @@ add_action('init', 'register_faq_taxonomy');
 
 
 /**
- * Enqueue Inter font only for FAQ archive
- */
-function enqueue_faq_assets() {
-    if (is_post_type_archive('faq')) {
-        wp_enqueue_style('inter-font', 'https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600;700;800;900&display=swap', array(), null);
-    }
-}
-add_action('wp_enqueue_scripts', 'enqueue_faq_assets');
-
-/**
  * Flush rewrite rules once after FAQ CPT is registered
  */
 function flush_faq_rewrite_rules() {
@@ -3341,13 +3199,6 @@ function register_sobre_nosotros_acf_fields() {
         )
       )
     ));
-  }
-}
-
-add_action('wp_enqueue_scripts', 'enqueue_sobre_nosotros_assets');
-function enqueue_sobre_nosotros_assets() {
-  if (is_page_template('page-sobre-nosotros.php')) {
-    wp_enqueue_script('sobre-nosotros-js', get_template_directory_uri() . '/assets/js/sobre_nosotros.js', array(), null, true);
   }
 }
 
@@ -3792,20 +3643,6 @@ add_filter( 'woocommerce_customer_get_billing_state', 'wt_customer_default_state
 add_filter( 'woocommerce_customer_get_shipping_state', 'wt_customer_default_state' );
 function wt_customer_default_state( $state ) {
     return empty( $state ) ? 'ATL' : $state;
-}
-
-/**
- * Desactivar SelectWoo (Select2) en WooCommerce para que los selectores (País, Estado, etc.) 
- * usen los estilos nativos uniformes del tema (Tailwind).
- */
-add_action('wp_enqueue_scripts', 'wt_disable_selectwoo', 100);
-function wt_disable_selectwoo() {
-    if (class_exists('woocommerce')) {
-        wp_dequeue_style('select2');
-        wp_deregister_style('select2');
-        wp_dequeue_script('selectWoo');
-        wp_deregister_script('selectWoo');
-    }
 }
 
 /**
@@ -4390,7 +4227,7 @@ add_action('woocommerce_order_item_meta_end', function($item_id, $item, $order) 
 /**
  * 3. Desactivar el aviso de verificación de email interno de WooCommerce ("CustomerEmailVerification")
  * Sincronizando la meta _wc_email_verified para que WooCommerce crea que el usuario ya está verificado,
- * evitando así que muestre el Toastr en Mi Cuenta > Pedidos.
+ * evitando así que muestre el toast en Mi Cuenta > Pedidos.
  */
 add_action('wp', function() {
     if (is_user_logged_in()) {

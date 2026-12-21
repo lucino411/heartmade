@@ -744,8 +744,8 @@ document.addEventListener('DOMContentLoaded', function () {
             // Check if variable product has variation selected
             const variationIdInput = form.querySelector('input[name="variation_id"]');
             if (variationIdInput && (!variationIdInput.value || variationIdInput.value === '0')) {
-                if (typeof toastr !== 'undefined') {
-                    toastr.warning('Por favor selecciona las opciones del producto antes de reservar.');
+                if (typeof wtToast !== 'undefined') {
+                    wtToast.warning('Por favor selecciona las opciones del producto antes de reservar.');
                 } else {
                     alert('Por favor selecciona las opciones del producto antes de reservar.');
                 }
@@ -797,8 +797,8 @@ document.addEventListener('DOMContentLoaded', function () {
             // Check if variable product has variation selected
             const variationIdInput = form.querySelector('input[name="variation_id"]');
             if (variationIdInput && (!variationIdInput.value || variationIdInput.value === '0')) {
-                if (typeof toastr !== 'undefined') {
-                    toastr.warning('Por favor selecciona las opciones del producto antes de comprar.');
+                if (typeof wtToast !== 'undefined') {
+                    wtToast.warning('Por favor selecciona las opciones del producto antes de comprar.');
                 } else {
                     alert('Por favor selecciona las opciones del producto antes de comprar.');
                 }

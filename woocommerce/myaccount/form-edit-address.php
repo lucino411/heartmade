@@ -74,7 +74,7 @@ do_action('woocommerce_before_edit_account_address_form');
 
 <?php do_action('woocommerce_after_edit_account_address_form'); ?>
 
-<!-- Script para mostrar errores persistidos y estáticos con Toastr -->
+<!-- Script para mostrar errores persistidos y estáticos con wtToast -->
 <script>
 jQuery(document).ready(function($) {
     // 1. Mostrar errores persistidos desde Finalizar Compra
@@ -82,9 +82,9 @@ jQuery(document).ready(function($) {
     if (storedErrors) {
         try {
             var errors = JSON.parse(storedErrors);
-            if (errors && errors.length > 0 && typeof toastr !== 'undefined') {
+            if (errors && errors.length > 0 && typeof wtToast !== 'undefined') {
                 setTimeout(function() {
-                    toastr.info('Por favor, diligencia el formulario de dirección de envío para poder continuar.', '', {
+                    wtToast.info('Por favor, diligencia el formulario de dirección de envío para poder continuar.', {
                         timeOut: 10000,
                         extendedTimeOut: 5000,
                         closeButton: true
@@ -97,9 +97,9 @@ jQuery(document).ready(function($) {
         sessionStorage.removeItem('wt_checkout_address_errors');
     }
 
-    // 2. Interceptar mensajes nativos de WooCommerce (recarga de página tras guardar) y pasarlos a Toastr
+    // 2. Interceptar mensajes nativos de WooCommerce (recarga de página tras guardar) y pasarlos a wtToast
     var $notices = $('.woocommerce-error, .woocommerce-message, .woocommerce-info');
-    if ($notices.length && typeof toastr !== 'undefined') {
+    if ($notices.length && typeof wtToast !== 'undefined') {
         $notices.each(function() {
             var $noticeBlock = $(this);
             var isError = $noticeBlock.hasClass('woocommerce-error');
@@ -110,18 +110,18 @@ jQuery(document).ready(function($) {
                 $noticeBlock.find('li').each(function() {
                     var msg = $(this).text().trim();
                     if (msg) {
-                        if (isError) toastr.error(msg, '', { timeOut: 10000, closeButton: true });
-                        else if (isSuccess) toastr.success(msg, '', { timeOut: 10000, closeButton: true });
-                        else toastr.info(msg, '', { timeOut: 10000, closeButton: true });
+                        if (isError) wtToast.error(msg, { timeOut: 10000, closeButton: true });
+                        else if (isSuccess) wtToast.success(msg, { timeOut: 10000, closeButton: true });
+                        else wtToast.info(msg, { timeOut: 10000, closeButton: true });
                     }
                 });
             } else {
                 // Si es solo texto
                 var msg = $noticeBlock.text().trim();
                 if (msg) {
-                    if (isError) toastr.error(msg, '', { timeOut: 10000, closeButton: true });
-                    else if (isSuccess) toastr.success(msg, '', { timeOut: 10000, closeButton: true });
-                    else toastr.info(msg, '', { timeOut: 10000, closeButton: true });
+                    if (isError) wtToast.error(msg, { timeOut: 10000, closeButton: true });
+                    else if (isSuccess) wtToast.success(msg, { timeOut: 10000, closeButton: true });
+                    else wtToast.info(msg, { timeOut: 10000, closeButton: true });
                 }
             }
         });

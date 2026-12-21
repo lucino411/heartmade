@@ -54,20 +54,25 @@ $col = 1;
         $address = wc_get_account_formatted_address($name);
         $col = $col * -1;
         $icon = ($name === 'billing') ? 'receipt_long' : 'local_shipping';
+        $action_label = $address ? __('Edit', 'woocommerce') : __('Add', 'woocommerce');
+        $action_icon = $address ? 'edit' : 'add';
         ?>
 
         <div
             class="bg-white dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800 p-4 md:p-6 flex flex-col h-full shadow-sm hover:shadow-md transition-shadow">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2 text-primary">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2 text-primary min-w-0">
                     <?php echo wt_get_icon($icon); ?>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
                         <?php echo esc_html($address_title); ?>
                     </h3>
                 </div>
                 <a href="<?php echo esc_url(wc_get_endpoint_url('edit-address', $name)); ?>"
-                    class="text-xs font-bold text-primary uppercase tracking-widest hover:underline">
-                    <?php echo $address ? esc_html__('Edit', 'woocommerce') : esc_html__('Add', 'woocommerce'); ?>
+                    aria-label="<?php echo esc_attr(sprintf('%s %s', $action_label, $address_title)); ?>"
+                    title="<?php echo esc_attr($action_label); ?>"
+                    class="flex-shrink-0 inline-flex items-center justify-center w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 sm:gap-1.5 rounded-lg bg-primary/10 hover:bg-primary/15 dark:bg-primary/20 dark:hover:bg-primary/30 text-primary text-xs font-bold uppercase tracking-wider active:scale-95 transition-all">
+                    <?php echo wt_get_icon($action_icon, 'text-base'); ?>
+                    <span class="hidden sm:inline"><?php echo esc_html($action_label); ?></span>
                 </a>
             </div>
 

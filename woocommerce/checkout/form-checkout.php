@@ -27,7 +27,7 @@ $summary_title = $is_reserva ? __('Resumen de la reserva', '_wt') : __('Resumen 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 not-prose">
     <?php do_action('woocommerce_before_checkout_form', $checkout); ?>
     
-    <!-- Script to ensure Toastr notifications work on checkout regardless of cart-ajax.js caching -->
+    <!-- Script to ensure wtToast notifications work on checkout regardless of cart-ajax.js caching -->
     <?php
     $edit_address_url = esc_url(add_query_arg('from_checkout', '1', wc_get_endpoint_url('edit-address', 'shipping', wc_get_page_permalink('myaccount'))));
     ?>
@@ -81,12 +81,12 @@ $summary_title = $is_reserva ? __('Resumen de la reserva', '_wt') : __('Resumen 
                         sessionStorage.setItem('wt_checkout_address_errors', JSON.stringify(addressErrors));
                     }
                     
-                    // Concatenar: primero otros errores, luego dirección. Así los de dirección se muestran de últimos y quedan ARRIBA en toastr
+                    // Concatenar: primero otros errores, luego dirección. Así los de dirección se muestran de últimos y quedan ARRIBA en wtToast
                     var sortedMessages = otherErrors.concat(addressErrors);
                     
                     $.each(sortedMessages, function(index, msg) {
-                        if (typeof toastr !== 'undefined') {
-                            toastr.error(msg, '', {
+                        if (typeof wtToast !== 'undefined') {
+                            wtToast.error(msg, {
                                 timeOut: 10000,
                                 extendedTimeOut: 5000,
                                 closeButton: true
@@ -103,8 +103,8 @@ $summary_title = $is_reserva ? __('Resumen de la reserva', '_wt') : __('Resumen 
                         if (checkAddressError(msg)) {
                             hasAddressError = true;
                         }
-                        if (typeof toastr !== 'undefined') {
-                            toastr.error(msg, '', {
+                        if (typeof wtToast !== 'undefined') {
+                            wtToast.error(msg, {
                                 timeOut: 10000,
                                 extendedTimeOut: 5000,
                                 closeButton: true
@@ -116,8 +116,8 @@ $summary_title = $is_reserva ? __('Resumen de la reserva', '_wt') : __('Resumen 
                 }
                 
                 if (hasAddressError) {
-                    if (typeof toastr !== 'undefined') {
-                        toastr.info('Serás redirigido para completar tus datos de envío...', '', { timeOut: 5000 });
+                    if (typeof wtToast !== 'undefined') {
+                        wtToast.info('Serás redirigido para completar tus datos de envío...', { timeOut: 5000 });
                     }
                     setTimeout(function() {
                         window.location.href = wt_edit_address_url;
@@ -129,7 +129,7 @@ $summary_title = $is_reserva ? __('Resumen de la reserva', '_wt') : __('Resumen 
                 $('.woocommerce-NoticeGroup-checkout').hide();
                 
                 // Also scroll back down slightly if WooCommerce scrolled too far up
-                // (Toastr is fixed on screen, so no need to scroll to top)
+                // (wtToast is fixed on screen, so no need to scroll to top)
             }, 50);
         });
     });

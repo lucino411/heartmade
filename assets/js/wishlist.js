@@ -56,20 +56,19 @@
             }
         }
 
-        // Toastr notification
-        if (typeof toastr !== 'undefined') {
-            toastr.options = {
-                "positionClass": "toast-top-right",
-                "progressBar": true,
-                "timeOut": "3000",
-                "preventDuplicates": true
+        // Toast notification
+        if (typeof wtToast !== 'undefined') {
+            const toastOpts = {
+                progressBar: true,
+                timeOut: 3000,
+                preventDuplicates: true
             };
             if (index > -1) {
                 // Was removed
-                toastr.info(message);
+                wtToast.info(message, toastOpts);
             } else {
                 // Was added
-                toastr.success(message);
+                wtToast.success(message, toastOpts);
             }
         }
     }

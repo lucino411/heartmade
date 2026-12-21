@@ -65,20 +65,28 @@ if (class_exists('WooCommerce')) {
 		<?php if (class_exists('WooCommerce')): ?>
 			<div class="mt-auto p-6 md:p-8 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
 			<div class="flex flex-col gap-6">
-				<a class="flex items-center gap-4 text-slate-900 dark:text-white hover:text-primary transition-colors"
-					href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>">
-					<?php echo wt_get_icon('person', 'text-2xl'); ?>
-					<span class="text-lg font-semibold"><?php esc_html_e('My Account', '_wt'); ?></span>
-				</a>
-				<a class="flex items-center gap-4 text-slate-600 dark:text-slate-300 hover:text-primary transition-colors"
-					href="<?php echo esc_url(wc_get_endpoint_url('orders', '', wc_get_page_permalink('myaccount'))); ?>">
-					<?php echo wt_get_icon('package', 'text-2xl'); ?>
-					<span class="text-base font-medium"><?php esc_html_e('Orders', '_wt'); ?></span>
-				</a>
+				<?php if (is_user_logged_in()): ?>
+					<a class="flex items-center gap-4 text-slate-900 dark:text-white hover:text-primary transition-colors"
+						href="<?php echo esc_url(wc_get_page_permalink('myaccount')); ?>">
+						<?php echo wt_get_icon('person', 'text-2xl'); ?>
+						<span class="text-lg font-semibold"><?php esc_html_e('Mi cuenta', '_wt'); ?></span>
+					</a>
+					<a class="flex items-center gap-4 text-slate-600 dark:text-slate-300 hover:text-primary transition-colors"
+						href="<?php echo esc_url(wc_get_endpoint_url('orders', '', wc_get_page_permalink('myaccount'))); ?>">
+						<?php echo wt_get_icon('package', 'text-2xl'); ?>
+						<span class="text-base font-medium"><?php esc_html_e('Pedidos', '_wt'); ?></span>
+					</a>
+				<?php else: ?>
+					<a class="flex items-center gap-4 text-slate-900 dark:text-white hover:text-primary transition-colors"
+						href="<?php echo esc_url(home_url('/login/')); ?>">
+						<?php echo wt_get_icon('login', 'text-2xl'); ?>
+						<span class="text-lg font-semibold"><?php esc_html_e('Iniciar sesión', '_wt'); ?></span>
+					</a>
+				<?php endif; ?>
 				<a class="flex items-center gap-4 text-slate-600 dark:text-slate-300 hover:text-primary transition-colors relative"
 					href="<?php echo esc_url(add_query_arg('view', 'wishlist', get_permalink(wc_get_page_id('shop')))); ?>">
 					<?php echo wt_get_icon('favorite', 'text-2xl'); ?>
-					<span class="text-base font-medium"><?php esc_html_e('Favorites', '_wt'); ?></span>
+					<span class="text-base font-medium"><?php esc_html_e('Favoritos', '_wt'); ?></span>
 					<?php if ($wishlist_count > 0): ?>
 						<span
 							class="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full ml-auto">
@@ -90,7 +98,7 @@ if (class_exists('WooCommerce')) {
 					<a class="flex items-center gap-4 text-slate-600 dark:text-slate-300 hover:text-red-500 transition-colors"
 						href="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>">
 						<?php echo wt_get_icon('logout', 'text-2xl'); ?>
-						<span class="text-base font-medium"><?php esc_html_e('Logout', '_wt'); ?></span>
+						<span class="text-base font-medium"><?php esc_html_e('Cerrar sesión', '_wt'); ?></span>
 					</a>
 				<?php endif; ?>
 			</div>
